@@ -243,6 +243,7 @@ const actions = {
     const { scope, key, value } = el.dataset;
     if (scope === 'dash') dash[key] = value;
     else if (scope === 'an') an[key] = value;
+    else if (scope === 'cmp') cmp[key] = value;
     else { const s = pageState(); s[key] = value; s.page = 1; }
     openDD = null;
     render();
@@ -1011,7 +1012,6 @@ document.addEventListener('change', (e) => {
     syncDtPopover();
   }
   if (t.dataset.change === 'page-size') { const s = pageState(); s.pageSize = Number(t.value); s.page = 1; render(); }
-  if (t.id === 'cmp-metric') { cmp.metric = t.value; render(); }
   if (t.id === 'qr-store') qrGen.store = t.value;
   if (t.id === 'emi-store') { loadEmiForm(t.value); render(); }
   if (t.id === 'emi-model') emiForm.model = t.value;

@@ -267,11 +267,7 @@ function renderStoreComparison() {
           <div class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">
             ${AN_PRESETS.map(p => `<button data-action="an-preset" data-value="${p.value}" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${an.preset === p.value ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'}">${p.label}</button>`).join('')}
           </div>
-          <label class="inline-flex items-center gap-2 text-xs text-slate-500">Compare by
-            <select id="cmp-metric" class="pl-3 pr-8 py-1.5 bg-white border border-slate-200 rounded-full text-xs font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500">
-              ${Object.entries(CMP_METRICS).map(([k, x]) => `<option value="${k}" ${cmp.metric === k ? 'selected' : ''}>${x.label}</option>`).join('')}
-            </select>
-          </label>
+          ${selectPill('cmp', 'metric', 'Compare by', Object.entries(CMP_METRICS).map(([k, x]) => ({ value: k, label: `Compare by ${x.label}` })), cmp.metric)}
         </div>
         <p class="text-xs text-slate-500">${fmtDate(from)} – ${fmtDate(to)}</p>
       </div>
