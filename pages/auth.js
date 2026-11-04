@@ -130,6 +130,7 @@ const authActions = {
     authFlow.error = !$('#auth-login').value.trim() || !$('#auth-pw').value ? 'Enter your Login ID and password.' : '';
     if (authFlow.error) return renderAuth();
     toast('Signed in successfully', 'success');
+    resetTourForVisit(); // a new sign-in starts with the tour again
     location.hash = '#/dashboard';
   },
   'auth-send-code': () => {

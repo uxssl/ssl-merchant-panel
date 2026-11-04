@@ -40,12 +40,12 @@ const TOUR_STEPS = [
 ];
 
 const tour = { step: -1, steps: [], returnFocus: null, queued: false };
-// First visit: the tour opens on its own once. Remembered in this browser only; if storage is
-// blocked it simply opens once per page load.
-const TOUR_SEEN_KEY = 'sslcz-dashboard-tour-seen';
-let tourSeenFallback = false;
-const tourSeen = () => { try { return localStorage.getItem(TOUR_SEEN_KEY) === '1'; } catch { return tourSeenFallback; } };
-const markTourSeen = () => { tourSeenFallback = true; try { localStorage.setItem(TOUR_SEEN_KEY, '1'); } catch { /* storage blocked */ } };
+// The tour opens on its own every time the portal is opened (page load or sign-in), the first
+// time the dashboard shows. Going back to the dashboard later in the same visit doesn't repeat it.
+let tourShownThisVisit = false;
+const tourSeen = () => tourShownThisVisit;
+const markTourSeen = () => { tourShownThisVisit = true; };
+const resetTourForVisit = () => { tourShownThisVisit = false; };
 
 // Called after every render, before the feedback survey check, so the tour comes first.
 function maybeStartTour() {
