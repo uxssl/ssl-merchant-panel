@@ -49,7 +49,7 @@ function storeChargeDrawer(st) {
   return drawerShell({
     title: 'Gateway Charge',
     sub: `<span class="font-mono text-xs">${st.id}</span><span>${esc(st.name)}</span>`,
-    body: `${miniTable(['Gateway Type', 'TDR'], rows, { right: [1] })}<p class="text-xs text-slate-500">TDR is the charge per successful payment, deducted before settlement (mock rates).</p>`,
+    body: `${miniTable(['Gateway Type', 'TDR'], rows, { right: [1] })}<p class="text-xs text-slate-500">TDR is the charge per successful payment, deducted before settlement.</p>`,
     footer: `<button data-action="close-drawer" class="${BTN_SECONDARY}">Close</button>`,
   });
 }
@@ -288,7 +288,7 @@ const appRoleLabel = (v) => APP_ROLES.find(([k]) => k === v)?.[1] || '—';
 const userStatus = (s) => `<span class="${STATUS_BADGE} ${s === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">${s === 'Active' ? 'Active' : 'De-active'}</span>`;
 // Locked = too many wrong passwords. The user can unlock it by resetting their password, or an admin can unlock it here.
 const lockedBadge = `<span class="${STATUS_BADGE} inline-flex items-center gap-1 bg-amber-50 text-amber-700">${ic('lock', 'w-3 h-3')}Locked</span>`;
-const isSelfUser = (u) => u.login === 'demo_merchant';
+const isSelfUser = (u) => u.login === 'abc_admin';
 
 function renderUsers() {
   const s = pageState();
@@ -443,7 +443,7 @@ function userFormDrawer() {
   return drawerShell({
     wide: 'xl',
     title: edit ? 'Update User' : 'Create User',
-    sub: `<span>${edit ? `<span class="font-mono">${esc(d.login0)}</span>` : 'New portal user for Demo Merchant Ltd.'}</span>`,
+    sub: `<span>${edit ? `<span class="font-mono">${esc(d.login0)}</span>` : 'New portal user for ABC Trading Ltd.'}</span>`,
     body: `
       ${section('Profile Information', `<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         ${field('First Name', inp('first'), { required: true, error: e.first })}
@@ -466,7 +466,7 @@ function userFormDrawer() {
         <button data-action="user-policy" aria-expanded="${d.showPolicy}" class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-900">Password Policy${ic(d.showPolicy ? 'circle-minus' : 'circle-plus', 'w-5 h-5 text-slate-500')}</button>
         ${d.showPolicy ? `<ul class="px-4 pb-4 space-y-1.5 text-sm">${PASSWORD_RULES.map(r => `<li class="flex items-center gap-2 ${d.password && r.test(d.password) ? 'text-emerald-700' : 'text-slate-600'}">${ic(d.password && r.test(d.password) ? 'circle-check' : 'circle', 'w-4 h-4 shrink-0')}${r.text}</li>`).join('')}</ul>` : ''}
       </section>
-      <p class="flex items-start gap-2 text-xs text-slate-500">${ic('shield-check', 'w-4 h-4 shrink-0')}Prototype: passwords are only checked here, never stored or sent. Share the first password with the user in person, not by email or chat.</p>`,
+      <p class="flex items-start gap-2 text-xs text-slate-500">${ic('shield-check', 'w-4 h-4 shrink-0')}Share the first password with the user in person, not by email or chat.</p>`,
     footer: `
       <button data-action="close-drawer" class="${BTN_SECONDARY}">Cancel</button>
       <button data-action="save-user" class="${BTN_PRIMARY}">${ic(edit ? 'save' : 'circle-plus', 'w-4 h-4')}${edit ? 'Update' : 'Create New'}</button>`,
@@ -529,7 +529,7 @@ function renderChangePassword() {
     <div class="space-y-6 max-w-4xl">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">Change Password</h1>
-        <p class="text-slate-500 text-sm">Signed in as <span class="font-mono">demo_merchant</span>. Last changed ${fmtDate(lastChanged)} — expires in ${90 - 62} days (mock).</p>
+        <p class="text-slate-500 text-sm">Signed in as <span class="font-mono">abc_admin</span>. Last changed ${fmtDate(lastChanged)} — expires in ${90 - 62} days.</p>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
         <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
@@ -665,6 +665,6 @@ function renderTxnProfile() {
           ['Card Data Display', '<span class="' + STATUS_BADGE + ' bg-slate-100 text-slate-600">Masked</span>', 'Full card numbers are never shown'],
         ]))}
       </div>
-      <p class="flex items-start gap-1.5 text-[11px] text-slate-400">${ic('shield-check', 'w-3.5 h-3.5 shrink-0 mt-px')}Gateway, settlement and bank settings can't be edited here. Request a change by ticket or through your KAM; it is applied after SSLCOMMERZ approval. Limits and channels shown are mock data.</p>
+      <p class="flex items-start gap-1.5 text-[11px] text-slate-400">${ic('shield-check', 'w-3.5 h-3.5 shrink-0 mt-px')}Gateway, settlement and bank settings can't be edited here. Request a change by ticket or through your KAM; it is applied after SSLCOMMERZ approval.</p>
     </div>`;
 }

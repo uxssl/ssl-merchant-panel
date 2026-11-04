@@ -79,6 +79,8 @@ const NAV = [
       { label: 'Currency Rate Conversion', to: '/others/currency-conversion-rates' },
       { label: 'Value Added Services (VAS)', to: '/others/vas' },
       { label: 'SMS Purchase', to: '/others/sms-purchase' },
+      { label: 'Store Comparison', to: '/others/store-comparison' },
+      { label: 'Feedback History', to: '/others/feedback-history' },
     ]
   },
   {

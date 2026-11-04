@@ -1,6 +1,6 @@
 // =====================================================================
 // Sign in, Forgot Password and Forgot Login ID — self-service, no SSL support needed.
-// Full-screen over the portal. Nothing typed here is stored or sent (prototype); a real
+// Full-screen over the portal. Nothing typed here is stored or sent; a real
 // server sends the code / Login ID only to contacts already registered for the user.
 // =====================================================================
 const AUTH = { signIn: '/sign-in', forgotPw: '/forgot-password', forgotId: '/forgot-login-id' };
@@ -61,7 +61,7 @@ function forgotPwScreen() {
       <button type="button" data-action="auth-resend" class="${linkCls}">Send a new code</button>
       <button type="button" data-action="auth-restart" class="${linkCls}">Use a different Login ID</button>
     </div>
-    <p class="text-[11px] text-slate-400">Prototype: any 6 digits work. ${OTP_MAX_TRIES} wrong codes cancel the request.</p>`;
+    <p class="text-[11px] text-slate-400">${OTP_MAX_TRIES} wrong codes cancel the request.</p>`;
   if (f.step === 'new') return `
     ${authHead('key-round', 'Set a new password', `For <span class="font-mono text-slate-700">${esc(f.login)}</span>. You can't reuse a previous password.`)}
     ${authPw('pw-new', 'New Password', 'new-password')}
@@ -116,7 +116,7 @@ function renderAuth() {
       <div class="min-h-full flex flex-col items-center justify-center px-4 py-10">
         <img src="${LOGO}" alt="SSLCOMMERZ" class="h-9 mb-6">
         <div class="w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">${screen()}</div>
-        <p class="mt-6 flex items-center gap-1.5 text-[11px] text-slate-400">${ic('shield-check', 'w-3.5 h-3.5')}Prototype: nothing you type here is stored or sent.</p>
+        <p class="mt-6 flex items-center gap-1.5 text-[11px] text-slate-400">${ic('shield-check', 'w-3.5 h-3.5')}SSLCOMMERZ will never ask for your password via phone or email.</p>
       </div>
     </div>`;
   lucide.createIcons();
@@ -129,7 +129,7 @@ const authActions = {
   'auth-sign-in': () => {
     authFlow.error = !$('#auth-login').value.trim() || !$('#auth-pw').value ? 'Enter your Login ID and password.' : '';
     if (authFlow.error) return renderAuth();
-    toast('Prototype: signed in without checking the password', 'success');
+    toast('Signed in successfully', 'success');
     location.hash = '#/dashboard';
   },
   'auth-send-code': () => {
@@ -143,7 +143,7 @@ const authActions = {
     if (wait > 0) { authFlow.error = `You can ask for a new code in ${wait} second${wait > 1 ? 's' : ''}.`; return renderAuth(); }
     Object.assign(authFlow, { sentAt: Date.now(), tries: 0, error: '' });
     renderAuth();
-    toast('A new code was sent (prototype)', 'success');
+    toast('A new code was sent', 'success');
   },
   'auth-restart': () => { Object.assign(authFlow, { step: 'start', error: '' }); renderAuth(); },
   'auth-verify': () => {

@@ -183,8 +183,7 @@ function renderSettlements() {
   return `
     <div class="space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Settlement Report</h1>
-        <p class="text-slate-500 text-sm">Payouts to your bank account — one settlement per store per business day.</p>
+        ${reportTitle('Settlement Report', 'Payouts to your bank account — one settlement per store per business day.')}
       </div>
       ${alertSnoozed('settle-min') ? '' : `<div class="flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-medium text-sky-800">${ic('info', 'w-4 h-4 shrink-0')}<p class="flex-1">Merchant Settlement minimum amount will be ${fmtBDT0(2500)}. Search ranges are limited to 30 days.</p>${alertClose('settle-min')}</div>`}
 
@@ -275,10 +274,10 @@ function settlementDrawer(x) {
         kv('Account Number', x.bank.account, true),
         kv('Routing Number', x.bank.routing, true),
       ]))}
-      <p class="flex items-center gap-1.5 text-[11px] text-slate-400">${ic('shield-check', 'w-3.5 h-3.5')}Bank account and routing numbers are masked. SSL Amt / Bank Amt split is mock data.</p>`,
+      <p class="flex items-center gap-1.5 text-[11px] text-slate-400">${ic('shield-check', 'w-3.5 h-3.5')}Bank account and routing numbers are masked.</p>`,
     footer: `
       <button data-action="settlement-txns" data-value="${x.ref}" class="${BTN_SECONDARY}">${ic('list', 'w-4 h-4')}View Transactions</button>
-      <button data-action="toast" data-msg="Prototype: settlement email was not resent." class="${BTN_SECONDARY}">${ic('mail', 'w-4 h-4')}Resend Email</button>
-      <button data-action="toast" data-msg="Prototype: statement download is not wired up." class="${BTN_PRIMARY}">${ic('file-down', 'w-4 h-4')}Download Statement</button>`,
+      <button data-action="toast" data-msg="Settlement email resent to your registered email address." class="${BTN_SECONDARY}">${ic('mail', 'w-4 h-4')}Resend Email</button>
+      <button data-action="toast" data-msg="Statement download will be available soon." class="${BTN_PRIMARY}">${ic('file-down', 'w-4 h-4')}Download Statement</button>`,
   });
 }

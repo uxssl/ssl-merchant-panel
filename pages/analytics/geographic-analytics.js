@@ -29,6 +29,6 @@ function renderGeographic() {
         ['Division', 'Transactions', 'Share', 'Sales', 'Share of Sales', 'Success Rate', 'Avg. Ticket'],
         divisions.map(r => [r.name, r.count, fmtPct(r.share), fmtBDT0(r.sales), fmtPct(r.salesShare), fmtPct(r.rate), fmtBDT0(r.avg)]),
         { right: [1, 2, 3, 4, 5, 6] }), '', exportBtn)}
-      ${mockNote('Location is approximated from the customer\'s IP address and billing details. Figures are mock data.')}`;
+      ${mockNote('Location is approximated from the customer\'s IP address and billing details.')}`;
   });
 }

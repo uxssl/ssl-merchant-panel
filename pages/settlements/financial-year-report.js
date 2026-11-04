@@ -27,8 +27,8 @@ function fyCard(y) {
   const downloadCell = (status, storeId) => status === 'Processing'
     ? `<span class="inline-flex items-center gap-1.5 text-xs text-amber-600 font-medium">${ic('loader', 'w-3.5 h-3.5')}Generating…</span>`
     : `<div class="inline-flex flex-wrap justify-end gap-1.5">
-        ${rowAction('toast', '', 'file-down', status === 'In Progress' ? 'Provisional PDF' : 'PDF', { title: `${status === 'In Progress' ? 'Provisional PDF' : 'PDF'} statement for ${storeId === 'all' ? 'all stores' : storeId}, FY ${fyLabel(y)}`, message: `Prototype: ${status === 'In Progress' ? 'provisional ' : ''}PDF statement is not wired up.` })}
-        ${status === 'Generated' ? rowAction('toast', '', 'sheet', 'Excel', { title: `Excel statement for ${storeId === 'all' ? 'all stores' : storeId}, FY ${fyLabel(y)}`, message: 'Prototype: Excel statement is not wired up.' }) : ''}
+        ${rowAction('toast', '', 'file-down', status === 'In Progress' ? 'Provisional PDF' : 'PDF', { title: `${status === 'In Progress' ? 'Provisional PDF' : 'PDF'} statement for ${storeId === 'all' ? 'all stores' : storeId}, FY ${fyLabel(y)}`, message: `${status === 'In Progress' ? 'Provisional PDF' : 'PDF'} statement download will be available soon.` })}
+        ${status === 'Generated' ? rowAction('toast', '', 'sheet', 'Excel', { title: `Excel statement for ${storeId === 'all' ? 'all stores' : storeId}, FY ${fyLabel(y)}`, message: 'Excel statement will be available soon.' }) : ''}
       </div>`;
   // Same outline action as rowAction(); the drawer needs both the year and the store.
   const viewBtn = (storeId) => `<button type="button" data-action="open-fy" data-year="${y}" data-store="${storeId}" title="Details of FY ${fyLabel(y)} for ${storeId === 'all' ? 'all stores' : storeId}" aria-label="Details of FY ${fyLabel(y)} for ${storeId === 'all' ? 'all stores' : storeId}" class="row-action">
@@ -100,8 +100,7 @@ function renderFinancialYear() {
   return `
     <div class="space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Financial Year Report</h1>
-        <p class="text-slate-500 text-sm">Year-wise statement of your sales, fees and settlements for the Bangladesh financial year (1 July – 30 June).</p>
+        ${reportTitle('Financial Year Report', 'Year-wise statement of your sales, fees and settlements for the Bangladesh financial year (1 July – 30 June).')}
       </div>
 
       <div class="rounded-xl border border-indigo-100 bg-indigo-50/60 p-5 flex items-center justify-between gap-4">
@@ -120,7 +119,7 @@ function renderFinancialYear() {
 
       <div class="space-y-4">${FY_YEARS.map(fyCard).join('')}</div>
 
-      <p class="flex items-start gap-1.5 text-[11px] text-slate-500">${ic('info', 'w-3.5 h-3.5 mt-px shrink-0')}Statements are generated after the financial year closes on 30 June and can be used for VAT / income tax filing with NBR. The current year's statement is provisional. All figures here are mock data.</p>
+      <p class="flex items-start gap-1.5 text-[11px] text-slate-500">${ic('info', 'w-3.5 h-3.5 mt-px shrink-0')}Statements are generated after the financial year closes on 30 June and can be used for VAT / income tax filing with NBR. The current year's statement is provisional.</p>
     </div>`;
 }
 
@@ -148,7 +147,7 @@ function fyDrawer({ y, storeId }) {
       ${y === CURRENT_FY ? `<p class="text-xs text-slate-500">Months after ${fmtMonth(NOW)} will appear as the year progresses. This statement is provisional until 30 Jun ${y + 1}.</p>` : ''}`,
     footer: status === 'Processing'
       ? `<span class="inline-flex items-center gap-2 text-sm text-amber-600 font-medium">${ic('loader', 'w-4 h-4')}Statement is being generated</span>`
-      : `<button data-action="toast" data-msg="Prototype: Excel statement is not wired up." class="${BTN_SECONDARY}">${ic('sheet', 'w-4 h-4')}Download Excel</button>
-         <button data-action="toast" data-msg="Prototype: PDF statement is not wired up." class="${BTN_PRIMARY}">${ic('file-down', 'w-4 h-4')}Download ${status === 'In Progress' ? 'Provisional ' : ''}PDF</button>`,
+      : `<button data-action="toast" data-msg="Excel statement will be available soon." class="${BTN_SECONDARY}">${ic('sheet', 'w-4 h-4')}Download Excel</button>
+         <button data-action="toast" data-msg="PDF statement will be available soon." class="${BTN_PRIMARY}">${ic('file-down', 'w-4 h-4')}Download ${status === 'In Progress' ? 'Provisional ' : ''}PDF</button>`,
   });
 }

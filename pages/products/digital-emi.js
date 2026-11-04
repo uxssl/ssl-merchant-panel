@@ -129,7 +129,7 @@ function emiSettingsTab() {
             <ul class="rounded-lg bg-primary-50 border border-primary-100 p-4 space-y-2 text-xs text-slate-700 list-disc pl-8">
               ${EMI_MODEL_NOTES.map(([t, d]) => `<li><span class="font-semibold text-slate-900">${t}:</span> ${d}</li>`).join('')}
             </ul>
-            <label class="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" id="emi-agree" ${f.agree ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-primary-600"><span>I have agreed with the <button data-action="toast" data-msg="Prototype: the EMI terms and conditions are not linked yet." class="font-semibold text-primary-600 hover:underline">terms and conditions</button> to enable the EMI service with SSLCOMMERZ. <span class="text-rose-500">*</span></span></label>
+            <label class="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" id="emi-agree" ${f.agree ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-primary-600"><span>I have agreed with the <button data-action="toast" data-msg="The EMI terms and conditions will be available soon." class="font-semibold text-primary-600 hover:underline">terms and conditions</button> to enable the EMI service with SSLCOMMERZ. <span class="text-rose-500">*</span></span></label>
             ${f.error ? `<p class="text-[11px] font-medium text-rose-600">${f.error}</p>` : ''}
             <button data-action="emi-save" class="${BTN_PRIMARY}">${ic('save', 'w-4 h-4')}Update EMI Configuration</button>
           </div>
@@ -163,7 +163,7 @@ function emiDrawer(e) {
   if (e.bankStatus !== 'Not Sent') steps.push({ label: `Sent to ${titleCase(e.bank)}`, at: after(26), tone: 'amber' });
   if (e.bankStatus === 'Approved') steps.push({ label: 'Approved by bank — instalments started', at: after(70), tone: 'emerald' });
   if (e.bankStatus === 'Cancel') steps.push({ label: 'Declined by bank — charged as a regular payment', at: after(70), tone: 'rose' });
-  if (e.bankStatus === 'Not Sent') steps.push({ label: 'Waiting to be sent to bank', note: 'Usually within one working day (mock)', tone: 'slate' });
+  if (e.bankStatus === 'Not Sent') steps.push({ label: 'Waiting to be sent to bank', note: 'Usually within one working day', tone: 'slate' });
   return drawerShell({
     title: 'EMI Details',
     sub: `<span class="font-mono text-xs">${e.ref}</span>${emiBadge(e.status)}${emiBankBadge(e.bankStatus)}`,

@@ -9,6 +9,16 @@ function rowAction(action, value, icon, label, { title = label, disabled = false
   </button>`;
 }
 
+// Report pages: the title stays on the page and the one-line description moves behind an
+// "About report" control beside the breadcrumb (as on the KAM reports panel). renderPage reads `pageAbout`.
+let pageAbout = '';
+const reportTitle = (title, about) => { pageAbout = about; return `<h1 class="text-2xl font-bold text-slate-900">${title}</h1>`; };
+const aboutReport = (text) => `
+  <span class="relative group inline-flex">
+    <button type="button" aria-describedby="about-report" class="inline-flex items-center gap-1.5 py-1 text-sm font-medium text-slate-600 hover:text-primary-600 focus-visible:text-primary-600">${ic('info', 'w-4 h-4')}About report</button>
+    <span id="about-report" role="tooltip" class="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute right-0 top-full mt-2 z-40 w-64 sm:w-72 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs font-medium leading-relaxed text-center text-slate-700 shadow-lg">${text}</span>
+  </span>`;
+
 // Alert banners can be closed, but only for a while: each one comes back two minutes later.
 // Kept in page memory, so a reload also brings them back.
 const ALERT_SNOOZE_MS = 2 * 60 * 1000;

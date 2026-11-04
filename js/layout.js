@@ -8,19 +8,19 @@ function navItem(item, path) {
     const active = item.to === path || !!item.pages?.some(p => p.to === path);
     const cls = active ? 'bg-white text-primary-600 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-slate-100';
     if (navCollapsed) {
-      return `<div class="relative group"><a href="#${item.to}" aria-label="${esc(item.label)}" class="w-full flex items-center justify-center p-2.5 rounded-md transition-all duration-200 ${cls}">${ic(item.icon, `w-5 h-5 ${active ? '' : 'portal-icon-control'}`)}</a>${tip(item.label)}</div>`;
+      return `<div data-tour="nav-${item.key}" class="relative group"><a href="#${item.to}" aria-label="${esc(item.label)}" class="w-full flex items-center justify-center p-2.5 rounded-md transition-all duration-200 ${cls}">${ic(item.icon, `w-5 h-5 ${active ? '' : 'portal-icon-control'}`)}</a>${tip(item.label)}</div>`;
     }
-    return `<a href="#${item.to}" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${cls}">${ic(item.icon, `w-5 h-5 min-w-[20px] ${active ? '' : 'portal-icon-muted'}`)}<span class="truncate">${item.label}</span></a>`;
+    return `<a data-tour="nav-${item.key}" href="#${item.to}" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${cls}">${ic(item.icon, `w-5 h-5 min-w-[20px] ${active ? '' : 'portal-icon-muted'}`)}<span class="truncate">${item.label}</span></a>`;
   }
 
   const parentActive = item.children.some(c => c.to === path);
   const open = expanded === item.key;
   if (navCollapsed) {
     const cls = parentActive ? 'bg-white text-primary-600 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-slate-100';
-    return `<div class="relative group"><button data-action="nav-parent" data-key="${item.key}" aria-label="${esc(item.label)}" class="w-full flex items-center justify-center p-2.5 rounded-md transition-all duration-200 ${cls}">${ic(item.icon, `w-5 h-5 ${parentActive ? '' : 'portal-icon-control'}`)}</button>${tip(item.label)}</div>`;
+    return `<div data-tour="nav-${item.key}" class="relative group"><button data-action="nav-parent" data-key="${item.key}" aria-label="${esc(item.label)}" class="w-full flex items-center justify-center p-2.5 rounded-md transition-all duration-200 ${cls}">${ic(item.icon, `w-5 h-5 ${parentActive ? '' : 'portal-icon-control'}`)}</button>${tip(item.label)}</div>`;
   }
   return `
-    <div>
+    <div data-tour="nav-${item.key}">
       <button data-action="nav-parent" data-key="${item.key}" class="w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-slate-100 ${open || parentActive ? 'text-slate-900' : 'text-slate-600'}">
         <span class="flex items-center gap-3 min-w-0">${ic(item.icon, `w-5 h-5 min-w-[20px] ${parentActive ? 'text-primary-600' : 'portal-icon-muted'}`)}<span class="text-left leading-snug">${item.label}</span></span>
         ${ic('chevron-down', `w-4 h-4 shrink-0 ${open ? 'rotate-180' : ''}`)}
@@ -39,7 +39,7 @@ function renderSidebar() {
   navCollapsed = collapsed && !phone;
   el.className = `sidebar-container bg-slate-50 border-r border-slate-200 h-screen flex flex-col fixed left-0 top-0 z-[100] transition-all duration-300 ease-in-out ${navCollapsed ? 'w-20' : 'w-64'} ${phone ? (mobileNav ? 'translate-x-0 shadow-2xl' : '-translate-x-full') : ''}`;
   $('#nav-backdrop').classList.toggle('hidden', !(phone && mobileNav));
-  const toggleBtn = (icon, title) => `<button data-action="toggle-sidebar" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors" title="${title}">${ic(icon, 'w-5 h-5')}</button>`;
+  const toggleBtn = (icon, title) => `<button data-action="toggle-sidebar" data-tour="sidebar-toggle" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors" title="${title}">${ic(icon, 'w-5 h-5')}</button>`;
   el.innerHTML = `
     <div class="h-16 flex items-center border-b border-slate-100 shrink-0 ${navCollapsed ? 'px-4 justify-center' : 'px-6 justify-between'}">
       ${navCollapsed ? toggleBtn('panel-left-open', 'Expand sidebar') : `<img src="${LOGO}" alt="SSLCOMMERZ" class="h-8">${phone ? `<button data-action="mobile-nav" aria-label="Close menu" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">${ic('x', 'w-5 h-5')}</button>` : toggleBtn('panel-left-close', 'Collapse sidebar')}`}
@@ -73,7 +73,7 @@ const timeAgo = (d) => {
 function searchBox() {
   const open = headerMenu === 'search';
   return `
-    <div class="relative flex-1 min-w-0 max-w-sm" data-header-menu>
+    <div class="relative flex-1 min-w-0 max-w-sm" data-header-menu data-tour="header-search">
       <div class="flex items-center gap-2 px-3 py-2 bg-slate-50 border rounded-md transition-colors ${open ? 'border-primary-500 ring-2 ring-primary-100 bg-white' : 'border-slate-200 hover:bg-slate-100 hover:border-slate-300'}">
         ${ic('search', 'w-4 h-4 text-slate-400 shrink-0')}
         <input id="global-search" type="text" autocomplete="off" value="${esc(search.q)}" placeholder="Search transactions, invoices, stores..."
@@ -156,21 +156,21 @@ function renderHeader() {
       ${searchBox()}
     </div>
     <div class="flex items-center gap-4">
-      ${storePill('global', 'All Stores', { right: true, compact: true, heading: 'Viewing stores' })}
-      ${notificationBell()}
-      <div class="relative" data-user-root>
+      <div data-tour="header-stores">${storePill('global', 'All Stores', { right: true, compact: true, heading: 'Viewing stores' })}</div>
+      <div data-tour="header-notifications">${notificationBell()}</div>
+      <div class="relative" data-user-root data-tour="header-profile">
         <button data-action="user-menu" class="flex items-center gap-2 pl-2 pr-1 ml-1 hover:bg-slate-50 rounded-full p-1 transition-colors">
-          <div class="w-8 h-8 rounded-full ring-2 ring-white shadow-sm bg-slate-700 text-white flex items-center justify-center text-xs font-semibold">D</div>
+          <div class="w-8 h-8 rounded-full ring-2 ring-white shadow-sm bg-slate-700 text-white flex items-center justify-center text-xs font-semibold">A</div>
         </button>
         ${userMenuOpen ? `
           <div class="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 z-20 overflow-hidden anim-pop">
             <div class="h-20" style="background-color:#F5F5FA"></div>
             <div class="px-6 pb-3 -mt-10 text-center">
               <div class="inline-block p-1 bg-white rounded-full mb-3">
-                <div class="w-24 h-24 rounded-full border-4 border-white shadow-sm bg-slate-700 text-white flex items-center justify-center text-3xl font-bold">D</div>
+                <div class="w-24 h-24 rounded-full border-4 border-white shadow-sm bg-slate-700 text-white flex items-center justify-center text-3xl font-bold">A</div>
               </div>
-              <p class="text-sm text-slate-500 font-medium">demo_merchant</p>
-              <h3 class="text-xl font-bold text-slate-900 mt-1">Demo Merchant Ltd.</h3>
+              <p class="text-sm text-slate-500 font-medium">abc_admin</p>
+              <h3 class="text-xl font-bold text-slate-900 mt-1">ABC Trading Ltd.</h3>
               <div class="flex flex-col items-center gap-1 mt-2 text-xs text-slate-500">
                 <span class="font-semibold text-slate-600">Merchant Admin</span>
                 <span>merchant@example.com</span>

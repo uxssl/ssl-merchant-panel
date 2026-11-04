@@ -157,7 +157,7 @@ function txnDrawer(t) {
       ${PCI_NOTE}`,
     footer: `
       <button data-action="new-tt" data-value="${t.id}" class="${BTN_SECONDARY}">${ic('life-buoy', 'w-4 h-4')}Raise Ticket</button>
-      <button data-action="toast" data-msg="Prototype: receipt download is not wired up." class="${BTN_SECONDARY}">${ic('file-down', 'w-4 h-4')}Download Receipt</button>
+      <button data-action="toast" data-msg="Receipt download will be available soon." class="${BTN_SECONDARY}">${ic('file-down', 'w-4 h-4')}Download Receipt</button>
       ${ok && !rf ? `<button data-action="refund-for-txn" data-value="${t.id}" class="${BTN_PRIMARY}">${ic('undo-2', 'w-4 h-4')}Request Refund</button>` : ''}`,
   });
 }
@@ -217,7 +217,7 @@ function cbDrawer(c) {
         ${statBox('Chargeback Amount', fmtBDT(c.amount), 'text-rose-600')}
         ${statBox('Respond By', rb ? `${fmtShort(c.respondBy)}<span class="block text-[11px] font-semibold ${rb.cls}">${rb.text}</span>` : '—')}
       </div>
-      ${rb ? `<div class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-800">${ic('triangle-alert', 'w-4 h-4 mt-0.5 shrink-0')}<span>Approve the chargeback, or deny it with your reason (for example delivery proof) before the deadline. Without a response it may be approved automatically (mock rule).</span></div>` : ''}
+      ${rb ? `<div class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-800">${ic('triangle-alert', 'w-4 h-4 mt-0.5 shrink-0')}<span>Approve the chargeback, or deny it with your reason (for example delivery proof) before the deadline. Without a response it may be approved automatically.</span></div>` : ''}
       ${deciding ? `<div class="space-y-2 rounded-lg border border-slate-200 p-3">
         ${field('Why are you denying this chargeback?', `<textarea id="cb-remarks" rows="3" class="${INPUT}" placeholder="e.g. Delivered on 12 Oct, signed delivery note attached">${esc(cbDecision.remarks)}</textarea>`, { required: true, error: formErrors.cbRemarks })}
       </div>` : ''}
@@ -255,7 +255,7 @@ function cbDrawer(c) {
 }
 
 let drawerReturnFocus = null;
-const FIELD_KEYS = ['id', 'data-link', 'data-link-color', 'data-inv', 'data-inv-item', 'data-mc', 'data-ticket', 'data-user', 'data-group', 'data-other', 'data-pc-row', 'data-mc-row', 'data-pc-on', 'data-mc-on', 'data-refund', 'data-store'];
+const FIELD_KEYS = ['id', 'data-link', 'data-link-color', 'data-inv', 'data-inv-item', 'data-mc', 'data-ticket', 'data-user', 'data-group', 'data-other', 'data-fb-text', 'data-pc-row', 'data-mc-row', 'data-pc-on', 'data-mc-on', 'data-refund', 'data-store'];
 // Remembers which field had focus so a re-render (validation, add item…) can put it back.
 function focusKey(el) {
   if (!el || el === document.body) return null;
@@ -276,7 +276,7 @@ function renderDrawer() {
   const key = wasOpen ? focusKey(document.activeElement) : null;
   if (!wasOpen) drawerReturnFocus = document.activeElement;
   document.body.style.overflow = 'hidden';
-  const render = { txn: txnDrawer, contacts: contactsDrawer, 'app-qr': appQrDrawer, refund: refundDrawer, cb: cbDrawer, settlement: settlementDrawer, fy: fyDrawer, link: linkDrawer, 'link-new': linkFormDrawer, invoice: invoiceDrawer, 'invoice-new': invoiceFormDrawer, 'refund-new': refundFormDrawer, emi: emiDrawer, partner: partnerDrawer, 'partner-edit': partnerFormDrawer, mc: mcDrawer, 'mc-new': mcFormDrawer, tt: ttDrawer, 'tt-new': ttFormDrawer, gt: gtDrawer, 'gt-new': gtFormDrawer, 'delivery-upload': deliveryUploadDrawer, store: storeDrawer, 'store-charge': storeChargeDrawer, 'store-bank': storeBankDrawer, 'store-settings': storeSettingsDrawer, 'store-status': storeStatusDrawer, group: groupDrawer, 'group-new': groupFormDrawer, user: userDrawer, 'user-new': userFormDrawer, 'user-reset': userResetDrawer, 'referral-new': referralFormDrawer, 'sms-buy': smsBuyDrawer, svc: svcFlowModal, video: videoDrawer }[drawer.kind];
+  const render = { txn: txnDrawer, contacts: contactsDrawer, 'app-qr': appQrDrawer, refund: refundDrawer, cb: cbDrawer, settlement: settlementDrawer, fy: fyDrawer, link: linkDrawer, 'link-new': linkFormDrawer, invoice: invoiceDrawer, 'invoice-new': invoiceFormDrawer, 'refund-new': refundFormDrawer, emi: emiDrawer, partner: partnerDrawer, 'partner-edit': partnerFormDrawer, mc: mcDrawer, 'mc-new': mcFormDrawer, tt: ttDrawer, 'tt-new': ttFormDrawer, gt: gtDrawer, 'gt-new': gtFormDrawer, 'delivery-upload': deliveryUploadDrawer, store: storeDrawer, 'store-charge': storeChargeDrawer, 'store-bank': storeBankDrawer, 'store-settings': storeSettingsDrawer, 'store-status': storeStatusDrawer, group: groupDrawer, 'group-new': groupFormDrawer, user: userDrawer, 'user-new': userFormDrawer, 'user-reset': userResetDrawer, 'referral-new': referralFormDrawer, 'sms-buy': smsBuyDrawer, svc: svcFlowModal, video: videoDrawer, feedback: feedbackSurveyModal, 'feedback-view': feedbackViewModal }[drawer.kind];
   root.innerHTML = render(drawer.item);
   lucide.createIcons();
   fitTables(root);
@@ -297,7 +297,7 @@ function makeKeyboardReachable(root) {
 
 function closeDrawer() {
   drawer = null;
-  linkDraft = invDraft = partnerDraft = mcDraft = refundDraft = cbDecision = storeDraft = ticketDraft = groupDraft = userDraft = otherDraft = svcDraft = null;
+  linkDraft = invDraft = partnerDraft = mcDraft = refundDraft = cbDecision = storeDraft = ticketDraft = groupDraft = userDraft = otherDraft = svcDraft = fbDraft = null;
   formErrors = {};
   renderDrawer();
 }

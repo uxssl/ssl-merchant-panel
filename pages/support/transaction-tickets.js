@@ -99,7 +99,7 @@ function ttFormDrawer() {
   const d = ticketDraft;
   return drawerShell({
     title: 'Raise Transaction Ticket',
-    sub: '<span>Support usually replies within one working day (mock)</span>',
+    sub: '<span>Support usually replies within one working day</span>',
     body: `
       ${field('Transaction ID', `<input data-ticket="txnId" value="${esc(d.txnId)}" placeholder="e.g. TXN261024AB12CD" class="${INPUT} font-mono">`, { required: true, error: formErrors.txnId, hint: 'Find it in All Transactions or Transaction ID Tracking.' })}
       <div id="tt-lookup">${ttLookup(d.txnId)}</div>

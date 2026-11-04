@@ -27,6 +27,6 @@ function renderIssuerLocation() {
         [...banks.map(r => [r.name, 'Local', r.count, fmtBDT0(r.sales), fmtPct(pct(r.sales, salesOf(list))), fmtPct(r.rate)]),
          ...countries.map(r => [r.name, 'Foreign', r.count, fmtBDT0(r.sales), fmtPct(pct(r.sales, salesOf(list))), fmtPct(r.rate)])],
         { right: [2, 3, 4, 5] }), '', exportBtn)}
-      ${mockNote('Issuer is identified from the card BIN; card numbers are never shown. Foreign card payments are settled to you in BDT. Figures are mock data.')}`;
+      ${mockNote('Issuer is identified from the card BIN; card numbers are never shown. Foreign card payments are settled to you in BDT.')}`;
   });
 }

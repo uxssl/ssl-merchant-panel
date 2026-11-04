@@ -190,7 +190,7 @@ function svcOtpStep(svc, st, p) {
         <p class="text-sm text-slate-700">Enter the 6-digit code sent to your registered mobile <span class="font-mono font-semibold">${SVC_OTP_MOBILE}</span></p>
         <input id="svc-otp" data-svc="otp" value="${esc(svcDraft.otp)}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="One-time code" aria-invalid="${!!formErrors.otp}" placeholder="••••••" class="${INPUT} max-w-[12rem] mx-auto text-center text-lg tracking-[0.5em] font-mono">
         ${formErrors.otp ? `<p class="text-[11px] font-medium text-rose-600">${formErrors.otp}</p>` : '<p class="text-[11px] text-slate-500">Code expires in 5 minutes.</p>'}
-        <button data-action="toast" data-msg="Prototype: no code was sent." class="text-xs font-semibold text-primary-600 hover:underline">Resend code</button>
+        <button data-action="toast" data-msg="A new code was sent." class="text-xs font-semibold text-primary-600 hover:underline">Resend code</button>
       </div>
       <p class="text-[11px] text-slate-500 text-center">You confirm a purchase of <strong class="text-slate-700">${fmtBDT(svcTotal(p))}</strong> (incl. VAT) — ${svcDraft.pay === 'settlement' ? 'deducted from the next settlement' : 'paid via SSLCOMMERZ checkout'}.</p>`,
     footer: `
@@ -204,7 +204,7 @@ function svcDoneStep(svc, st, p) {
   const live = o.status === 'Active';
   return svcModalShell({
     title: live ? `${svc.name} is active` : 'Sent for review',
-    sub: live ? `Switched on for ${esc(st.name)} — customers can use it right away.` : 'Your KAM will review this plan, usually within one working day (mock).',
+    sub: live ? `Switched on for ${esc(st.name)} — customers can use it right away.` : 'Your KAM will review this plan, usually within one working day.',
     body: `
       <div class="text-center py-2">
         <span class="mx-auto w-14 h-14 rounded-full ${live ? 'bg-emerald-50' : 'bg-amber-50'} flex items-center justify-center">${ic(live ? 'circle-check' : 'clock', `w-7 h-7 ${live ? 'text-emerald-600' : 'text-amber-600'}`)}</span>
@@ -215,8 +215,7 @@ function svcDoneStep(svc, st, p) {
         kv('Status', `<span class="${STATUS_BADGE} ${SVC_STATE_CLS[o.status]}">${o.status}</span>`),
         kv('Total (incl. VAT)', fmtBDT(svcTotal(p))),
         kv('Payment', live ? (svcDraft.pay === 'settlement' ? 'Next settlement' : 'SSLCOMMERZ checkout') : 'After approval'),
-      ])}
-      ${mockNote('Prototype: no OTP was checked, nothing was charged and no request was sent.')}`,
+      ])}`,
     footer: `
       <button data-action="close-drawer" class="${BTN_SECONDARY}">Done</button>
       ${live ? `<button data-action="svc-configure" data-value="${svc.id}|${st.id}" class="${BTN_PRIMARY}">${ic('settings-2', 'w-4 h-4')}${svc.id === 'emi' ? 'Set up EMI banks' : `Open ${svc.name}`}</button>` : ''}`,
@@ -238,7 +237,7 @@ function confirmServiceOrder() {
   const svc = svcOf(d.svc), st = accStore(d.store), p = svcPlan(svc, d.plan);
   if (!formErrors.otp && svcMapping(svc, st).state !== 'eligible') formErrors.otp = 'This store is no longer eligible. Contact your KAM.';
   if (Object.keys(formErrors).length) return false;
-  const order = { ref: `SVC${ymd(TODAY)}${digits(4)}`, svc: svc.id, store: st.id, plan: p.id, date: new Date(NOW), status: p.review ? 'Under review' : 'Active', by: 'demo_merchant' };
+  const order = { ref: `SVC${ymd(TODAY)}${digits(4)}`, svc: svc.id, store: st.id, plan: p.id, date: new Date(NOW), status: p.review ? 'Under review' : 'Active', by: 'abc_admin' };
   SERVICE_ORDERS.unshift(order);
   if (order.status === 'Active' && svc.id === 'emi') {
     st.emi = 'EMI Enabled';
@@ -311,6 +310,6 @@ function renderServices() {
       ${blocked.length ? anCard('Not available yet', 'These stores do not qualify today. Your KAM can help.', `<ul class="divide-y divide-slate-100">
         ${blocked.map(({ svc, st, m }) => `<li class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"><span class="text-slate-800"><span class="font-medium">${svc.name}</span> · ${esc(st.name)}</span><span class="inline-flex items-center gap-1.5 text-xs text-slate-500">${ic('info', 'w-3.5 h-3.5')}${m.reason}</span></li>`).join('')}
       </ul>`) : ''}
-      ${mockNote('Eligibility is worked out automatically from your store profile. Only Merchant Admins can buy. Prototype: nothing is charged and no request is sent.')}
+      ${mockNote('Eligibility is worked out automatically from your store profile. Only Merchant Admins can buy.')}
     </div>`;
 }

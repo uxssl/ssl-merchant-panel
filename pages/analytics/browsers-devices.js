@@ -28,6 +28,6 @@ function renderBrowsersDevices() {
         ['Browser / App', 'Transactions', 'Share', 'Success Rate', 'Sales', 'Avg. Ticket'],
         browsers.map(r => [r.name, r.count, fmtPct(r.share), fmtPct(r.rate), fmtBDT0(r.sales), fmtBDT0(r.avg)]),
         { right: [1, 2, 3, 4, 5] }), '', exportBtn)}
-      ${mockNote('Device and browser come from the checkout page\'s user agent; Bangla QR payments are made in the customer\'s banking or MFS app. Figures are mock data.')}`;
+      ${mockNote('Device and browser come from the checkout page\'s user agent; Bangla QR payments are made in the customer\'s banking or MFS app.')}`;
   });
 }

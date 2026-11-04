@@ -85,7 +85,7 @@ function invoicePaper(inv) {
     <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p class="text-base font-bold text-slate-900">Demo Merchant Ltd.</p>
+          <p class="text-base font-bold text-slate-900">ABC Trading Ltd.</p>
           <p class="text-xs text-slate-500">${esc(inv.storeName)} · ${esc(inv.configName)}</p>
         </div>
         <div class="text-right">

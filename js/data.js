@@ -21,9 +21,9 @@ const digits = (n) => Array.from({ length: n }, () => Math.floor(rng() * 10)).jo
 const alnum = (n) => Array.from({ length: n }, () => '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(rng() * 34)]).join('');
 
 const STORES = [
-  { id: 'demo_dhanmondi', name: 'Demo Store – Dhanmondi', w: 5 },
-  { id: 'demo_gulshan', name: 'Demo Store – Gulshan', w: 3 },
-  { id: 'demo_online', name: 'Demo Online Shop', w: 4 },
+  { id: 'abc_dhanmondi', name: 'Dhanmondi Store', w: 5 },
+  { id: 'abc_gulshan', name: 'Gulshan Store', w: 3 },
+  { id: 'abc_online', name: 'ABC Online Shop', w: 4 },
 ];
 const METHODS = [
   { name: 'VISA', type: 'Card', w: 20 },
@@ -107,7 +107,7 @@ TXNS.sort((a, b) => b.date - a.date);
 
 // Refund and chargeback requests raised against the transactions above.
 const REFUND_REMARKS = ['Customer cancelled the order', 'Item out of stock', 'Duplicate payment by customer', 'Partial delivery', 'Service not availed'];
-const REQUESTERS = ['demo_merchant', 'manager_dhanmondi', 'manager_gulshan'];
+const REQUESTERS = ['abc_admin', 'manager_dhanmondi', 'manager_gulshan'];
 const REFUNDS = [];
 for (const t of TXNS) {
   const refunded = t.status === 'refunded';
@@ -150,15 +150,15 @@ CHARGEBACKS.sort((a, b) => b.date - a.date);
 const REFUND_BY_TXN = new Map(REFUNDS.map(r => [r.txn.id, r]));
 const CB_BY_TXN = new Map(CHARGEBACKS.map(c => [c.txn.id, c]));
 
-// Settlements: one payout per store per business day, paid next day at 11:00 AM (mock rule).
+// Settlements: one payout per store per business day, paid next day at 11:00 AM.
 // Held payouts are forwarded and added to the store's next settlement. A payout the bank returned
 // (e.g. account name mismatch) is "Bounced": it is forwarded the same way, but the bank details need fixing first.
-const SETTLE_TYPE = { demo_dhanmondi: 'Both', demo_gulshan: 'Qr Payment', demo_online: 'Online' };
-const STORE_CODE = { demo_dhanmondi: 'DHN', demo_gulshan: 'GUL', demo_online: 'ONL' };
+const SETTLE_TYPE = { abc_dhanmondi: 'Both', abc_gulshan: 'Qr Payment', abc_online: 'Online' };
+const STORE_CODE = { abc_dhanmondi: 'DHN', abc_gulshan: 'GUL', abc_online: 'ONL' };
 const STORE_BANK = {
-  demo_dhanmondi: { payee: 'Demo Merchant Ltd.', bank: 'City Bank', branch: 'Dhanmondi', account: `•••• •••• ${digits(4)}`, routing: `•••••${digits(4)}` },
-  demo_gulshan: { payee: 'Demo Merchant Ltd.', bank: 'BRAC Bank', branch: 'Gulshan Avenue', account: `•••• •••• ${digits(4)}`, routing: `•••••${digits(4)}` },
-  demo_online: { payee: 'Demo Merchant Ltd.', bank: 'Eastern Bank', branch: 'Motijheel', account: `•••• •••• ${digits(4)}`, routing: `•••••${digits(4)}` },
+  abc_dhanmondi: { payee: 'ABC Trading Ltd.', bank: 'City Bank', branch: 'Dhanmondi', account: `•••• •••• ${digits(4)}`, routing: `•••••${digits(4)}` },
+  abc_gulshan: { payee: 'ABC Trading Ltd.', bank: 'BRAC Bank', branch: 'Gulshan Avenue', account: `•••• •••• ${digits(4)}`, routing: `•••••${digits(4)}` },
+  abc_online: { payee: 'ABC Trading Ltd.', bank: 'Eastern Bank', branch: 'Motijheel', account: `•••• •••• ${digits(4)}`, routing: `•••••${digits(4)}` },
 };
 const HOLD_REASONS = [
   { reason: 'Returned by beneficiary bank — account name mismatch', bounce: true },
@@ -219,8 +219,8 @@ const SETTLEMENTS = [];
 }
 
 // Financial years run 1 July – 30 June (Bangladesh / NBR tax year). Monthly figures are synthetic.
-const FY_STORE_SINCE = { demo_dhanmondi: new Date(2022, 0, 1), demo_gulshan: new Date(2023, 2, 1), demo_online: new Date(2024, 8, 1) };
-const FY_SHARE = { demo_dhanmondi: 0.42, demo_gulshan: 0.25, demo_online: 0.33 };
+const FY_STORE_SINCE = { abc_dhanmondi: new Date(2022, 0, 1), abc_gulshan: new Date(2023, 2, 1), abc_online: new Date(2024, 8, 1) };
+const FY_SHARE = { abc_dhanmondi: 0.42, abc_gulshan: 0.25, abc_online: 0.33 };
 const FY_SEASON = [1, 1, .95, 1.05, 1.1, 1.25, 1.05, .95, 1.1, 1.2, 1.3, 1.0]; // Jul → Jun
 const CURRENT_FY = NOW.getMonth() >= 6 ? NOW.getFullYear() : NOW.getFullYear() - 1;
 const FY_YEARS = [CURRENT_FY, CURRENT_FY - 1, CURRENT_FY - 2, CURRENT_FY - 3];
@@ -249,7 +249,7 @@ function fyMonths(y, storeId) {
 
 function fyStatus(y, storeId) {
   if (y === CURRENT_FY) return 'In Progress';
-  if (y === CURRENT_FY - 1 && storeId === 'demo_gulshan') return 'Processing';
+  if (y === CURRENT_FY - 1 && storeId === 'abc_gulshan') return 'Processing';
   return 'Generated';
 }
 
@@ -272,7 +272,7 @@ const PAYMENT_LINKS = LINK_NAMES.map((name, i) => {
     ref: alnum(13), name, store: store.id, storeName: store.name, date,
     alias: rng() < 0.4 ? 'Mobile Number' : '', buttonName: 'Pay Now',
     amountType: fixed ? 'Fixed' : 'Dynamic', amount, amountList: '', productList: '', category: '', cart: 'No',
-    preQrApi: '', billApi: '', ipnUrl: store.id === 'demo_online' ? 'https://shop.example.com/ipn' : '', smsMobile: '',
+    preQrApi: '', billApi: '', ipnUrl: store.id === 'abc_online' ? 'https://shop.example.com/ipn' : '', smsMobile: '',
     termsUrl: '', showTerms: 'No', validity: '0', topMessage: '', footerMessage: '', banner: '',
     customOn: false, custom: {},
     colors: { ...DEFAULT_LINK_COLORS },
@@ -299,7 +299,7 @@ const INVOICES = Array.from({ length: 30 }, () => {
   const inv = {
     no: `INV${alnum(13)}`, orderRef: `ORD-${digits(6)}`, config: link.ref, configName: link.name, store: link.store, storeName: link.storeName,
     customer: name, phone: `01•••••${digits(3)}`, email: `${name[0].toLowerCase()}•••••@example.com`, customerId: rng() < 0.3 ? `•••••${digits(4)}` : '',
-    date, expires: invoiceExpiry(date, link.validity), items, createdBy: pick(['demo_merchant', 'accounts_team', 'manager_dhanmondi']),
+    date, expires: invoiceExpiry(date, link.validity), items, createdBy: pick(['abc_admin', 'accounts_team', 'manager_dhanmondi']),
   };
   const r = rng();
   if (r < 0.08) inv.status = 'Canceled';
@@ -309,10 +309,10 @@ const INVOICES = Array.from({ length: 30 }, () => {
 }).sort((a, b) => b.date - a.date);
 
 const QR_CODES = [
-  { id: 'QR-DHN-01', store: 'demo_dhanmondi', label: 'Counter 1', terminal: `TID ••••${digits(4)}` },
-  { id: 'QR-DHN-02', store: 'demo_dhanmondi', label: 'Counter 2', terminal: `TID ••••${digits(4)}` },
-  { id: 'QR-GUL-01', store: 'demo_gulshan', label: 'Main counter', terminal: `TID ••••${digits(4)}` },
-  { id: 'QR-ONL-01', store: 'demo_online', label: 'Delivery rider', terminal: `TID ••••${digits(4)}` },
+  { id: 'QR-DHN-01', store: 'abc_dhanmondi', label: 'Counter 1', terminal: `TID ••••${digits(4)}` },
+  { id: 'QR-DHN-02', store: 'abc_dhanmondi', label: 'Counter 2', terminal: `TID ••••${digits(4)}` },
+  { id: 'QR-GUL-01', store: 'abc_gulshan', label: 'Main counter', terminal: `TID ••••${digits(4)}` },
+  { id: 'QR-ONL-01', store: 'abc_online', label: 'Delivery rider', terminal: `TID ••••${digits(4)}` },
 ];
 
 // EMI banks, tenures and store rates (% charged to the store), as listed on the old panel's EMI Settings.
@@ -358,7 +358,7 @@ const EMI_BANKS = [
   { name: 'Bengal Commercial Bank Ltd', tenures: [3, 6, 9, 12, 24, 36] },
   { name: 'CITIZENS BANK PLC', tenures: EMI_T12 },
 ].map(b => ({ ...b, rates: b.rates || EMI_DEFAULT_RATE }));
-const EMI_STORES = { demo_dhanmondi: true, demo_gulshan: false, demo_online: true };
+const EMI_STORES = { abc_dhanmondi: true, abc_gulshan: false, abc_online: true };
 // Saved EMI Settings per store: model, which banks show as a channel and which tenures are on.
 const EMI_MODELS = [
   ['disable', 'Disable'],
@@ -406,7 +406,7 @@ const OPERATORS = ['Grameenphone', 'Robi', 'Banglalink', 'Teletalk'];
   const r = mulberry32(9090);
   const wp = (arr) => { let x = r() * arr.reduce((s, a) => s + a.w, 0); for (const a of arr) { if ((x -= a.w) < 0) return a; } return arr[arr.length - 1]; };
   for (const t of TXNS) {
-    const online = t.store === 'demo_online';
+    const online = t.store === 'abc_online';
     const failed = t.status === 'failed';
     if (online && r() < 0.03) { t.division = 'International'; t.district = wp(FOREIGN_COUNTRIES).v; }
     else if (!online && r() < 0.92) { t.division = 'Dhaka'; t.district = 'Dhaka'; }
@@ -474,13 +474,13 @@ const DISCOUNT_REMARKS = ['Puja Special campaign', 'Card Holder Weekend', 'Bank 
     t.onHold = ok && !t.settled && r() < 0.015;
     if (ok && r() < 0.06) { t.discountPct = r() < 0.5 ? 5 : 10; t.discountRemarks = DISCOUNT_REMARKS[Math.floor(r() * DISCOUNT_REMARKS.length)]; }
     if (t.type === 'Card' && ok && t.amount >= 5000 && r() < 0.12) t.emiTenure = [3, 6, 9, 12][Math.floor(r() * 4)];
-    if (t.store === 'demo_online' && ok && r() < 0.06) { t.escrow = true; t.shipment = r() < 0.5; t.invoiceId = `ORD-${rd(6)}`; }
+    if (t.store === 'abc_online' && ok && r() < 0.06) { t.escrow = true; t.shipment = r() < 0.5; t.invoiceId = `ORD-${rd(6)}`; }
   }
 }
 
 // Old panel refund / chargeback fields: request vs approval status, merchant reference code,
 // approval remarks, who approved and when. Chargebacks get the merchant's own decision ("My Status").
-const MERCHANT_NAME = 'Demo Merchant Ltd.';
+const MERCHANT_NAME = 'ABC Trading Ltd.';
 {
   const r = mulberry32(5151);
   const rd = (n) => Array.from({ length: n }, () => Math.floor(r() * 10)).join('');
@@ -507,7 +507,7 @@ const MERCHANT_NAME = 'Demo Merchant Ltd.';
   }
 }
 
-// Campaigns (mock), following the old panel. Partnership-initiated campaigns are set up by SSL / the bank;
+// Campaigns, following the old panel. Partnership-initiated campaigns are set up by SSL / the bank;
 // stores take part by filling in their discount before the last participation date. Merchant-initiated
 // campaigns are the merchant's own, with a per-store discount table. Kept in memory so update / create work.
 const dayAt = (offset) => startOfDay(addDays(TODAY, offset));
@@ -522,11 +522,11 @@ const pDiscount = (pct, burned, minOrder, maxPerTxn, perUser, remarks = '') => (
 const PARTNER_CAMPAIGNS = [
   { name: 'Winter Shopping Campaign 2026', bank: '', start: 14, end: 45, last: 8, created: -6, status: 'Pending', discounts: {} },
   { name: 'Victory Day Campaign 2026', bank: 'CITY BANK LIMITED', start: 40, end: 50, last: 30, created: -2, status: 'Pending', discounts: {} },
-  { name: 'Black Friday Campaign 2026', bank: '', start: 31, end: 36, last: 20, created: -9, status: 'Pending', discounts: { demo_online: pDiscount(15, 'No', 1500, 500, 2, 'Online store only') } },
-  { name: 'Durga Puja Campaign 2026', bank: 'BRAC BANK LIMITED', start: -20, end: 2, last: -25, created: -40, status: 'Sent to Bank (Closed)', discounts: { demo_dhanmondi: pDiscount(10, 'No', 1000, 300, 2), demo_gulshan: pDiscount(10, 'No', 1000, 300, 2) } },
-  { name: 'Eid Ul Adha Campaign 2026', bank: '', start: -150, end: -125, last: -155, created: -170, status: 'Sent to Bank (Closed)', discounts: { demo_dhanmondi: pDiscount(12, 'Yes', 2000, 400, 1, 'Festive offer'), demo_online: pDiscount(12, 'Yes', 2000, 400, 1) } },
+  { name: 'Black Friday Campaign 2026', bank: '', start: 31, end: 36, last: 20, created: -9, status: 'Pending', discounts: { abc_online: pDiscount(15, 'No', 1500, 500, 2, 'Online store only') } },
+  { name: 'Durga Puja Campaign 2026', bank: 'BRAC BANK LIMITED', start: -20, end: 2, last: -25, created: -40, status: 'Sent to Bank (Closed)', discounts: { abc_dhanmondi: pDiscount(10, 'No', 1000, 300, 2), abc_gulshan: pDiscount(10, 'No', 1000, 300, 2) } },
+  { name: 'Eid Ul Adha Campaign 2026', bank: '', start: -150, end: -125, last: -155, created: -170, status: 'Sent to Bank (Closed)', discounts: { abc_dhanmondi: pDiscount(12, 'Yes', 2000, 400, 1, 'Festive offer'), abc_online: pDiscount(12, 'Yes', 2000, 400, 1) } },
   { name: 'Ramadan Campaign 2026', bank: '', start: -240, end: -210, last: -245, created: -260, status: 'Pending', discounts: {} },
-  { name: 'Pohela Boishakh Campaign 2026', bank: 'EASTERN BANK', start: -195, end: -190, last: -200, created: -215, status: 'Sent to Bank (Closed)', discounts: { demo_gulshan: pDiscount(8, 'No', 800, 200, 3) } },
+  { name: 'Pohela Boishakh Campaign 2026', bank: 'EASTERN BANK', start: -195, end: -190, last: -200, created: -215, status: 'Sent to Bank (Closed)', discounts: { abc_gulshan: pDiscount(8, 'No', 800, 200, 3) } },
 ].map(c => {
   const created = new Date(dayAt(c.created).getTime() + (9 + Math.floor(rng() * 9)) * 3600e3 + Math.floor(rng() * 3600) * 1e3);
   return { ...c, id: `PC${alnum(6)}`, tracking: trackingId(created), created, start: dayAt(c.start), end: endOfDay(dayAt(c.end)), last: endOfDay(dayAt(c.last)) };
@@ -534,16 +534,16 @@ const PARTNER_CAMPAIGNS = [
 
 const mDiscount = (pct, observed, minOrder, maxPerTxn, maxPerCard, perUser, remarks = '') => ({ pct, observed, minOrder, maxPerTxn, maxPerCard, perUser, remarks });
 const MERCHANT_CAMPAIGNS = [
-  { name: 'Year End Sale', start: 20, end: 35, created: -1, communicator: 'SSL', bins: [], banks: ['BRAC BANK LIMITED', 'CITY BANK LIMITED', 'EASTERN BANK'], mfs: ['Bkash'], ib: [], status: 'Created', discounts: { demo_dhanmondi: mDiscount(10, 'Yes', 1500, 300, 600, 2), demo_online: mDiscount(10, 'Yes', 1500, 300, 600, 2) } },
-  { name: 'Card Holder Weekend', start: -3, end: 10, created: -12, communicator: 'Merchant', bins: ['412345', '523456'], banks: [], mfs: [], ib: [], status: 'Approved', discounts: { demo_online: mDiscount(15, 'Yes', 2000, 500, 1000, 1, 'Selected BINs only') } },
-  { name: 'Puja Special', start: -30, end: -14, created: -45, communicator: 'SSL', bins: [], banks: ['DUTCH BANGLA BANK', 'PRIME BANK'], mfs: ['Bkash', 'Nagad'], ib: ['AB Direct'], status: 'Approved', discounts: { demo_dhanmondi: mDiscount(8, 'No', 1000, 200, 400, 2), demo_gulshan: mDiscount(8, 'No', 1000, 200, 400, 2) } },
-  { name: 'Back to School', start: -70, end: -60, created: -80, communicator: 'Merchant', bins: ['434567'], banks: [], mfs: [], ib: [], status: 'Canceled', discounts: { demo_gulshan: mDiscount(5, 'Yes', 800, 100, 200, 1) } },
+  { name: 'Year End Sale', start: 20, end: 35, created: -1, communicator: 'SSL', bins: [], banks: ['BRAC BANK LIMITED', 'CITY BANK LIMITED', 'EASTERN BANK'], mfs: ['Bkash'], ib: [], status: 'Created', discounts: { abc_dhanmondi: mDiscount(10, 'Yes', 1500, 300, 600, 2), abc_online: mDiscount(10, 'Yes', 1500, 300, 600, 2) } },
+  { name: 'Card Holder Weekend', start: -3, end: 10, created: -12, communicator: 'Merchant', bins: ['412345', '523456'], banks: [], mfs: [], ib: [], status: 'Approved', discounts: { abc_online: mDiscount(15, 'Yes', 2000, 500, 1000, 1, 'Selected BINs only') } },
+  { name: 'Puja Special', start: -30, end: -14, created: -45, communicator: 'SSL', bins: [], banks: ['DUTCH BANGLA BANK', 'PRIME BANK'], mfs: ['Bkash', 'Nagad'], ib: ['AB Direct'], status: 'Approved', discounts: { abc_dhanmondi: mDiscount(8, 'No', 1000, 200, 400, 2), abc_gulshan: mDiscount(8, 'No', 1000, 200, 400, 2) } },
+  { name: 'Back to School', start: -70, end: -60, created: -80, communicator: 'Merchant', bins: ['434567'], banks: [], mfs: [], ib: [], status: 'Canceled', discounts: { abc_gulshan: mDiscount(5, 'Yes', 800, 100, 200, 1) } },
 ].map(c => {
   const created = new Date(dayAt(c.created).getTime() + (10 + Math.floor(rng() * 8)) * 3600e3 + Math.floor(rng() * 3600) * 1e3);
   return { ...c, id: `MC${alnum(6)}`, tracking: trackingId(created), created, start: dayAt(c.start), end: endOfDay(dayAt(c.end)) };
 });
 
-// Support (mock): transaction tickets, general tickets & queries, and service delivery requests.
+// Support: transaction tickets, general tickets & queries, and service delivery requests.
 const AGENTS = ['Support Desk — Rafiq', 'Support Desk — Nabila', 'Your KAM — Farzana'];
 const ymd = (d) => `${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
 const capAt = (d) => new Date(Math.min(NOW.getTime(), d.getTime()));
@@ -558,8 +558,8 @@ const TXN_QUERY_TEXT = {
 };
 const TXN_REPLY = {
   'Transaction status confirmation': 'The bank confirmed this transaction. The final status is shown on the transaction.',
-  'Amount debited but order not confirmed': 'The amount was reversed by the issuer. It reaches the customer within 7–10 working days (mock).',
-  'Refund status': 'The refund was submitted to the bank. The customer will receive it within 7–10 working days (mock).',
+  'Amount debited but order not confirmed': 'The amount was reversed by the issuer. It reaches the customer within 7–10 working days.',
+  'Refund status': 'The refund was submitted to the bank. The customer will receive it within 7–10 working days.',
   'Settlement not received': 'This payment is included in the next settlement batch.',
   'Duplicate payment': 'One of the two payments has been refunded in full.',
   'Customer dispute': 'We shared the authorization details with the issuer. No chargeback has been raised.',
@@ -577,7 +577,7 @@ const TXN_TICKETS = [];
     const user = pick(REQUESTERS);
     TXN_TICKETS.push({
       no: `TT${ymd(date)}${digits(4)}`, date, txn: t, store: t.store, storeName: t.storeName, queries,
-      status: solved ? 'Solved' : 'Requested', requestedBy: user, role: user === 'demo_merchant' ? 'Merchant Admin' : 'Store Manager',
+      status: solved ? 'Solved' : 'Requested', requestedBy: user, role: user === 'abc_admin' ? 'Merchant Admin' : 'Store Manager',
       email: `${user[0]}•••••@example.com`, mobile: `01•••••${digits(3)}`,
       note: TXN_QUERY_TEXT[queries[0]],
       feedbackBy: solved ? agent : null, feedbackOn: solved ? answeredAt : null, feedback: solved ? TXN_REPLY[queries[0]] : null,
@@ -596,7 +596,7 @@ const GEN_TOPICS = [
   ['Payment Gateway', 'IPN not received for some payments', 'Our server did not receive IPN for a few successful payments yesterday.', null],
   ['Qr Related Query', 'Need a second QR for a new counter', 'We opened a new counter at the Dhanmondi store and need another QR.', null],
   ['Qr Related Query', 'QR payments missing from report', 'Two QR payments from this morning are not in the transaction list.', 'qr_receipt.jpg'],
-  ['Emi Related Query', 'Enable EMI for Gulshan store', 'Please enable EMI for Demo Store – Gulshan.', 'trade_license.pdf'],
+  ['Emi Related Query', 'Enable EMI for Gulshan store', 'Please enable EMI for Gulshan Store.', 'trade_license.pdf'],
   ['Emi Related Query', 'EMI rate clarification', 'What is the store rate for 24-month EMI with City Bank?', null],
   ['Payment Link', 'Payment link shows expired', 'A reusable link shows "expired" to customers.', 'link_error.png'],
   ['Payment Link', 'Change button color on payment page', 'Can we use our brand color on the pay button?', null],
@@ -619,7 +619,7 @@ const GEN_TICKETS = GEN_TOPICS.map(([type, title, description, attachment], i) =
   return {
     no: `MT${ymd(date)}${digits(4)}`, date, title, type, description, attachment, status,
     remarks: status === 'Declined' ? 'Not supported for this merchant category.' : status === 'Completed' ? 'Resolved' : '—',
-    createdBy: user, resolvedBy: resolvedAt ? agent : null, resolvedAt, store: i % 3 === 0 ? 'demo_gulshan' : null,
+    createdBy: user, resolvedBy: resolvedAt ? agent : null, resolvedAt, store: i % 3 === 0 ? 'abc_gulshan' : null,
     messages: [
       { from: 'merchant', name: user, at: date, text: description },
       ...(status !== 'Pending' ? [{ from: 'support', name: agent, at: resolvedAt || replyAt, text: GEN_REPLY[status] }] : []),
@@ -641,43 +641,43 @@ const DELIVERY_FILES = [
   return { ...f, uploaded, name: `${stamp}${digits(4)}_ServiceDeliverables_${stamp - 12}.csv`, status: f.found ? 'Success' : 'Failed' };
 });
 
-// Account (mock): store configuration, store groups and portal users. Credentials are never part of this data.
+// Account: store configuration, store groups and portal users. Credentials are never part of this data.
 const ACCOUNT_STORES = [
-  { id: 'demo_dhanmondi', name: 'Demo Store – Dhanmondi', type: 'Online & QR', baseUrl: 'https://dhanmondi.example.com', currency: 'BDT', emi: 'EMI Enabled', status: 'Active', created: new Date(2022, 0, 12), address: 'House [PLACEHOLDER], Road [PLACEHOLDER], Dhanmondi, Dhaka' },
-  { id: 'demo_gulshan', name: 'Demo Store – Gulshan', type: 'Only QR', baseUrl: '', currency: 'BDT', emi: 'No EMI', status: 'Active', created: new Date(2023, 2, 4), address: 'House [PLACEHOLDER], Gulshan Avenue, Dhaka' },
-  { id: 'demo_online', name: 'Demo Online Shop', type: 'Only Online', baseUrl: 'https://shop.example.com', currency: 'BDT', emi: 'EMI Enabled', status: 'Active', created: new Date(2024, 8, 1), address: 'House [PLACEHOLDER], Banani, Dhaka' },
-  { id: 'demo_usd', name: 'Demo Export Shop (USD)', type: 'Only Online', baseUrl: 'https://export.example.com', currency: 'USD', emi: 'No EMI', status: 'Active', created: new Date(2026, 8, 20), address: 'House [PLACEHOLDER], Banani, Dhaka' },
-  { id: 'demo_popup', name: 'Demo Pop-up Store', type: 'Only QR', baseUrl: '', currency: 'BDT', emi: 'No EMI', status: 'Inactive', created: new Date(2025, 11, 1), address: 'Bashundhara City, Dhaka' },
+  { id: 'abc_dhanmondi', name: 'Dhanmondi Store', type: 'Online & QR', baseUrl: 'https://dhanmondi.example.com', currency: 'BDT', emi: 'EMI Enabled', status: 'Active', created: new Date(2022, 0, 12), address: 'Dhanmondi, Dhaka 1209' },
+  { id: 'abc_gulshan', name: 'Gulshan Store', type: 'Only QR', baseUrl: '', currency: 'BDT', emi: 'No EMI', status: 'Active', created: new Date(2023, 2, 4), address: 'Gulshan Avenue, Dhaka 1212' },
+  { id: 'abc_online', name: 'ABC Online Shop', type: 'Only Online', baseUrl: 'https://shop.example.com', currency: 'BDT', emi: 'EMI Enabled', status: 'Active', created: new Date(2024, 8, 1), address: 'Banani, Dhaka 1213' },
+  { id: 'abc_usd', name: 'Export Shop (USD)', type: 'Only Online', baseUrl: 'https://export.example.com', currency: 'USD', emi: 'No EMI', status: 'Active', created: new Date(2026, 8, 20), address: 'Banani, Dhaka 1213' },
+  { id: 'abc_popup', name: 'Pop-up Store', type: 'Only QR', baseUrl: '', currency: 'BDT', emi: 'No EMI', status: 'Inactive', created: new Date(2025, 11, 1), address: 'Bashundhara City, Dhaka' },
 ];
 const STORE_GROUPS = [
   { id: 'G1', name: 'All Stores', description: 'Every store under this merchant account.', stores: ACCOUNT_STORES.map(s => s.id), system: true, active: true, created: new Date(2022, 0, 12, 11, 1) },
-  { id: 'G2', name: 'Physical Stores', description: 'Counters that take Bangla QR and cards in person.', stores: ['demo_dhanmondi', 'demo_gulshan'], active: true, created: new Date(2023, 2, 4, 13, 43) },
-  { id: 'G3', name: 'Online Business', description: 'Web and app checkout stores.', stores: ['demo_online', 'demo_usd'], active: true, created: new Date(2024, 8, 1, 10, 10) },
-  { id: 'G4', name: 'Pop-up Events', description: 'Seasonal fair counters.', stores: ['demo_popup'], active: false, created: new Date(2025, 11, 1, 17, 53) },
+  { id: 'G2', name: 'Physical Stores', description: 'Counters that take Bangla QR and cards in person.', stores: ['abc_dhanmondi', 'abc_gulshan'], active: true, created: new Date(2023, 2, 4, 13, 43) },
+  { id: 'G3', name: 'Online Business', description: 'Web and app checkout stores.', stores: ['abc_online', 'abc_usd'], active: true, created: new Date(2024, 8, 1, 10, 10) },
+  { id: 'G4', name: 'Pop-up Events', description: 'Seasonal fair counters.', stores: ['abc_popup'], active: false, created: new Date(2025, 11, 1, 17, 53) },
 ];
 // Old panel user roles and Merchant App roles.
 const USER_ROLES = ['Admin and Finance', 'ESCROW Report View', 'Escrow User - Report and Settlement', 'ECOMMERCE', 'Manage Invoice and View Reports', 'Merchant Admin', 'Merchant View and Settlement', 'QR Merchant Admin', 'Report View', 'Supports', 'Supports and Settlement', 'Transaction Tracking by ID'];
 const APP_ROLES = [['account_opening', 'Account Opening'], ['counter_user', 'Counter User'], ['cpqrc_user', 'cpqrc_user'], ['emi_locker_user', 'emi_locker_user'], ['hyperlocal-delivery', 'hyperlocal-delivery'], ['internal-hyperlocal-delivery', 'internal-hyperlocal-delivery'], ['loan-user', 'loan-user'], ['pdr', 'PDR']];
 const USERS = [
-  { login: 'demo_merchant', first: 'Demo', last: 'Admin', role: 'Merchant Admin', group: 'G1', status: 'Active', lastLogin: addDays(NOW, -1), appRole: '' },
+  { login: 'abc_admin', first: 'Merchant', last: 'Admin', role: 'Merchant Admin', group: 'G1', status: 'Active', lastLogin: addDays(NOW, -1), appRole: '' },
   { login: 'manager_dhanmondi', first: 'Store Manager', last: 'Dhanmondi', role: 'Merchant View and Settlement', group: 'G2', status: 'Active', lastLogin: addDays(NOW, -2), appRole: 'counter_user' },
   { login: 'manager_gulshan', first: 'Store Manager', last: 'Gulshan', role: 'QR Merchant Admin', group: 'G2', status: 'Active', lastLogin: addDays(NOW, -5), appRole: 'counter_user', locked: true },
   { login: 'accounts_team', first: 'Accounts', last: 'Team', role: 'Admin and Finance', group: 'G1', status: 'Active', lastLogin: addDays(NOW, -3), appRole: '' },
   { login: 'care_agent', first: 'Customer Care', last: 'Agent', role: 'Supports', group: 'G3', status: 'Active', lastLogin: addDays(NOW, -0.3), appRole: '' },
   { login: 'invoice_user', first: 'Invoice', last: 'User', role: 'Manage Invoice and View Reports', group: 'G3', status: 'Inactive', lastLogin: addDays(NOW, -40), appRole: '' },
   { login: 'old_manager', first: 'Former', last: 'Manager', role: 'Report View', group: 'G2', status: 'Inactive', lastLogin: addDays(NOW, -64), appRole: '' },
-].map((u, i) => ({ ...u, middle: '', name: `${u.first} ${u.last}`.trim(), email: `${u.login[0]}•••••@example.com`, mobile: `01•••••${digits(3)}`, phone: '', addedBy: i ? 'demo_merchant' : 'SSL Onboarding', created: addDays(NOW, -(400 - i * 50)) }));
+].map((u, i) => ({ ...u, middle: '', name: `${u.first} ${u.last}`.trim(), email: `${u.login[0]}•••••@example.com`, mobile: `01•••••${digits(3)}`, phone: '', addedBy: i ? 'abc_admin' : 'SSL Onboarding', created: addDays(NOW, -(400 - i * 50)) }));
 
 // Per-store settings from the old Store List menus: contact, IPN and gateway settings, and charges (TDR).
 const STORE_SETTINGS = Object.fromEntries(ACCOUNT_STORES.map(st => [st.id, {
-  contact: { name: 'Demo Merchant Ltd.', email: 'm•••••@example.com', mobile: '01•••••000', phone: '', fax: '' },
+  contact: { name: 'ABC Trading Ltd.', email: 'm•••••@example.com', mobile: '01•••••000', phone: '', fax: '' },
   ipn: { email1: 'o•••••@example.com', email2: '', email3: '', mobile1: '', sms1: false, mobile2: '', sms2: false, listener: st.baseUrl ? `${st.baseUrl}/ipn` : '', listenerOn: !!st.baseUrl },
   gw: { primaryWeb: '#295cab', activeWeb: '#1d4a91', primarySdk: '#295cab', activeSdk: '#1d4a91', payGroup: '', chargeCustomer: 'Disabled' },
 }]));
 
-// Settlement switched off by SSL while the store still takes payments (mock). Drives the
+// Settlement switched off by SSL while the store still takes payments. Drives the
 // portal-wide banner and the Transaction Profile; only the KAM can turn it back on.
-const SETTLEMENT_DISABLED = new Set(['demo_gulshan']);
+const SETTLEMENT_DISABLED = new Set(['abc_gulshan']);
 
 // Transaction Profile (mock, read-only): what SSL has configured for each store.
 // Limits and channels are illustrative; the real profile comes from onboarding / KAM setup.
@@ -690,19 +690,19 @@ const TXN_PROFILES = Object.fromEntries(ACCOUNT_STORES.map((st, i) => {
     limits: { minTxn: usd ? 1 : 10, maxTxn: usd ? 5000 : qr && !online ? 50000 : 500000, daily: usd ? 25000 : 2000000, monthly: usd ? 300000 : 30000000 },
     caps: {
       'Regular Payment': online, 'Refund': true, 'Partial Refund': online, 'Digital EMI': st.emi === 'EMI Enabled', 'Payment Link': online,
-      'Digital Invoice': online, 'Payment QR': qr, 'Saved Card': st.id === 'demo_online', 'Escrow': st.id === 'demo_online',
+      'Digital Invoice': online, 'Payment QR': qr, 'Saved Card': st.id === 'abc_online', 'Escrow': st.id === 'abc_online',
     },
   }];
 }));
 
-// Others (mock): referrals, FX rates, value added services, SMS credits, FAQ and learning material.
-const REFERRAL_CODE = 'DEMO-MRC-7Q4K';
+// Others: referrals, FX rates, value added services, SMS credits, FAQ and learning material.
+const REFERRAL_CODE = 'ABC-MRC-7Q4K';
 const REFERRAL_BONUS = 1000; // mock bonus per referred merchant that goes live
 // Old panel "Refer & Earn": who you referred (contacts masked), from which store, and the disbursement.
 const DISBURSEMENT_STATUSES = ['Disbursed', 'Pending', 'Not Eligible'];
 const REFERRALS = [
-  ['demo_dhanmondi', 'Onboarded', 'Disbursed'], ['demo_online', 'Onboarded', 'Disbursed'], ['demo_online', 'Onboarded', 'Pending'],
-  ['demo_gulshan', 'In Review', 'Not Eligible'], ['demo_dhanmondi', 'Referred', 'Not Eligible'], ['demo_online', 'Referred', 'Not Eligible'],
+  ['abc_dhanmondi', 'Onboarded', 'Disbursed'], ['abc_online', 'Onboarded', 'Disbursed'], ['abc_online', 'Onboarded', 'Pending'],
+  ['abc_gulshan', 'In Review', 'Not Eligible'], ['abc_dhanmondi', 'Referred', 'Not Eligible'], ['abc_online', 'Referred', 'Not Eligible'],
 ].map(([store, status, disbursement], i) => ({ store, status, disbursement, date: addDays(TODAY, -(4 + i * 9)), email: `${'rmbsct'[i]}•••••@example.com`, phone: `01•••••${digits(3)}` }));
 
 // Currency Rate Conversion (old panel): BDT per 1 unit, when it was last updated and how many
@@ -777,7 +777,7 @@ const SERVICE_CATALOG = [
 ];
 // Activations bought from the portal. EMI switched on earlier by work order shows as active from the store record.
 const SERVICE_ORDERS = [
-  { ref: `SVC${ymd(addDays(TODAY, -58))}${digits(4)}`, svc: 'instant', store: 'demo_dhanmondi', plan: 'ins-100k', date: addDays(TODAY, -58), status: 'Active', by: 'demo_merchant' },
+  { ref: `SVC${ymd(addDays(TODAY, -58))}${digits(4)}`, svc: 'instant', store: 'abc_dhanmondi', plan: 'ins-100k', date: addDays(TODAY, -58), status: 'Active', by: 'abc_admin' },
 ];
 
 // Old panel Merchant FAQ: lettered categories, one question per row (answers are short mock text).
@@ -857,7 +857,7 @@ const NOTIFICATIONS = [
   })),
 ].sort((a, b) => b.date - a.date).slice(0, 10).map((n, i) => ({ ...n, read: i >= 4 }));
 
-// Dashboard support directory (mock). The KAM's real name, phone and email come from the
+// Dashboard support directory. The KAM's real name, phone and email come from the
 // merchant's account; team addresses are the ones in the team's v3 dashboard concept.
 const SUPPORT_CONTACTS = {
   // Mock number and a placeholder portrait; the real KAM photo and number come from the merchant's account.

@@ -53,7 +53,7 @@ function renderTracking() {
           <div class="flex flex-wrap items-center gap-2">
             <button data-action="track" class="${BTN_PRIMARY}">${ic('search', 'w-4 h-4')}Search</button>
             <button data-action="track-reset" class="${BTN_SECONDARY}">${ic('rotate-ccw', 'w-4 h-4')}Reset</button>
-            <span class="text-xs text-slate-500 ml-2">Try a sample:</span>
+            <span class="text-xs text-slate-500 ml-2">Try an example:</span>
             ${samples.map(s => `<button data-action="track-sample" data-key="${s.field}" data-value="${s.value}" class="px-2.5 py-1 rounded-full text-[11px] font-medium border ${PILL_IDLE}">${s.label}</button>`).join('')}
           </div>
         </div>

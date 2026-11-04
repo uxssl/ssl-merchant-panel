@@ -32,8 +32,7 @@ function rptPage({ key, title, sub, method, cols, row, chart }) {
     <div class="space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">${title}</h1>
-          <p class="text-slate-500 text-sm">${sub}</p>
+          ${reportTitle(title, sub)}
         </div>
         <div class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">${tab('chart', 'chart-column', 'Chart View')}${tab('list', 'list', 'List View')}</div>
       </div>

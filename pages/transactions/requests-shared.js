@@ -120,5 +120,5 @@ function downloadCsv(name, header, rows) {
   a.download = `${name}-${toDateInput(NOW)}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
-  toast(`Exported ${rows.length.toLocaleString()} rows (mock data)`, 'success');
+  toast(`Exported ${rows.length.toLocaleString()} rows`, 'success');
 }

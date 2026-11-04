@@ -51,6 +51,7 @@ function renderPage() {
   charts = [];
   chartQueue = [];
   anExport = null;
+  pageAbout = '';
   const path = currentPath();
   const page = $('#page');
   if (path === '/dashboard') {
@@ -85,6 +86,8 @@ function renderPage() {
     page.innerHTML = renderReportsHome();
   } else if (path === AN.business) {
     page.innerHTML = renderBusinessAnalytics();
+  } else if (path === AN.compare) {
+    page.innerHTML = renderStoreComparison();
   } else if (path === AN.share) {
     page.innerHTML = renderMarketShare();
   } else if (path === AN.geo) {
@@ -131,6 +134,8 @@ function renderPage() {
     page.innerHTML = renderSmsPurchase();
   } else if (path === SERVICES_PATH) {
     page.innerHTML = renderServices();
+  } else if (path === FEEDBACK_PATH) {
+    page.innerHTML = renderFeedbackHistory();
   } else if (path === OTH.dev) {
     page.innerHTML = renderDeveloper();
   } else if (path === OTH.faq) {
@@ -141,8 +146,12 @@ function renderPage() {
     page.innerHTML = renderComingSoon(path);
   }
   // Every report opened from the Analytics & Reports landing gets a way back to it.
-  if (NAV.find(n => n.key === 'analytics').pages.some(p => p.to === path)) {
-    page.insertAdjacentHTML('afterbegin', `<a href="#${AN.home}" class="inline-flex items-center gap-1.5 mb-3 text-sm font-medium text-slate-500 hover:text-primary-600">${ic('arrow-left', 'w-4 h-4')}Analytics &amp; Reports</a>`);
+  const isReport = NAV.find(n => n.key === 'analytics').pages.some(p => p.to === path);
+  if (isReport || pageAbout) {
+    page.insertAdjacentHTML('afterbegin', `<div class="flex items-center ${isReport ? 'justify-between' : 'justify-end'} gap-3 mb-3">
+      ${isReport ? `<a href="#${AN.home}" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-primary-600">${ic('arrow-left', 'w-4 h-4')}Analytics &amp; Reports</a>` : ''}
+      ${pageAbout ? aboutReport(pageAbout) : ''}
+    </div>`);
   }
   page.insertAdjacentHTML('afterbegin', [SETTLEMENT_PATH, SETTLE_LIST_PATH].includes(path) ? settlementStatusBanner() : settlementBanner());
   lucide.createIcons();
@@ -164,6 +173,8 @@ function render() {
   renderHeader();
   renderPage();
   makeKeyboardReachable(document.body);
+  maybeStartTour();
+  maybePromptFeedback();
   if (focusId) {
     const el = document.getElementById(focusId);
     if (el) { el.focus(); if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret); }
@@ -390,7 +401,7 @@ const actions = {
   'rpt-view': (el) => { rptView[el.dataset.key] = el.dataset.value; render(); },
   'txn-panel': (el) => { txnPanels[el.dataset.value] = !txnPanels[el.dataset.value]; render(); },
   'txn-symbols': () => { txnPanels.symbols = true; render(); $('#symbol-meaning')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
-  'ipn-resend': () => toast('IPN resent to your listener URL (prototype — nothing was sent)', 'success'),
+  'ipn-resend': () => toast('IPN resent to your listener URL', 'success'),
   'new-refund': () => { refundDraft = newRefundDraft(); formErrors = {}; drawer = { kind: 'refund-new', item: null }; renderDrawer(); },
   'refund-for-txn': (el) => { refundDraft = newRefundDraft(el.dataset.value); lookupRefundTxn(); drawer = { kind: 'refund-new', item: null }; renderDrawer(); },
   'refund-lookup': () => { lookupRefundTxn(); renderDrawer(); },
@@ -402,7 +413,7 @@ const actions = {
     const stamp = `${String(now.getFullYear()).slice(2)}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
     const rf = {
       ref: `R${stamp}-${String(Math.floor(Math.random() * 1e5)).padStart(5, '0')}`, txn: t, date: new Date(NOW), // NOW keeps it inside 'All Time' status: 'Initiate', requestStatus: 'Success',
-      requestedBy: 'demo_merchant', remarks: d.remarks.trim(), type: d.type, amount: d.type === 'Full' ? t.amount : Number(d.amount),
+      requestedBy: 'abc_admin', remarks: d.remarks.trim(), type: d.type, amount: d.type === 'Full' ? t.amount : Number(d.amount),
       merchantRef: d.merchantRef.trim(), store: t.store, storeName: t.storeName,
     };
     REFUNDS.unshift(rf);
@@ -410,19 +421,19 @@ const actions = {
     refundDraft = null; formErrors = {};
     drawer = { kind: 'refund', item: rf };
     renderDrawer(); render();
-    toast('Refund request created (prototype — nothing was sent to the bank)', 'success');
+    toast('Refund request created', 'success');
   },
   'refund-cancel': (el) => {
     const rf = REFUNDS.find(r => r.ref === el.dataset.value);
-    Object.assign(rf, { status: 'Cancel', requestStatus: 'Cancel', approvedOn: new Date(), approvedBy: 'demo_merchant', approvalRemarks: 'Cancelled at merchant request' });
+    Object.assign(rf, { status: 'Cancel', requestStatus: 'Cancel', approvedOn: new Date(), approvedBy: 'abc_admin', approvalRemarks: 'Cancelled at merchant request' });
     renderDrawer(); render();
-    toast('Refund request cancelled (prototype)', 'success');
+    toast('Refund request cancelled', 'success');
   },
   'cb-approve': (el) => {
     const c = CHARGEBACKS.find(x => x.ref === el.dataset.value);
-    Object.assign(c, { myStatus: 'Approve', status: 'Processing', approvedOn: new Date(), approvedBy: 'demo_merchant', approvalRemarks: 'Approved by merchant' });
+    Object.assign(c, { myStatus: 'Approve', status: 'Processing', approvedOn: new Date(), approvedBy: 'abc_admin', approvalRemarks: 'Approved by merchant' });
     renderDrawer(); render();
-    toast('Chargeback approved — the amount will be adjusted from settlement (prototype)', 'success');
+    toast('Chargeback approved — the amount will be adjusted from settlement', 'success');
   },
   'cb-deny': (el) => { cbDecision = { ref: el.dataset.value, remarks: '' }; formErrors = {}; renderDrawer(); },
   'cb-deny-cancel': () => { cbDecision = null; formErrors = {}; renderDrawer(); },
@@ -431,10 +442,10 @@ const actions = {
     formErrors = cbDecision.remarks ? {} : { cbRemarks: 'Write why you are denying it — the bank sees this.' };
     if (formErrors.cbRemarks) { renderDrawer(); return; }
     const c = CHARGEBACKS.find(x => x.ref === el.dataset.value);
-    Object.assign(c, { myStatus: 'Deny', status: 'Processing', approvedOn: new Date(), approvedBy: 'demo_merchant', approvalRemarks: cbDecision.remarks });
+    Object.assign(c, { myStatus: 'Deny', status: 'Processing', approvedOn: new Date(), approvedBy: 'abc_admin', approvalRemarks: cbDecision.remarks });
     cbDecision = null;
     renderDrawer(); render();
-    toast('Chargeback denied — SSLCOMMERZ will send your reason to the bank (prototype)', 'success');
+    toast('Chargeback denied — SSLCOMMERZ will send your reason to the bank', 'success');
   },
   'open-refund': (el) => { drawer = { kind: 'refund', item: REFUNDS.find(r => r.ref === el.dataset.value) }; renderDrawer(); },
   'open-cb': (el) => { cbDecision = null; formErrors = {}; drawer = { kind: 'cb', item: CHARGEBACKS.find(c => c.ref === el.dataset.value) }; renderDrawer(); },
@@ -463,14 +474,18 @@ const actions = {
     const [user, domain] = d.email.trim().split('@');
     REFERRALS.unshift({ store: d.store, status: 'Referred', disbursement: 'Pending', date: new Date(TODAY), email: `${user[0]}•••@${domain}`, phone: `01•••••${d.phone.trim().slice(-3)}` });
     otherDraft = null; drawer = null; renderDrawer(); render();
-    toast('Referral added — prototype, nothing was sent', 'success');
+    toast('Referral added', 'success');
   },
   'vas-apply': (el) => {
     VAS_SERVICES.find(v => v.id === el.dataset.value).applied = true;
     render();
-    toast('Prototype: no request was sent to the team', 'success');
+    toast('Request sent — the team will contact you', 'success');
   },
   // Self-service activation: offers (from the dashboard button) → plan → review & consent → OTP → active.
+  'tour-start': () => startTour(),
+  'fb-open': () => openFeedbackSurvey(),
+  'fb-view': (el) => openFeedbackView(el.dataset.value),
+  'fb-submit': () => submitFeedback(),
   'svc-open': (el) => openServiceFlow(el.dataset.value),
   'svc-pick': (el) => { pickServiceOffer(el.dataset.value); formErrors = {}; renderDrawer(); },
   'svc-back': (el) => { svcDraft.step = el.dataset.value; formErrors = {}; renderDrawer(); },
@@ -496,7 +511,7 @@ const actions = {
     if (Object.keys(formErrors).length) { renderDrawer(); return; }
     SMS_REQUESTS.unshift({ ref: `SMS-${String(SMS_REQUESTS.length + 1).padStart(4, '0')}`, pkg: d.pkg, date: new Date(TODAY), letter: d.letter, status: 'Pending' });
     otherDraft = null; drawer = null; renderDrawer(); render();
-    toast('Request submitted — prototype, nothing was uploaded or charged', 'success');
+    toast('Request submitted', 'success');
   },
   'faq-toggle': (el) => { faqState.open = faqState.open === el.dataset.value ? null : el.dataset.value; $('#faq-list').innerHTML = faqList(); lucide.createIcons(); },
   'open-video': (el) => { drawer = { kind: 'video', item: VIDEOS.find(v => v.id === el.dataset.value) }; renderDrawer(); },
@@ -506,7 +521,7 @@ const actions = {
     const st = accStore(el.dataset.value);
     st.status = st.status === 'Active' ? 'Inactive' : 'Active';
     drawer = null; renderDrawer(); render();
-    toast(`${st.name} is now ${st.status.toLowerCase()} (prototype)`, 'success');
+    toast(`${st.name} is now ${st.status.toLowerCase()}`, 'success');
   },
   'store-charge': (el) => { openDD = null; render(); drawer = { kind: 'store-charge', item: accStore(el.dataset.value) }; renderDrawer(); },
   'store-bank': (el) => { openDD = null; render(); drawer = { kind: 'store-bank', item: accStore(el.dataset.value) }; renderDrawer(); },
@@ -525,7 +540,7 @@ const actions = {
     }
     storeDraft = null; drawer = null; formErrors = {};
     renderDrawer(); render();
-    toast(`${{ group: 'Store group', ipn: 'IPN settings', gw: 'Gateway settings' }[kind]} saved for ${id} (prototype)`, 'success');
+    toast(`${{ group: 'Store group', ipn: 'IPN settings', gw: 'Gateway settings' }[kind]} saved for ${id}`, 'success');
   },
   'store-profile': (el) => {
     (listStates[ACC.profile] ||= defaultListState('30d')).store = el.dataset.value;
@@ -556,19 +571,19 @@ const actions = {
     else { g = { id: `G${STORE_GROUPS.length + 1}${alnum(3)}`, name: d.name.trim(), description: '', stores: [], active: d.status === 'Active', created: new Date(NOW) }; STORE_GROUPS.push(g); }
     groupDraft = null; drawer = null;
     renderDrawer(); render();
-    toast('Store group saved (prototype)', 'success');
+    toast('Store group saved', 'success');
   },
   'group-toggle': (el) => {
     const g = groupOf(el.dataset.value);
     g.active = !g.active;
     if (drawer) renderDrawer();
     render();
-    toast(`Store group ${g.active ? 'activated' : 'deactivated'} (prototype)`, 'success');
+    toast(`Store group ${g.active ? 'activated' : 'deactivated'}`, 'success');
   },
   'delete-group': (el) => {
     STORE_GROUPS.splice(STORE_GROUPS.findIndex(g => g.id === el.dataset.value), 1);
     drawer = null; renderDrawer(); render();
-    toast('Store group deleted (prototype)', 'success');
+    toast('Store group deleted', 'success');
   },
   'open-user': (el) => { drawer = { kind: 'user', item: USERS.find(u => u.login === el.dataset.value) }; renderDrawer(); },
   'new-user': () => { userDraft = newUserDraft(); formErrors = {}; drawer = { kind: 'user-new', item: null }; renderDrawer(); },
@@ -597,14 +612,14 @@ const actions = {
     userDraft = null;
     drawer = { kind: 'user', item: u };
     renderDrawer(); render();
-    toast(`Password reset for ${u.login} — share it in person or by phone, not by email or chat (prototype)`, 'success');
+    toast(`Password reset for ${u.login} — share it in person or by phone, not by email or chat`, 'success');
   },
   'user-unlock': (el) => {
     const u = USERS.find(x => x.login === el.dataset.value);
     u.locked = false;
     if (drawer?.kind === 'user') renderDrawer();
     render();
-    toast(`${u.login} is unlocked — they can sign in with their current password (prototype)`, 'success');
+    toast(`${u.login} is unlocked — they can sign in with their current password`, 'success');
   },
   'user-policy': () => { userDraft.showPolicy = !userDraft.showPolicy; renderDrawer(); },
   'save-user': () => {
@@ -612,7 +627,7 @@ const actions = {
     if (Object.keys(formErrors).length) { renderDrawer(); return; }
     const d = userDraft;
     const email = d.email.trim(), mobile = d.mobile.trim();
-    // Only masked contact details are kept, and the password is never stored (prototype).
+    // Only masked contact details are kept, and the password is never stored.
     const fields = {
       first: d.first.trim(), middle: d.middle.trim(), last: d.last.trim(), phone: d.phone.trim(),
       role: d.role, group: d.group, appRole: d.appRole, status: d.status,
@@ -624,11 +639,11 @@ const actions = {
     const renamed = user && d.login.trim() !== d.login0;
     if (renamed) { user.formerLogins = [...(user.formerLogins || []), d.login0]; fields.login = d.login.trim(); }
     if (user) Object.assign(user, fields);
-    else { user = { login: d.login.trim(), ...fields, addedBy: 'demo_merchant', lastLogin: new Date(NOW), created: new Date(NOW) }; USERS.push(user); }
+    else { user = { login: d.login.trim(), ...fields, addedBy: 'abc_admin', lastLogin: new Date(NOW), created: new Date(NOW) }; USERS.push(user); }
     userDraft = null;
     drawer = { kind: 'user', item: user };
     renderDrawer(); render();
-    toast(renamed ? `Login ID changed to ${user.login} — the user signs in with the new ID (prototype)` : d.login0 ? 'User updated (prototype)' : 'User created — prototype, nothing was sent and the password was not stored', 'success');
+    toast(renamed ? `Login ID changed to ${user.login} — the user signs in with the new ID` : d.login0 ? 'User updated' : 'User created', 'success');
   },
   'pw-toggle': (el) => {
     const input = $(`#${el.dataset.value}`);
@@ -646,7 +661,7 @@ const actions = {
     setPwError('pw-confirm', confirmPw !== newPw || !confirmPw ? 'Passwords do not match.' : '');
     if (!oldPw || !newPw || failed.length || newPw === oldPw || confirmPw !== newPw) return;
     actions['pw-clear']();
-    toast('Prototype: the password was not changed — there is no server behind this page', 'success');
+    toast('Password changed successfully', 'success');
   },
   'open-tt': (el) => { formErrors = {}; drawer = { kind: 'tt', item: TXN_TICKETS.find(t => t.no === el.dataset.value) }; renderDrawer(); },
   'open-gt': (el) => { formErrors = {}; drawer = { kind: 'gt', item: GEN_TICKETS.find(t => t.no === el.dataset.value) }; renderDrawer(); },
@@ -662,15 +677,15 @@ const actions = {
     if (Object.keys(formErrors).length) { renderDrawer(); return; }
     const ticket = {
       no: `TT${ymd(NOW)}${digits(4)}`, date: new Date(NOW), txn, store: txn.store, storeName: txn.storeName, queries: [...d.queries],
-      status: 'Requested', requestedBy: 'demo_merchant', role: 'Merchant Admin', email: 'm•••••@example.com', mobile: '01•••••000',
+      status: 'Requested', requestedBy: 'abc_admin', role: 'Merchant Admin', email: 'm•••••@example.com', mobile: '01•••••000',
       note: d.text.trim(), feedbackBy: null, feedbackOn: null, feedback: null,
-      messages: [{ from: 'merchant', name: 'demo_merchant', at: new Date(NOW), text: d.text.trim() }],
+      messages: [{ from: 'merchant', name: 'abc_admin', at: new Date(NOW), text: d.text.trim() }],
     };
     TXN_TICKETS.unshift(ticket);
     ticketDraft = null;
     drawer = { kind: 'tt', item: ticket };
     renderDrawer(); render();
-    toast('Ticket submitted (prototype — saved in this page only)', 'success');
+    toast('Ticket submitted', 'success');
   },
   'save-gt': () => {
     const d = ticketDraft;
@@ -681,14 +696,14 @@ const actions = {
     if (Object.keys(formErrors).length) { renderDrawer(); return; }
     const ticket = {
       no: `MT${ymd(NOW)}${digits(4)}`, date: new Date(NOW), title: d.title.trim(), type: d.type, description: d.text.trim(),
-      attachment: d.attachment, status: 'Pending', remarks: '—', createdBy: 'demo_merchant', resolvedBy: null, resolvedAt: null, store: d.store || null,
-      messages: [{ from: 'merchant', name: 'demo_merchant', at: new Date(NOW), text: d.text.trim() }],
+      attachment: d.attachment, status: 'Pending', remarks: '—', createdBy: 'abc_admin', resolvedBy: null, resolvedAt: null, store: d.store || null,
+      messages: [{ from: 'merchant', name: 'abc_admin', at: new Date(NOW), text: d.text.trim() }],
     };
     GEN_TICKETS.unshift(ticket);
     ticketDraft = null;
     drawer = { kind: 'gt', item: ticket };
     renderDrawer(); render();
-    toast('Ticket submitted (prototype — saved in this page only)', 'success');
+    toast('Ticket submitted', 'success');
   },
   'get-deliverables': () => {
     const rows = pendingDeliverables();
@@ -701,16 +716,16 @@ const actions = {
     if (result.error) { formErrors = { file: result.error }; renderDrawer(); return; }
     deliveryDraft = null; drawer = null; formErrors = {};
     renderDrawer(); render();
-    toast(result.status === 'Success' ? `${result.found} of ${result.rows} transactions marked delivered (prototype)` : 'No matching escrow transaction found in the file', result.status === 'Success' ? 'success' : 'info');
+    toast(result.status === 'Success' ? `${result.found} of ${result.rows} transactions marked delivered` : 'No matching escrow transaction found in the file', result.status === 'Success' ? 'success' : 'info');
   },
   'send-reply': (el) => {
     const text = $('#reply-text').value.trim();
     const list = el.dataset.kind === 'tt' ? TXN_TICKETS : GEN_TICKETS;
     const ticket = list.find(t => t.no === el.dataset.value);
     formErrors = text ? {} : { reply: 'Write a message first.' };
-    if (text) ticket.messages.push({ from: 'merchant', name: 'demo_merchant', at: new Date(NOW), text });
+    if (text) ticket.messages.push({ from: 'merchant', name: 'abc_admin', at: new Date(NOW), text });
     renderDrawer();
-    if (text) toast('Reply added (prototype — not sent to support)', 'success');
+    if (text) toast('Reply added', 'success');
   },
   'open-partner': (el) => { partnerDraft = null; formErrors = {}; drawer = { kind: 'partner', item: PARTNER_CAMPAIGNS.find(c => c.id === el.dataset.value) }; renderDrawer(); },
   'edit-partner': (el) => { partnerDraft = newPartnerDraft(PARTNER_CAMPAIGNS.find(c => c.id === el.dataset.value)); formErrors = {}; drawer = { kind: 'partner-edit', item: null }; renderDrawer(); },
@@ -723,7 +738,7 @@ const actions = {
     partnerDraft = null;
     drawer = { kind: 'partner', item: c };
     renderDrawer(); render();
-    toast(joinedStores(c).length ? `Discounts updated for ${joinedStores(c).length} store${joinedStores(c).length > 1 ? 's' : ''} (prototype)` : 'All stores removed from this campaign (prototype)', 'success');
+    toast(joinedStores(c).length ? `Discounts updated for ${joinedStores(c).length} store${joinedStores(c).length > 1 ? 's' : ''}` : 'All stores removed from this campaign', 'success');
   },
   'open-mc': (el) => { mcDraft = null; formErrors = {}; drawer = { kind: 'mc', item: MERCHANT_CAMPAIGNS.find(c => c.id === el.dataset.value) }; renderDrawer(); },
   'new-mc': () => { mcDraft = newMcDraft(); formErrors = {}; drawer = { kind: 'mc-new', item: null }; renderDrawer(); },
@@ -750,14 +765,14 @@ const actions = {
     mcDraft = null; formErrors = {};
     drawer = { kind: 'mc', item: c };
     renderDrawer(); render();
-    toast(d.id ? 'Campaign updated (prototype)' : 'Campaign created (prototype — saved in this page only)', 'success');
+    toast(d.id ? 'Campaign updated' : 'Campaign created', 'success');
   },
   'mc-cancel': (el) => {
     const c = MERCHANT_CAMPAIGNS.find(x => x.id === el.dataset.value);
     c.status = 'Canceled';
     if (drawer) renderDrawer();
     render();
-    toast('Campaign canceled (prototype)', 'success');
+    toast('Campaign canceled', 'success');
   },
   'cal-nav': (el) => {
     const step = Number(el.dataset.value);
@@ -784,13 +799,13 @@ const actions = {
     linkDraft = null;
     drawer = { kind: 'link', item: link };
     renderDrawer(); render();
-    toast('Payment link created (prototype — saved in this page only)', 'success');
+    toast('Payment link created', 'success');
   },
   'link-toggle': (el) => {
     const l = PAYMENT_LINKS.find(x => x.ref === el.dataset.value);
     l.active = !l.active;
     renderDrawer(); render();
-    toast(`Link ${l.active ? 'activated' : 'deactivated'} (prototype)`, 'success');
+    toast(`Link ${l.active ? 'activated' : 'deactivated'}`, 'success');
   },
   'new-invoice': () => { invDraft = newInvoiceDraft(); formErrors = {}; drawer = { kind: 'invoice-new', item: null }; renderDrawer(); },
   'inv-proceed': () => {
@@ -821,19 +836,19 @@ const actions = {
     invDraft = null; formErrors = {};
     drawer = { kind: 'invoice', item: inv };
     renderDrawer(); render();
-    toast('Invoice created — prototype, no email or SMS was sent', 'success');
+    toast('Invoice created', 'success');
   },
   'invoice-resend': (el) => {
     INVOICES.find(i => i.no === el.dataset.value).resentAt = new Date();
     if (drawer) renderDrawer();
-    toast('Invoice email resent — prototype, nothing was sent', 'success');
+    toast('Invoice email resent', 'success');
   },
-  'invoice-download': () => toast('Prototype: invoice PDF download is not wired up.'),
+  'invoice-download': () => toast('Invoice PDF download will be available soon.'),
   'invoice-cancel': (el) => {
     INVOICES.find(i => i.no === el.dataset.value).status = 'Canceled';
     if (drawer) renderDrawer();
     render();
-    toast('Invoice canceled (prototype)', 'success');
+    toast('Invoice canceled', 'success');
   },
   'qr-generate': () => {
     qrGen.store = $('#qr-store').value;
@@ -850,6 +865,10 @@ const actions = {
     location.hash = '#/transactions/all';
   },
   'an-preset': (el) => { an.preset = el.dataset.value; render(); },
+  'cmp-add': (el) => { if (cmp.selected.length < CMP_MAX) cmp.selected.push(el.dataset.value); openDD = cmp.selected.length < CMP_MAX && CMP_STORES.length > cmp.selected.length ? 'cmp:add' : null; render(); },
+  'cmp-remove': (el) => { if (cmp.selected.length > 1) cmp.selected = cmp.selected.filter(id => id !== el.dataset.value); render(); },
+  'cmp-reset': () => { cmp.selected = [...CMP_DEFAULT]; openDD = null; render(); },
+  'cmp-export': () => exportStoreComparison(),
   'an-export': () => { if (anExport) downloadCsv(anExport.name, anExport.header, anExport.rows); },
   'emi-tab': (el) => { emiTab = el.dataset.value; openDD = null; render(); },
   'emi-fold': (el) => { const c = emiForm.collapsed, name = el.dataset.value; c.has(name) ? c.delete(name) : c.add(name); render(); },
@@ -866,7 +885,7 @@ const actions = {
     if (!f.error) {
       EMI_CONFIG[f.store] = { model: f.model, banks: structuredClone(f.banks) };
       EMI_STORES[f.store] = enabled;
-      toast(`EMI configuration updated for ${STORES.find(st => st.id === f.store).name} (prototype)`, 'success');
+      toast(`EMI configuration updated for ${STORES.find(st => st.id === f.store).name}`, 'success');
     }
     render();
   },
@@ -956,6 +975,7 @@ document.addEventListener('input', (e) => {
   }
   if (t.dataset.group && groupDraft && t.tagName !== 'SELECT') groupDraft[t.dataset.group] = t.value;
   if (t.dataset.other && otherDraft) otherDraft[t.dataset.other] = t.value;
+  if (t.dataset.fbText && fbDraft) setFeedbackAnswer(t.dataset.fbText, t.value);
   if (t.dataset.svc && svcDraft && t.type !== 'radio' && t.type !== 'checkbox') svcDraft[t.dataset.svc] = t.value.replace(/\D/g, '');
   if (t.dataset.user && userDraft && t.tagName !== 'SELECT') userDraft[t.dataset.user] = t.value;
   if (t.id === 'ur-new' && $('#ur-rules')) { $('#ur-rules').innerHTML = resetRules(t.value); lucide.createIcons(); }
@@ -1018,6 +1038,7 @@ document.addEventListener('change', (e) => {
   if (t.dataset.userCheck && userDraft) userDraft[t.dataset.userCheck] = t.checked;
   if (t.dataset.store && storeDraft && (t.type === 'checkbox' || t.tagName === 'SELECT')) storeDraft[t.dataset.store] = t.type === 'checkbox' ? t.checked : t.value;
   if (t.dataset.svc && svcDraft && (t.type === 'radio' || t.type === 'checkbox')) { svcDraft[t.dataset.svc] = t.type === 'checkbox' ? t.checked : t.value; formErrors = {}; renderDrawer(); }
+  if (t.dataset.fb && fbDraft) setFeedbackAnswer(t.dataset.fb, t.value);
   if (t.dataset.otherRadio && otherDraft) { otherDraft[t.dataset.otherRadio] = t.value; renderDrawer(); }
   if (t.dataset.otherCheck && otherDraft) { otherDraft[t.dataset.otherCheck] = t.checked; formErrors = {}; renderDrawer(); }
   if (t.hasAttribute('data-other-file') && otherDraft) {

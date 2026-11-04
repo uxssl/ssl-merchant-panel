@@ -97,7 +97,7 @@ function gtFormDrawer() {
       ${field('Title', `<input data-ticket="title" value="${esc(d.title)}" placeholder="Short summary" class="${INPUT}">`, { required: true, error: formErrors.title })}
       ${field('Description', `<textarea data-ticket="text" rows="5" class="${INPUT}" placeholder="What happened, and what do you need?">${esc(d.text)}</textarea>`, { required: true, error: formErrors.text })}
       ${field('Issue Type', `<select data-ticket="type" class="${INPUT}">${options([['', 'Select Issue Type'], ...ISSUE_TYPES.map(v => [v, v])], d.type)}</select>`, { required: true, error: formErrors.type })}
-      ${field('Upload Attachment', `<input type="file" data-ticket-file accept=".png,.jpg,.jpeg,.pdf" class="block w-full text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-slate-100 file:text-slate-700 file:text-xs file:font-medium">`, { error: formErrors.attachment, hint: d.attachment ? `Selected: ${esc(d.attachment)} — prototype keeps the file name only, nothing is uploaded.` : 'We accept only PDF, JPG, JPEG, PNG files, and file size should not exceed 2MB.' })}`,
+      ${field('Upload Attachment', `<input type="file" data-ticket-file accept=".png,.jpg,.jpeg,.pdf" class="block w-full text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-slate-100 file:text-slate-700 file:text-xs file:font-medium">`, { error: formErrors.attachment, hint: d.attachment ? `Selected: ${esc(d.attachment)}` : 'We accept only PDF, JPG, JPEG, PNG files, and file size should not exceed 2MB.' })}`,
     footer: `
       <button data-action="close-drawer" class="${BTN_SECONDARY}">Cancel</button>
       <button data-action="save-gt" class="${BTN_PRIMARY}">${ic('send', 'w-4 h-4')}Submit</button>`,

@@ -50,7 +50,7 @@ function renderReferEarn() {
           })}
         </div>
       </div>
-      ${mockNote('Bonus amount, eligibility and timing are mock — the real Refer & Earn terms come from the SSLCOMMERZ marketing team. Contacts are masked.')}
+      ${mockNote('The bonus is paid once the referred merchant goes live. Contacts are masked.')}
     </div>`;
 }
 function referralFormDrawer() {
@@ -63,7 +63,7 @@ function referralFormDrawer() {
       ${field('Referral Code', `<input value="${REFERRAL_CODE}" disabled class="${INPUT} bg-slate-50 font-mono text-slate-500">`)}
       ${field('Email of the person you want to refer', `<input data-other="email" type="email" value="${esc(d.email)}" class="${INPUT}">`, { required: true, error: formErrors.email })}
       ${field('Phone number of the person you want to refer', `<input data-other="phone" value="${esc(d.phone)}" inputmode="numeric" placeholder="01XXXXXXXXX" class="${INPUT}">`, { required: true, error: formErrors.phone })}
-      <p class="text-xs text-slate-500">By clicking submit, you agree to our <button data-action="toast" data-msg="Prototype: the Refer & Earn terms are not linked yet." class="font-semibold text-primary-600 hover:underline">terms &amp; conditions</button>. Only refer people who agreed to be contacted.</p>`,
+      <p class="text-xs text-slate-500">By clicking submit, you agree to our <button data-action="toast" data-msg="The Refer & Earn terms will be available soon." class="font-semibold text-primary-600 hover:underline">terms &amp; conditions</button>. Only refer people who agreed to be contacted.</p>`,
     footer: `<button data-action="close-drawer" class="${BTN_SECONDARY}">Cancel</button><button data-action="save-referral" class="${BTN_PRIMARY}">Submit</button>`,
   });
 }
@@ -88,7 +88,7 @@ function renderCurrencyRates() {
         </div>
         <div id="fx-table" class="p-4">${fxTable()}</div>
       </section>
-      ${mockNote('Indicative rates for reference only — not Bangladesh Bank\'s official rates. Foreign-currency payments are converted at the rate on the settlement date. All figures are mock.')}
+      ${mockNote('Indicative rates for reference only — not Bangladesh Bank\'s official rates. Foreign-currency payments are converted at the rate on the settlement date.')}
     </div>`;
 }
 
@@ -109,7 +109,7 @@ function renderVas() {
             </div>
           </div>`).join('')}
       </div>
-      ${mockNote('"Apply Now" asks the team to contact you — nothing is purchased. Prototype: no request is sent.')}
+      ${mockNote('"Apply Now" asks the team to contact you — nothing is purchased.')}
     </div>`;
 }
 
@@ -130,7 +130,7 @@ function renderSmsPurchase() {
         <h2 class="text-sm font-semibold text-slate-900">SMS Packages</h2>
         <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 space-y-2">
           <p><strong>Merchandise Acknowledgment:</strong> Please complete the Declaration Regarding SMS Service to acknowledge compliance and responsibility for using SSL's SMS service. After selecting a package, you will see the Terms &amp; Conditions. Once you agree to them, the option to upload the declaration letter appears.</p>
-          <p>Download the declaration letter <button data-action="toast" data-msg="Prototype: the declaration letter is not attached yet." class="font-semibold text-primary-600 hover:underline inline-flex items-center gap-1">here ${ic('download', 'w-3.5 h-3.5')}</button></p>
+          <p>Download the declaration letter <button data-action="toast" data-msg="The declaration letter will be available soon." class="font-semibold text-primary-600 hover:underline inline-flex items-center gap-1">here ${ic('download', 'w-3.5 h-3.5')}</button></p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           ${SMS_PACKAGES.map(p => `
@@ -165,7 +165,7 @@ function smsBuyDrawer() {
       </ul>
       <label class="mt-3 flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" data-other-check="agree" ${d.agree ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-primary-600">I agree to the terms and conditions.</label>
       ${formErrors.agree ? `<p class="text-[11px] font-medium text-rose-600 mt-1">${formErrors.agree}</p>` : ''}`)}
-      ${d.agree ? field('Upload signed declaration letter', `<input type="file" data-other-file accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded file:border file:border-slate-200 file:bg-white file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-50">`, { required: true, error: formErrors.letter, hint: d.letter ? `Selected: ${esc(d.letter)} (prototype — not uploaded)` : 'PDF, JPG or PNG, up to 2MB.' }) : ''}`,
+      ${d.agree ? field('Upload signed declaration letter', `<input type="file" data-other-file accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded file:border file:border-slate-200 file:bg-white file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-50">`, { required: true, error: formErrors.letter, hint: d.letter ? `Selected: ${esc(d.letter)}` : 'PDF, JPG or PNG, up to 2MB.' }) : ''}`,
     footer: `<button data-action="close-drawer" class="${BTN_SECONDARY}">Cancel</button><button data-action="sms-submit" ${d.agree ? '' : 'disabled'} class="${BTN_PRIMARY} disabled:opacity-50 disabled:cursor-not-allowed">${ic('send', 'w-4 h-4')}Submit</button>`,
   });
 }
@@ -195,7 +195,7 @@ const INTEGRATION_LINKS = {
 const PAY_LOGOS = ['SSLCommerz-Pay-With-logo-All-Size-05.png', 'SSLCommerz-Pay-With-logo-All-Size-04.png', 'SSLCommerz-Pay-With-logo-All-Size-02.png', 'sslcommerz.png', 'SSLCommerz-Pay-With-logo-All-Size-01.png', 'SSLCommerz-Pay-With-logo-All-Size-03.png'];
 function renderDeveloper() {
   const urlItem = ([label, url]) => `<div><p class="text-xs font-semibold text-slate-500 mb-1">${label}</p><div class="flex items-start gap-2 rounded-md bg-slate-50 border border-slate-100 px-3 py-2"><code class="text-[11px] text-slate-700 break-all flex-1">${esc(url)}</code><button data-action="copy" data-value="${esc(url)}" class="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-white shrink-0" title="Copy">${ic('copy', 'w-3.5 h-3.5')}</button></div></div>`;
-  const dl = (what) => `<button data-action="toast" data-msg="Prototype: ${what} download is not wired up." class="font-semibold text-primary-600 hover:underline">Click here</button> to download`;
+  const dl = (what) => `<button data-action="toast" data-msg="${what} download will be available soon." class="font-semibold text-primary-600 hover:underline">Click here</button> to download`;
   return `
     <div class="space-y-6">
       ${pageHeader('Developer/Tech Info', 'Integration links, SDKs and logos for your developers.')}
@@ -215,7 +215,7 @@ function renderDeveloper() {
             </div>`).join('')}
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-2">
             <p class="text-sm font-bold text-slate-900">CMS</p>
-            <p class="text-xs text-slate-600">Github Link - <button data-action="toast" data-msg="Prototype: link not wired up." class="font-semibold text-primary-600 hover:underline">Click here</button></p>
+            <p class="text-xs text-slate-600">Github Link - <button data-action="toast" data-msg="This link will be available soon." class="font-semibold text-primary-600 hover:underline">Click here</button></p>
             <p class="text-xs text-slate-600">Developer Page - <a href="https://developer.sslcommerz.com/" target="_blank" rel="noopener" class="font-semibold text-primary-600 hover:underline">Click here</a></p>
           </div>
         </div>
@@ -234,7 +234,7 @@ function renderDeveloper() {
       ${anCard('Pay with Logo', 'Show customers which payment methods you accept', `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${PAY_LOGOS.map(file => {
         const path = `https://securepay.sslcommerz.com/public/image/${file}`;
         return `<div class="rounded-lg border border-slate-200 p-4 space-y-2">
-          <div class="h-16 rounded bg-slate-50 border border-dashed border-slate-200 flex items-center justify-center text-[11px] text-slate-400">Out look — preview not loaded in the prototype</div>
+          <div class="h-16 rounded bg-slate-50 border border-dashed border-slate-200 flex items-center justify-center text-[11px] text-slate-400">Outlook preview</div>
           ${urlItem(['Image Path', path])}
           ${urlItem(['Example', `<a target="_blank" href="https://www.sslcommerz.com/" title="SSLCommerz" alt="SSLCommerz"><img style="width:300px;height:auto;" src="${path}" /></a>`])}</div>`;
       }).join('')}</div>`)}
@@ -262,7 +262,6 @@ function renderFaq() {
     <div class="space-y-6 max-w-4xl">
       ${pageHeader('Merchant FAQ', 'Answers to common questions about transactions, settlement, EMI and your account.')}
       <div id="faq-list" class="space-y-6">${faqList()}</div>
-      ${mockNote('Answers are short mock text — replace with the published SSLCOMMERZ answers.')}
     </div>`;
 }
 
@@ -283,7 +282,7 @@ function renderLearning() {
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold truncate">${esc(d.title)}</div>
             <div class="h-40 flex items-center justify-center">
-              <button data-action="toast" data-msg="Prototype: the PDF is not attached yet." class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">${ic('file-text', 'w-4 h-4')}View PDF</button>
+              <button data-action="toast" data-msg="The PDF will be available soon." class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">${ic('file-text', 'w-4 h-4')}View PDF</button>
             </div>
           </div>`).join('')}
       </div>
@@ -294,7 +293,7 @@ function videoDrawer(v) {
     wide: true,
     title: esc(v.title),
     sub: `<span>${v.lang} · YouTube</span>`,
-    body: `<div class="aspect-video rounded-xl bg-slate-900 flex flex-col items-center justify-center text-slate-400 gap-2">${ic('circle-play', 'w-12 h-12')}<p class="text-xs">Video player placeholder — the YouTube video is not embedded in the prototype.</p></div>`,
+    body: `<div class="aspect-video rounded-xl bg-slate-900 flex flex-col items-center justify-center text-slate-400 gap-2">${ic('circle-play', 'w-12 h-12')}<p class="text-xs">Video will load here</p></div>`,
     footer: `<button data-action="close-drawer" class="${BTN_SECONDARY}">Close</button>`,
   });
 }

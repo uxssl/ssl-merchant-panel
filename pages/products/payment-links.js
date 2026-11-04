@@ -85,7 +85,7 @@ function payPagePreview(l) {
     <div class="rounded-xl border border-slate-200 overflow-hidden grid grid-cols-5 shadow-sm">
       <div class="col-span-3 p-5 space-y-3" style="background:${c.leftBg};color:${c.leftText}">
         ${l.banner ? `<div class="h-12 rounded flex items-center justify-center text-[11px] opacity-70" style="border:1px dashed ${c.leftText}66">${ic('image', 'w-3.5 h-3.5 mr-1')}${esc(l.banner)}</div>` : ''}
-        <p class="text-[10px] uppercase tracking-wider opacity-60">Demo Merchant Ltd.</p>
+        <p class="text-[10px] uppercase tracking-wider opacity-60">ABC Trading Ltd.</p>
         <h4 class="text-lg font-bold break-words">${esc(l.name || 'Name of the payment')}</h4>
         ${Number(l.amount) > 0 ? `<p class="text-2xl font-bold">${fmtBDT(Number(l.amount))}</p>` : ''}
         ${amounts.length ? `<div class="flex flex-wrap gap-1.5">${amounts.map(a => `<span class="px-2 py-0.5 rounded-full text-xs" style="border:1px solid ${c.leftText}66">${esc(a)}</span>`).join('')}</div>` : ''}
@@ -117,7 +117,7 @@ const LINK_PARAMS = (l) => miniTable(['Parameter', 'Reason', 'Mandatory'], [
 
 function linkDrawer(l) {
   const url = linkUrl(l.ref);
-  const share = (icon, label) => `<button data-action="toast" data-msg="Prototype: nothing was sent via ${label}." class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50">${ic(icon, 'w-3.5 h-3.5')}${label}</button>`;
+  const share = (icon, label) => `<button data-action="toast" data-msg="Sharing via ${label} will be available soon." class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50">${ic(icon, 'w-3.5 h-3.5')}${label}</button>`;
   const last = l.payments[l.payments.length - 1];
   const products = parseProducts(l.productList).items;
   return drawerShell({
@@ -162,7 +162,7 @@ function linkDrawer(l) {
           </button>`).join('')}
       </div>` : '<p class="text-sm text-slate-500">No payments yet.</p>')}`,
     footer: `
-      <button data-action="toast" data-msg="Prototype: editing is not wired up." class="${BTN_SECONDARY}">${ic('pencil', 'w-4 h-4')}Edit</button>
+      <button data-action="toast" data-msg="Editing will be available soon." class="${BTN_SECONDARY}">${ic('pencil', 'w-4 h-4')}Edit</button>
       <button data-action="link-toggle" data-value="${l.ref}" class="${l.active ? BTN_SECONDARY : BTN_PRIMARY}">${ic(l.active ? 'circle-pause' : 'circle-play', 'w-4 h-4')}${l.active ? 'Deactivate' : 'Activate'}</button>`,
   });
 }
@@ -252,7 +252,7 @@ function linkFormDrawer() {
       </div>`)}
       ${section('Page Structure', `<div class="space-y-4">
         ${grid([color('leftBg', 'Left Site Background Color'), color('leftText', 'Left Site Font Color'), color('rightBg', 'Right Site Background Color'), color('rightText', 'Right Site Font Color')], 'sm:grid-cols-2 lg:grid-cols-4')}
-        ${field('Upload Banner', `<input type="file" accept="image/*" data-link-banner class="block w-full text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded file:border file:border-slate-200 file:bg-white file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-50">`, { hint: d.banner ? `Selected: ${esc(d.banner)} (prototype — not uploaded)` : '' })}
+        ${field('Upload Banner', `<input type="file" accept="image/*" data-link-banner class="block w-full text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded file:border file:border-slate-200 file:bg-white file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-50">`, { hint: d.banner ? `Selected: ${esc(d.banner)}` : '' })}
       </div>`)}
       <div class="space-y-3">
         <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700"><input type="checkbox" data-link="customOn" data-rerender ${d.customOn ? 'checked' : ''} class="rounded border-slate-300 text-primary-600">Click to add customize fields</label>

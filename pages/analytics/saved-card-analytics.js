@@ -5,7 +5,7 @@ function renderSavedCards() {
   return analyticsShell('Save Card & MOTO Transactions', 'How saved (tokenized) cards speed up checkout for returning customers.', (all) => {
     const cards = all.filter(t => t.savedCard !== undefined);
     if (!cards.length) {
-      return anCard('Saved cards are available on online checkout', '', `<p class="text-sm text-slate-500">Saved cards are offered on the hosted checkout of <strong>Demo Online Shop</strong>. Include that store (or All Stores) to see this report.</p>`);
+      return anCard('Saved cards are available on online checkout', '', `<p class="text-sm text-slate-500">Saved cards are offered on the hosted checkout of <strong>ABC Online Shop</strong>. Include that store (or All Stores) to see this report.</p>`);
     }
     const saved = cards.filter(t => t.savedCard);
     const fresh = cards.filter(t => !t.savedCard);
@@ -32,6 +32,6 @@ function renderSavedCards() {
         ['Card', 'Payments', 'Success Rate', 'Avg. Ticket', 'Avg. Time to Pay'],
         [row('Saved card', saved), row('New card', fresh)],
         { right: [1, 2, 3, 4] }), '', exportBtn)}
-      ${mockNote('Cards are tokenized and stored by SSLCOMMERZ under PCI-DSS — your store never sees or keeps card numbers. Time to pay and all figures are mock data.')}`;
+      ${mockNote('Cards are tokenized and stored by SSLCOMMERZ under PCI-DSS — your store never sees or keeps card numbers.')}`;
   });
 }

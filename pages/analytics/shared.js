@@ -165,8 +165,7 @@ function analyticsShell(title, sub, body) {
     <div class="space-y-6">
       <div class="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">${title}</h1>
-          <p class="text-slate-500 text-sm">${sub}</p>
+          ${reportTitle(title, sub)}
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <div class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">

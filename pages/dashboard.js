@@ -190,9 +190,12 @@ function renderDashboard() {
   return `
     <div class="space-y-4">
       <!-- One header line; section titles and helper subtitles are left out to keep the page quiet. -->
-      <div class="flex items-center justify-between gap-x-4 gap-y-2 flex-wrap">
-        <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
-        <div class="flex items-center gap-3 flex-wrap">
+      <div data-tour="dash-header" class="flex items-center justify-between gap-x-4 gap-y-2 flex-wrap">
+        <div class="flex items-center gap-3">
+          <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
+          <button data-action="tour-start" data-tour="tour-button" title="A short walk through the dashboard and menus" class="inline-flex items-center gap-1.5 rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-100 transition-colors">${ic('circle-play', 'w-3.5 h-3.5')}Take a Tour</button>
+        </div>
+        <div data-tour="dash-period" class="flex items-center gap-3 flex-wrap">
           <p class="inline-flex items-center gap-1.5 text-xs text-slate-500" title="Changes compare ${d.prevLabel.replace('vs ', 'with the ')}">${ic('calendar', 'w-3.5 h-3.5')}${fmtDate(d.from)}, ${fmtHM(d.from)} – ${fmtDate(d.to)}, ${fmtHM(d.to)}</p>
           <div class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">
             ${DASH_PRESETS.map(p => `<button data-action="dash-preset" data-value="${p.value}" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${dash.preset === p.value ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'}">${p.label}</button>`).join('')}
@@ -202,7 +205,7 @@ function renderDashboard() {
 
       <!-- Who to reach, as one compact strip: KAM, Operations and the app side by side.
            What each one handles stays one click away under All contacts. -->
-      <section aria-label="Your contacts">
+      <section data-tour="dash-contacts" aria-label="Your contacts">
         <div class="${DASH_CARD} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_auto] divide-y md:divide-y-0 lg:divide-x divide-slate-100">
           ${contactRow({ role: 'Key Account Manager', avatar: `<img src="${k.photo}" alt="Photo of ${esc(k.name)}, your Key Account Manager" class="w-12 h-12 rounded-full object-cover ring-4 ring-primary-50 shrink-0">`, name: esc(k.name), phone: k.phone, email: k.email })}
           ${contactRow({ role: 'Operations Team', avatar: `<span class="w-12 h-12 rounded-full bg-primary-100 ring-4 ring-primary-50 flex items-center justify-center shrink-0">${ic(ops.icon, 'w-5 h-5 text-primary-700')}</span>`, name: 'Operations Desk', phone: opsRow('Telephone No'), email: opsRow('Email Address') })}
@@ -223,7 +226,7 @@ function renderDashboard() {
       </section>
 
       <!-- Performance first: the numbers, then the trend beside what needs action. -->
-      <section aria-label="Overview">
+      <section data-tour="dash-overview" aria-label="Overview">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           ${statCard({ title: 'Successful Payment Value', value: fmtBDTShort(d.now.sales), cur: d.now.sales, prev: d.prev.sales, vs: d.prevLabel, empty: !d.now.total, prevEmpty: !d.prev.total, link: 'href="#/analytics/business-analytics"' })}
           ${statCard({ title: 'Successful Transactions', value: d.now.success.toLocaleString(), cur: d.now.success, prev: d.prev.success, vs: d.prevLabel, empty: !d.now.total, prevEmpty: !d.prev.total, link: 'data-action="goto-txn" data-status="success"' })}
@@ -233,14 +236,14 @@ function renderDashboard() {
       </section>
 
       <!-- Quick actions as one strip of buttons rather than a card. -->
-      <nav aria-label="Quick actions" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+      <nav data-tour="dash-quick" aria-label="Quick actions" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
         ${quick.map(q => `
           <button ${q.action} title="${q.hint}" class="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs sm:text-sm font-medium shadow-sm transition-colors ${q.featured ? 'bg-primary-600 border-primary-600 text-white hover:bg-primary-700' : 'bg-white border-slate-200 text-slate-700 hover:border-primary-300 hover:text-primary-700'}">
             ${ic(q.icon, `w-4 h-4 shrink-0 ${q.featured ? '' : 'portal-icon-muted'}`)}${q.label}
           </button>`).join('')}
         ${offers ? `
           <!-- Self-service activation opens only from here; it never pops up on its own. -->
-          <button data-action="svc-open" title="Services your stores qualify for — activate them yourself" aria-label="Activate Services, ${offers} available" class="inline-flex items-center gap-2 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-left text-xs sm:text-sm font-medium text-primary-700 shadow-sm transition-colors hover:border-primary-300 hover:bg-primary-100 sm:ml-auto">
+          <button data-action="svc-open" data-tour="dash-services" title="Services your stores qualify for — activate them yourself" aria-label="Activate Services, ${offers} available" class="inline-flex items-center gap-2 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-left text-xs sm:text-sm font-medium text-primary-700 shadow-sm transition-colors hover:border-primary-300 hover:bg-primary-100 sm:ml-auto">
             ${ic('package-plus', 'w-4 h-4 shrink-0')}Activate Services<span class="min-w-5 h-5 px-1.5 rounded-full bg-primary-600 text-white text-[11px] font-semibold inline-flex items-center justify-center">${offers}</span>
           </button>` : ''}
       </nav>
@@ -248,12 +251,12 @@ function renderDashboard() {
       <!-- The chart's canvas sits absolutely, so Needs Attention sets the row height and the chart fills it.
            On phones Needs Attention comes first. -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="${DASH_CARD} lg:col-span-2 flex flex-col min-w-0">
+        <div data-tour="dash-sales" class="${DASH_CARD} lg:col-span-2 flex flex-col min-w-0">
           ${dashHead('Successful Payments')}
           <div class="px-4 py-3 flex-1 min-h-64 flex flex-col"><div class="relative flex-1"><canvas id="chart-sales" class="absolute inset-0"></canvas></div></div>
         </div>
 
-        <div class="${DASH_CARD} order-first lg:order-none min-w-0 flex flex-col">
+        <div data-tour="dash-attention" class="${DASH_CARD} order-first lg:order-none min-w-0 flex flex-col">
           ${dashHead('Needs Attention', '', `<span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${toReview ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${toReview ? `${toReview} to review` : 'All clear'}</span>`)}
           <div class="flex-1 flex flex-col divide-y divide-slate-100">
             ${attention.map(a => `
@@ -268,7 +271,7 @@ function renderDashboard() {
 
       <!-- Supporting detail in one row: channels and money on its way. -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="${DASH_CARD} flex flex-col min-w-0">
+        <div data-tour="dash-channels" class="${DASH_CARD} flex flex-col min-w-0">
           ${dashHead('Payment Channels', '', linkMore('#/analytics/market-share', 'Details'))}
           <!-- Same donut and channel colours as Market Share, so a channel reads the same everywhere. -->
           <div class="px-5 py-4 flex-1 flex items-center">
@@ -276,7 +279,7 @@ function renderDashboard() {
           </div>
         </div>
 
-        <div class="${DASH_CARD} flex flex-col min-w-0">
+        <div data-tour="dash-settlement" class="${DASH_CARD} flex flex-col min-w-0">
           ${dashHead('Settlement', '', linkMore('#/analytics/settlement-report', 'Report'))}
           <div class="p-3 flex-1 flex flex-col gap-2">
             <div class="flex-1 flex flex-col justify-center rounded-lg bg-primary-50/60 border border-primary-100 px-4 py-3">
