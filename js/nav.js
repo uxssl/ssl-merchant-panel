@@ -46,6 +46,7 @@ const NAV = [
     // `pages` keeps the reports in header search and highlights the item while one is open.
     key: 'analytics', label: 'Analytics & Reports', icon: 'trending-up', to: '/analytics', pages: [
       { label: 'Business Analytics', to: '/analytics/business-analytics' },
+      { label: 'Store Comparison', to: '/analytics/store-comparison' },
       { label: 'Market Share', to: '/analytics/market-share' },
       { label: 'GEO Location', to: '/analytics/geographic-analytics' },
       { label: 'Mobile Operators', to: '/analytics/mobile-operators' },
@@ -79,7 +80,6 @@ const NAV = [
       { label: 'Currency Rate Conversion', to: '/others/currency-conversion-rates' },
       { label: 'Value Added Services (VAS)', to: '/others/vas' },
       { label: 'SMS Purchase', to: '/others/sms-purchase' },
-      { label: 'Store Comparison', to: '/others/store-comparison' },
       { label: 'Feedback History', to: '/others/feedback-history' },
     ]
   },

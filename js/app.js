@@ -868,8 +868,11 @@ const actions = {
   'an-preset': (el) => { an.preset = el.dataset.value; render(); },
   'cmp-add': (el) => { if (cmp.selected.length < CMP_MAX) cmp.selected.push(el.dataset.value); openDD = cmp.selected.length < CMP_MAX && CMP_STORES.length > cmp.selected.length ? 'cmp:add' : null; render(); },
   'cmp-remove': (el) => { if (cmp.selected.length > 1) cmp.selected = cmp.selected.filter(id => id !== el.dataset.value); render(); },
-  'cmp-reset': () => { cmp.selected = [...CMP_DEFAULT]; openDD = null; render(); },
+  'cmp-reset': () => { cmp.selected = [...CMP_DEFAULT]; cmp.metric = 'sales'; openDD = null; render(); },
   'cmp-export': () => exportStoreComparison(),
+  'cmp-all': () => { cmp.selected = CMP_STORES.slice(0, CMP_MAX).map(s => s.id); openDD = null; render(); },
+  'cmp-metric': (el) => { cmp.metric = el.dataset.value; render(); },
+  'cmp-print': () => window.print(),
   'an-export': () => { if (anExport) downloadCsv(anExport.name, anExport.header, anExport.rows); },
   'emi-tab': (el) => { emiTab = el.dataset.value; openDD = null; render(); },
   'emi-fold': (el) => { const c = emiForm.collapsed, name = el.dataset.value; c.has(name) ? c.delete(name) : c.add(name); render(); },
@@ -1008,6 +1011,7 @@ document.addEventListener('change', (e) => {
     syncDtPopover();
   }
   if (t.dataset.change === 'page-size') { const s = pageState(); s.pageSize = Number(t.value); s.page = 1; render(); }
+  if (t.id === 'cmp-metric') { cmp.metric = t.value; render(); }
   if (t.id === 'qr-store') qrGen.store = t.value;
   if (t.id === 'emi-store') { loadEmiForm(t.value); render(); }
   if (t.id === 'emi-model') emiForm.model = t.value;

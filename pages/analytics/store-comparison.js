@@ -3,7 +3,7 @@
 // =====================================================================
 // Layout follows the KAM panel's Merchant Comparison report (compare list with chips, overview
 // leaders, 2×2 charts, metric-by-store table); content comes from the Store Comparison prototype.
-AN.compare = '/others/store-comparison';
+AN.compare = '/analytics/store-comparison';
 const CMP_MAX = 5;
 const CMP_DEFAULT = ['abc_dhanmondi', 'abc_gulshan', 'abc_online'];
 // Store figures for the selected period.
@@ -14,7 +14,15 @@ const CMP_STORES = [
   { id: 'abc_uttara', name: 'Uttara Store', short: 'Uttara', color: '#b87dce', sales: 745000, success: 81.2, transactions: 255, fee: 12665, refund: 4500, channels: { Card: 35, 'Mobile Banking': 39, QR: 15, Wallet: 8, 'Internet Banking': 3 } },
   { id: 'abc_mirpur', name: 'Mirpur Store', short: 'Mirpur', color: '#e6a825', sales: 510000, success: 76.9, transactions: 190, fee: 8670, refund: 7800, channels: { Card: 27, 'Mobile Banking': 47, QR: 17, Wallet: 7, 'Internet Banking': 2 } },
 ];
-const cmp = { selected: [...CMP_DEFAULT] };
+const cmp = { selected: [...CMP_DEFAULT], metric: 'sales' };
+// "Compare by": what the performance chart shows.
+const CMP_METRICS = {
+  sales: { label: 'Gross Sales', short: 'Sales', value: s => s.sales, fmt: v => fmtBDTShort(v), axis: v => v >= 1e5 ? `${+(v / 1e5).toFixed(1)}L` : v.toLocaleString() },
+  transactions: { label: 'Transactions', short: 'Transactions', value: s => s.transactions, fmt: v => Number(v).toLocaleString(), axis: v => v.toLocaleString() },
+  success: { label: 'Success Rate', short: 'Success %', value: s => s.success, fmt: v => fmtPct(v), axis: v => `${v}%`, max: 100 },
+  net: { label: 'Net Settled', short: 'Net Settled', value: s => s.sales - s.fee - s.refund, fmt: v => fmtBDTShort(v), axis: v => v >= 1e5 ? `${+(v / 1e5).toFixed(1)}L` : v.toLocaleString() },
+};
+const CMP_CHANNEL_COLORS = { Card: '#285cb0', 'Mobile Banking': '#e36d42', QR: '#19a87d', Wallet: '#e6a825', 'Internet Banking': '#b87dce' };
 const cmpStores = () => CMP_STORES.filter(s => cmp.selected.includes(s.id));
 const cmpNet = (s) => s.sales - s.fee - s.refund;
 const cmpOk = (s) => Math.round(s.transactions * s.success / 100);
@@ -26,13 +34,14 @@ function cmpSelector(list) {
   const available = CMP_STORES.filter(s => !cmp.selected.includes(s.id));
   const full = list.length >= CMP_MAX;
   return `
-    <section data-tour="cmp-list" class="bg-white p-5 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+    <section data-tour="cmp-list" data-print-hide class="bg-white p-5 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold text-slate-800">Store Compare List <span class="ml-1 align-middle px-2 py-0.5 rounded-full bg-primary-50 text-primary-600 text-[11px] font-semibold">${list.length} of ${CMP_MAX} selected</span></h2>
           <p class="text-xs text-slate-500 mt-0.5">Select 1 to ${CMP_MAX} stores to compare side by side. The report updates instantly.</p>
         </div>
         <div class="flex items-center gap-2 self-start sm:self-center">
+          <button data-action="cmp-all" ${full || !available.length ? 'disabled' : ''} class="whitespace-nowrap px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-primary-600 hover:bg-slate-50 border border-slate-200 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-slate-600">Select all ${Math.min(CMP_MAX, CMP_STORES.length)}</button>
           <button data-action="cmp-reset" class="whitespace-nowrap px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-primary-600 hover:bg-slate-50 border border-slate-200 rounded-lg transition-all">Reset to Default</button>
           <div class="relative" data-dd-root>
             <button data-action="dd-toggle" data-key="cmp:add" data-tour="cmp-add" aria-expanded="${openDD === 'cmp:add'}" ${available.length && !full ? '' : 'disabled'}
@@ -105,17 +114,62 @@ const cmpCard = (title, body, sub = '') => `
     ${body}
   </section>`;
 
-function cmpBarChart(id, list, value, fmt, { max } = {}) {
-  queueChart(id, {
+function cmpPerformance(list) {
+  const m = CMP_METRICS[cmp.metric], values = list.map(m.value);
+  queueChart('cmp-perf', {
     type: 'bar',
-    data: { labels: list.map(s => s.short), datasets: [{ data: list.map(value), backgroundColor: list.map(s => s.color), borderRadius: 4, maxBarThickness: 48 }] },
+    data: { labels: list.map(s => s.short), datasets: [{ label: m.label, data: values, backgroundColor: list.map(s => s.color), borderRadius: 4, maxBarThickness: 64 }] },
     options: {
       maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => fmt(c.raw) } } },
-      scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, max, border: { display: false }, grid: { color: '#f1f5f9' }, ticks: { callback: (v) => fmt(v, true) } } },
+      layout: { padding: { top: 22 } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${m.label}: ${m.fmt(c.raw)}` } } },
+      scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, max: m.max, border: { display: false }, grid: { color: '#f1f5f9' }, ticks: { callback: m.axis } } },
     },
+    // The value above each bar, as in the report design.
+    plugins: [{ id: 'cmpValues', afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      ctx.save();
+      ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center';
+      chart.getDatasetMeta(0).data.forEach((bar, i) => ctx.fillText(m.fmt(values[i]), bar.x, bar.y - 7));
+      ctx.restore();
+    } }],
   });
-  return `<div class="h-64"><canvas id="${id}" role="img" aria-label="${list.map(s => `${s.short}: ${fmt(value(s))}`).join(', ')}"></canvas></div>`;
+  const toggle = `<div data-print-hide class="inline-flex p-1 bg-slate-100 border border-slate-200 rounded-lg gap-1" role="group" aria-label="Compare by">
+    ${Object.entries(CMP_METRICS).map(([k, x]) => `<button data-action="cmp-metric" data-value="${k}" aria-pressed="${cmp.metric === k}" class="px-2.5 py-1 rounded-md text-xs whitespace-nowrap transition-colors ${cmp.metric === k ? 'bg-white text-primary-700 font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900'}">${x.short}</button>`).join('')}
+  </div>`;
+  return `
+    <section class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4 min-w-0">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Store Performance Comparison</h3>
+          <p class="text-xs text-slate-500 mt-0.5">${m.label} of the selected stores, side by side</p>
+        </div>
+        ${toggle}
+      </div>
+      <div class="h-72"><canvas id="cmp-perf" role="img" aria-label="${m.label}: ${list.map((s, i) => `${s.short} ${m.fmt(values[i])}`).join(', ')}"></canvas></div>
+    </section>`;
+}
+
+// One card per payment method: how much of each store's sales it carries.
+function cmpChannels(list) {
+  return `
+    <section class="space-y-3">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-900 uppercase tracking-wider">Payment Method Mix</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Share of each store's sales by payment method</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        ${CHANNELS.map(ch => `
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3 break-inside-avoid">
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-800"><span class="w-2.5 h-2.5 rounded-sm" style="background:${CMP_CHANNEL_COLORS[ch]}"></span>${ch} share by store</h3>
+            ${list.map(s => `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs"><span class="text-slate-600">${s.short}</span><strong class="text-slate-900 tabular-nums">${s.channels[ch]}%</strong></div>
+                <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${s.channels[ch]}%;background:${CMP_CHANNEL_COLORS[ch]}"></div></div>
+              </div>`).join('')}
+          </div>`).join('')}
+      </div>
+    </section>`;
 }
 
 function cmpContribution(list) {
@@ -150,8 +204,6 @@ function cmpRows(list) {
     ['Gateway Fees', s => fmtBDT0(s.fee), fmtBDT0(fees)],
     ['Refunds', s => fmtBDT0(s.refund), fmtBDT0(refunds)],
     ['Net Settled', s => fmtBDT0(cmpNet(s)), fmtBDT0(total - fees - refunds), { cls: 'text-emerald-600 font-bold' }],
-    ['Payment Method Mix'],
-    ...CHANNELS.map(ch => [`${ch} Share`, s => `${s.channels[ch]}%`, fmtPct(cmpSum(list, s => s.sales * s.channels[ch] / 100) / total * 100)]),
   ];
 }
 
@@ -162,9 +214,9 @@ function cmpTable(list) {
       <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-bold text-slate-800">Side-by-Side Store Comparison</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Performance and settlement KPIs · amounts in BDT (৳)</p>
+          <p class="text-xs text-slate-500 mt-0.5">Side-by-side performance and settlement KPIs</p>
         </div>
-        <button data-action="cmp-export" data-tour="export" class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded hover:bg-slate-50 transition-colors shadow-sm">Export ${ic('download', 'w-4 h-4')}</button>
+        <span class="text-xs text-slate-500">Amounts in BDT (৳)</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs text-left border-collapse">
@@ -202,23 +254,35 @@ function renderStoreComparison() {
   const list = cmpStores();
   const { from, to } = anRange();
   return `
-    <div class="space-y-6">
+    <div class="space-y-6" data-print-root>
       <div class="flex items-start justify-between gap-4 flex-wrap">
         <div>${reportTitle('Store Comparison Report', 'Compare sales, transaction performance, payment methods and settlement across up to 5 of your stores. Pick the stores in the Store Compare List; every chart and the table update instantly.')}</div>
-        <div data-tour="cmp-period" class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">
-          ${AN_PRESETS.map(p => `<button data-action="an-preset" data-value="${p.value}" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${an.preset === p.value ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'}">${p.label}</button>`).join('')}
+        <div data-print-hide class="flex items-center gap-2">
+          <button data-action="cmp-print" class="${BTN_SECONDARY}">${ic('printer', 'w-4 h-4')}Print / PDF</button>
+          <button data-action="cmp-export" class="${BTN_PRIMARY}">${ic('download', 'w-4 h-4')}Export CSV</button>
         </div>
       </div>
-      <p class="text-xs text-slate-500 -mt-3">${fmtDate(from)} – ${fmtDate(to)}</p>
+      <div class="flex flex-wrap items-center justify-between gap-3 -mt-2">
+        <div data-print-hide class="flex flex-wrap items-center gap-3">
+          <div class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">
+            ${AN_PRESETS.map(p => `<button data-action="an-preset" data-value="${p.value}" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${an.preset === p.value ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'}">${p.label}</button>`).join('')}
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-500">Compare by
+            <select id="cmp-metric" class="pl-3 pr-8 py-1.5 bg-white border border-slate-200 rounded-full text-xs font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500">
+              ${Object.entries(CMP_METRICS).map(([k, x]) => `<option value="${k}" ${cmp.metric === k ? 'selected' : ''}>${x.label}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <p class="text-xs text-slate-500">${fmtDate(from)} – ${fmtDate(to)}</p>
+      </div>
       ${cmpSelector(list)}
       ${cmpOverview(list)}
-      <div data-tour="cmp-charts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        ${cmpCard('Gross Sales Comparison', cmpBarChart('cmp-sales', list, s => s.sales, (v, axis) => axis ? (v >= 1e5 ? `${(v / 1e5).toFixed(v % 1e5 ? 1 : 0)}L` : v.toLocaleString()) : fmtBDTShort(v)))}
-        ${cmpCard('Transaction Count', cmpBarChart('cmp-tx', list, s => s.transactions, (v) => Number(v).toLocaleString()))}
-        ${cmpCard('Success Rate', cmpBarChart('cmp-rate', list, s => s.success, (v, axis) => axis ? `${v}%` : fmtPct(v), { max: 100 }))}
+      <div class="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-6">
+        ${cmpPerformance(list)}
         ${cmpCard('Sales Contribution', cmpContribution(list), 'Share of the selected stores\' gross sales')}
       </div>
       ${cmpTable(list)}
+      ${cmpChannels(list)}
       ${mockNote('Success rate is weighted by each store\'s transaction count. Amounts are in BDT; foreign-currency payments are converted at the settlement-date rate.')}
     </div>`;
 }

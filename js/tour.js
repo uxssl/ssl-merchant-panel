@@ -26,10 +26,10 @@ const TOUR_STEPS = [
   { target: 'nav-settlements', title: 'Settlements', text: 'Your day-by-day payouts and their status.' },
   { target: 'nav-account', title: 'Account & Settings', text: 'Stores, store groups, users and their access, and your password.' },
   { target: 'nav-products', title: 'Payment Products', text: 'Payment links, digital invoices, payment QR and digital EMI.' },
-  { target: 'nav-analytics', title: 'Analytics & Reports', text: 'Business analytics, settlement and financial-year reports, and customer insights.' },
+  { target: 'nav-analytics', title: 'Analytics & Reports', text: 'Business analytics, Store Comparison, settlement and financial-year reports, and customer insights.' },
   { target: 'nav-campaigns', title: 'Campaigns', text: 'Join bank partnership campaigns or run your own discounts, and see them on a calendar.' },
   { target: 'nav-support', title: 'Support & Tickets', text: 'Raise a ticket about a transaction or any other query, and follow the replies.' },
-  { target: 'nav-others', title: 'Others', text: 'Services & add-ons, Refer & Earn, currency rates, SMS purchase, Store Comparison and your Feedback History.' },
+  { target: 'nav-others', title: 'Others', text: 'Services & add-ons, Refer & Earn, currency rates, SMS purchase and your Feedback History.' },
   { target: 'nav-help', title: 'Help & Resources', text: 'Merchant FAQ, instructional videos and documents.' },
   { target: 'nav-developer', title: 'Developer', text: 'Integration links, SDKs, modules and logos for your developers.' },
   { target: 'sidebar-toggle', title: 'More room', text: 'Collapse the menu to icons when you need more space; click again to expand it.' },
@@ -40,7 +40,7 @@ const TOUR_STEPS = [
 ];
 
 // ----- Page tours ------------------------------------------------------
-// Short tours for the pages with the most filters and actions. Each one opens on its own the
+// Short tours for the work pages with the most filters and actions (not for reports). Each one opens on its own the
 // first time the page is visited in this browser, and again from the page's "Take a Tour" button.
 const TOUR_REPLAY = { target: 'page-tour-button', title: 'That\'s it!', text: 'Take this page\'s tour again any time with this button.' };
 const TOUR_FILTER_APPLY = { target: 'filter-apply', title: 'Apply or clear', text: 'Filter changes take effect when you press Apply Filters. Clear goes back to the default view.' };
@@ -76,17 +76,6 @@ const PAGE_TOURS = {
     { target: 'table', title: 'Chargebacks', text: 'Open one to approve it, or deny it with your reason — for example, proof of delivery.' },
     TOUR_REPLAY,
   ],
-  '/analytics/settlement-report': [
-    { target: 'about-report', title: 'About this report', text: 'Hover or tap here for a one-line summary of the report.' },
-    { target: 'settle-bounced', title: 'Bounced payouts', text: 'Payouts the bank returned. Check the reason and your settlement bank details, or contact your KAM.' },
-    { target: 'filters', title: 'Filters', text: 'Filter by date (up to 30 days at a time), reference or batch number, settlement status, settlement type and store.' },
-    TOUR_FILTER_APPLY,
-    { target: 'overview', title: 'Overview', text: 'Settled, pending, on-hold and bounced amounts. Click a card to filter the list.' },
-    { target: 'export', title: 'Export', text: 'Download the filtered settlements as a CSV file.' },
-    { target: 'table', title: 'Settlements', text: 'Click a settlement for its breakdown, bank details and statement.' },
-    { target: 'settle-unsettled', title: 'Not settled yet', text: 'Amounts still waiting to be settled, store by store.' },
-    TOUR_REPLAY,
-  ],
   '/products/payment-links': [
     { target: 'create', title: 'Create a payment link', text: 'Set the amount, the details you need from the customer and the page\'s look, then share the link.' },
     { target: 'filters', title: 'Filters', text: 'Find links by date, payment name or refer ID, status and store.' },
@@ -103,16 +92,6 @@ const PAGE_TOURS = {
     { target: 'overview', title: 'Overview', text: 'Unpaid, paid and canceled invoices. Click a card to filter the list.' },
     { target: 'export', title: 'Export', text: 'Download the filtered invoices as a CSV file.' },
     { target: 'table', title: 'Invoices', text: 'Open an invoice to resend, download or cancel it.' },
-    TOUR_REPLAY,
-  ],
-  '/others/store-comparison': [
-    { target: 'cmp-period', title: 'Period', text: 'Choose the period to compare.' },
-    { target: 'cmp-list', title: 'Stores to compare', text: 'Compare up to 5 stores. Remove one with ×, or Reset to Default to start again.' },
-    { target: 'cmp-add', title: 'Add a store', text: 'Pick another store to add to the comparison.' },
-    { target: 'overview', title: 'Overview', text: 'Totals for the selected stores, plus the sales and success-rate leaders and the store that needs attention.' },
-    { target: 'cmp-charts', title: 'Charts', text: 'Sales, transactions, success rate and each store\'s share of sales, side by side.' },
-    { target: 'table', title: 'Side-by-side table', text: 'Every metric per store with a total column — sales, settlement and payment-method mix.' },
-    { target: 'export', title: 'Export', text: 'Download the comparison as a CSV file.' },
     TOUR_REPLAY,
   ],
 };
@@ -192,7 +171,7 @@ function renderTour() {
   const n = tour.steps.length, i = tour.step, last = i === n - 1;
   $('#tour-root').innerHTML = `
     <div class="fixed inset-0 z-[180]" data-tour-block aria-hidden="true"></div>
-    <div id="tour-spot" class="fixed z-[181] rounded-xl pointer-events-none transition-all duration-200" style="box-shadow:0 0 0 4px #fcd34d, 0 0 0 9999px rgb(11 23 52 / 0.62)" aria-hidden="true"></div>
+    <div id="tour-spot" class="fixed z-[181] rounded-xl pointer-events-none transition-all duration-200" style="box-shadow:0 0 0 2px #295cab, 0 0 0 9999px rgb(11 23 52 / 0.62)" aria-hidden="true"></div>
     <div id="tour-pop" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text"
       class="fixed z-[182] bg-white rounded-2xl shadow-2xl p-5 ${opening ? 'anim-pop' : ''}" style="width:min(360px, calc(100vw - 24px))">
       <div class="flex items-start justify-between gap-3">

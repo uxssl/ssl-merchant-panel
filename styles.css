@@ -101,3 +101,13 @@ table.is-stacked td[data-label=""] { justify-content: flex-start; text-align: le
 table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select { flex: 1 1 auto; min-width: 0; max-width: 60%; }
 /* Store List: three cards per row only when each card is wide enough for its whole action bar. */
 @media (min-width: 1800px) { .grid.store-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Print / PDF: pages that mark a print root print only that, without the portal chrome or controls. */
+@media print {
+  #sidebar, #header, #nav-backdrop, #drawer-root, #toast-root, #tour-root, #main-wrap > footer, [data-print-hide] { display: none !important; }
+  #main-wrap { padding-left: 0 !important; }
+  body, #page { background: #fff !important; }
+  #page { padding: 0 !important; }
+  #page:has([data-print-root]) > :not([data-print-root]) { display: none !important; }
+  [data-print-root] section, [data-print-root] .break-inside-avoid { break-inside: avoid; }
+}
