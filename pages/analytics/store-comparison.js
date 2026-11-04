@@ -26,7 +26,7 @@ function cmpSelector(list) {
   const available = CMP_STORES.filter(s => !cmp.selected.includes(s.id));
   const full = list.length >= CMP_MAX;
   return `
-    <section class="bg-white p-5 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+    <section data-tour="cmp-list" class="bg-white p-5 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold text-slate-800">Store Compare List <span class="ml-1 align-middle px-2 py-0.5 rounded-full bg-primary-50 text-primary-600 text-[11px] font-semibold">${list.length} of ${CMP_MAX} selected</span></h2>
@@ -35,7 +35,7 @@ function cmpSelector(list) {
         <div class="flex items-center gap-2 self-start sm:self-center">
           <button data-action="cmp-reset" class="whitespace-nowrap px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-primary-600 hover:bg-slate-50 border border-slate-200 rounded-lg transition-all">Reset to Default</button>
           <div class="relative" data-dd-root>
-            <button data-action="dd-toggle" data-key="cmp:add" aria-expanded="${openDD === 'cmp:add'}" ${available.length && !full ? '' : 'disabled'}
+            <button data-action="dd-toggle" data-key="cmp:add" data-tour="cmp-add" aria-expanded="${openDD === 'cmp:add'}" ${available.length && !full ? '' : 'disabled'}
               title="${full ? `You can compare up to ${CMP_MAX} stores` : available.length ? '' : 'All stores are in the list'}"
               class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-primary-600 hover:bg-primary-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed rounded-lg transition-all shadow-sm">
               ${ic('plus', 'w-3.5 h-3.5')}Add Store${ic('chevron-down', 'w-3.5 h-3.5 opacity-80')}
@@ -79,7 +79,7 @@ function cmpOverview(list) {
   const by = (fn) => [...list].sort((a, b) => fn(b) - fn(a));
   const top = by(s => s.sales)[0], best = by(s => s.success)[0], low = by(s => -s.success)[0];
   return `
-    <div class="flex flex-col gap-4">
+    <div data-tour="overview" class="flex flex-col gap-4">
       <h2 class="text-sm font-semibold text-slate-900 uppercase tracking-wider">Overview</h2>
       <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
         ${metricCard({ title: 'Gross Sales', value: fmtBDTShort(total), sub: `${list.length} selected store${list.length > 1 ? 's' : ''}` })}
@@ -158,13 +158,13 @@ function cmpRows(list) {
 function cmpTable(list) {
   const td = 'px-4 sm:px-6 py-3 text-center border-r border-slate-100 last:border-r-0';
   return `
-    <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+    <section data-tour="table" class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-bold text-slate-800">Side-by-Side Store Comparison</h3>
           <p class="text-xs text-slate-500 mt-0.5">Performance and settlement KPIs · amounts in BDT (৳)</p>
         </div>
-        <button data-action="cmp-export" class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded hover:bg-slate-50 transition-colors shadow-sm">Export ${ic('download', 'w-4 h-4')}</button>
+        <button data-action="cmp-export" data-tour="export" class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded hover:bg-slate-50 transition-colors shadow-sm">Export ${ic('download', 'w-4 h-4')}</button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs text-left border-collapse">
@@ -205,14 +205,14 @@ function renderStoreComparison() {
     <div class="space-y-6">
       <div class="flex items-start justify-between gap-4 flex-wrap">
         <div>${reportTitle('Store Comparison Report', 'Compare sales, transaction performance, payment methods and settlement across up to 5 of your stores. Pick the stores in the Store Compare List; every chart and the table update instantly.')}</div>
-        <div class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">
+        <div data-tour="cmp-period" class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">
           ${AN_PRESETS.map(p => `<button data-action="an-preset" data-value="${p.value}" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${an.preset === p.value ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'}">${p.label}</button>`).join('')}
         </div>
       </div>
       <p class="text-xs text-slate-500 -mt-3">${fmtDate(from)} – ${fmtDate(to)}</p>
       ${cmpSelector(list)}
       ${cmpOverview(list)}
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div data-tour="cmp-charts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         ${cmpCard('Gross Sales Comparison', cmpBarChart('cmp-sales', list, s => s.sales, (v, axis) => axis ? (v >= 1e5 ? `${(v / 1e5).toFixed(v % 1e5 ? 1 : 0)}L` : v.toLocaleString()) : fmtBDTShort(v)))}
         ${cmpCard('Transaction Count', cmpBarChart('cmp-tx', list, s => s.transactions, (v) => Number(v).toLocaleString()))}
         ${cmpCard('Success Rate', cmpBarChart('cmp-rate', list, s => s.success, (v, axis) => axis ? `${v}%` : fmtPct(v), { max: 100 }))}

@@ -170,7 +170,7 @@ function renderTransactions(view) {
       </div>
 
       <div class="flex flex-col">
-        <div class="filter-bar-container flex items-center gap-3 flex-wrap">
+        <div data-tour="filters" class="filter-bar-container flex items-center gap-3 flex-wrap">
           ${dtPill(s.range, '7d')}
           ${filterSearch('txn-search', 'Transaction ID', s.search)}
           ${filterText('last4', 'Last 4 Digit of Card No.', s.last4)}
@@ -183,7 +183,7 @@ function renderTransactions(view) {
           ${filterActions(s)}
         </div>
 
-        <div class="flex flex-col gap-4 pt-4">
+        <div data-tour="overview" class="flex flex-col gap-4 pt-4">
           <h2 class="text-sm font-semibold text-slate-900">Overview</h2>
           <!-- Failed and pending get no summary card; they stay one Status filter away in the list. -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -193,16 +193,16 @@ function renderTransactions(view) {
           </div>
         </div>
 
-        <div class="pt-6">${panelCard('summary', 'Transaction Summary', 'Successful payments by gateway and card type', txnGatewaySummary(rows))}</div>
+        <div data-tour="txn-summary" class="pt-6">${panelCard('summary', 'Transaction Summary', 'Successful payments by gateway and card type', txnGatewaySummary(rows))}</div>
 
         <div class="space-y-4 pt-6">
           <div class="data-table-toolbar flex flex-wrap items-center justify-between gap-3">
             <p class="text-sm text-slate-500"><span class="font-semibold text-slate-900">${rows.length.toLocaleString()}</span> transactions · ${ic(s.range.daily ? 'repeat' : 'calendar-clock', 'w-3.5 h-3.5 inline -mt-0.5')} ${rangeDetail(s.range)}</p>
             <div class="flex items-center gap-2">
-              <button data-action="txn-symbols" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-600 hover:text-primary-600">${ic('info', 'w-4 h-4')}Symbol Meaning</button>
-              <button data-action="export" class="${BTN_EXPORT}">${ic('download', 'w-4 h-4')}Export CSV</button>
+              <button data-action="txn-symbols" data-tour="txn-symbols" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-600 hover:text-primary-600">${ic('info', 'w-4 h-4')}Symbol Meaning</button>
+              <button data-action="export" data-tour="export" class="${BTN_EXPORT}">${ic('download', 'w-4 h-4')}Export CSV</button>
               <div class="relative" data-dd-root>
-                <button data-action="dd-toggle" data-key="txn:cols" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors shadow-sm">${ic('settings-2', 'w-4 h-4')}View Column</button>
+                <button data-action="dd-toggle" data-key="txn:cols" data-tour="txn-columns" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors shadow-sm">${ic('settings-2', 'w-4 h-4')}View Column</button>
                 ${openDD === 'txn:cols' ? `
                   <div class="absolute right-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-lg shadow-lg z-50 p-1 anim-pop">
                     <div class="text-xs font-semibold text-slate-500 px-2 py-1">Toggle columns</div>
@@ -217,7 +217,7 @@ function renderTransactions(view) {
           </div>
 
           ${!pageRows.length ? `<div class="rounded-md border border-slate-200 bg-white shadow-sm">${emptyBlock('No transactions found')}</div>` : `
-          <div class="rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div data-tour="table" class="rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden">
             ${cardList(TXN_COLS.filter(c => !s.hidden.has(c.key)), pageRows, t => `data-action="open-txn" data-value="${t.id}"`, (c, t) => txnCell(c.key, t))}
             <table data-fit class="hidden md:table w-full text-left text-sm">
               <thead class="bg-slate-50 border-b border-slate-200">

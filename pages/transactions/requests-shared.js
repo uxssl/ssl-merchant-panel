@@ -23,7 +23,7 @@ const TEXT_FILTER_KEYS = ['last4', 'holder', 'refId', 'mref', 'card'];
 // fields: [[key, placeholder]] extra text filters shown after the main search.
 function listFilterBar(s, placeholder, pills, { noDate = false, noStore = false, fields = [] } = {}) {
   return `
-    <div class="filter-bar-container flex items-center gap-3 flex-wrap">
+    <div data-tour="filters" class="filter-bar-container flex items-center gap-3 flex-wrap">
       ${noDate ? '' : dtPill(s.range, s.defaultPreset)}
       ${filterSearch('list-search', placeholder, s.search)}
       ${fields.map(([key, label]) => filterText(key, label, s[key])).join('')}
@@ -37,7 +37,7 @@ function listToolbar(count, noun, s) {
   return `
     <div class="data-table-toolbar flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-slate-500"><span class="font-semibold text-slate-900">${count.toLocaleString()}</span> ${noun} · ${ic(s.range.daily ? 'repeat' : 'calendar-clock', 'w-3.5 h-3.5 inline -mt-0.5')} ${rangeDetail(s.range)}</p>
-      <button data-action="export" class="${BTN_EXPORT} shrink-0">${ic('download', 'w-4 h-4')}Export CSV</button>
+      <button data-action="export" data-tour="export" class="${BTN_EXPORT} shrink-0">${ic('download', 'w-4 h-4')}Export CSV</button>
     </div>`;
 }
 
@@ -73,9 +73,9 @@ function dataTable({ cols, rows, rowAttrs, emptyTitle, emptyHint, menus = false,
   if (!cols.some(c => c.label === 'Action') && rows.some(r => rowAttrs(r))) cols = [...cols, { label: 'Action', cell: r => rowAttrs(r) ? `<button type="button" ${rowAttrs(r)} title="Details" aria-label="Details" class="row-action">${ic('eye', 'row-action-icon')}<span class="row-action-label">Details</span></button>` : '' }];
   // Columns that already hide on small screens are also the first to go when the table is too wide.
   const cellCls = (c) => `${c.right ? 'text-right' : ''} ${c.cls || ''} ${/table-cell/.test(c.cls || '') ? 'fit-drop' : ''}`;
-  if (!rows.length) return `<div class="rounded-md border border-slate-200 bg-white shadow-sm">${emptyBlock(emptyTitle, emptyHint)}</div>`;
+  if (!rows.length) return `<div data-tour="table" class="rounded-md border border-slate-200 bg-white shadow-sm">${emptyBlock(emptyTitle, emptyHint)}</div>`;
   return `
-    <div class="rounded-md border border-slate-200 bg-white shadow-sm ${menus ? '' : 'overflow-hidden'}">
+    <div data-tour="table" class="rounded-md border border-slate-200 bg-white shadow-sm ${menus ? '' : 'overflow-hidden'}">
       ${cardList(cols.filter(c => !c.num), rows, rowAttrs, (c, r) => c.cell(r))}
       <table data-fit class="hidden md:table w-full text-left text-sm">
         <thead class="bg-slate-50 border-b border-slate-200">

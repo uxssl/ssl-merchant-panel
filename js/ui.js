@@ -14,7 +14,7 @@ function rowAction(action, value, icon, label, { title = label, disabled = false
 let pageAbout = '';
 const reportTitle = (title, about) => { pageAbout = about; return `<h1 class="text-2xl font-bold text-slate-900">${title}</h1>`; };
 const aboutReport = (text) => `
-  <span class="relative group inline-flex">
+  <span class="relative group inline-flex" data-tour="about-report">
     <button type="button" aria-describedby="about-report" class="inline-flex items-center gap-1.5 py-1 text-sm font-medium text-slate-600 hover:text-primary-600 focus-visible:text-primary-600">${ic('info', 'w-4 h-4')}About report</button>
     <span id="about-report" role="tooltip" class="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute right-0 top-full mt-2 z-40 w-64 sm:w-72 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs font-medium leading-relaxed text-center text-slate-700 shadow-lg">${text}</span>
   </span>`;
@@ -160,7 +160,7 @@ function storePill(scope, allLabel, { right = false, compact = false, heading = 
   const ids = DRAFT_SCOPES.includes(scope) ? pageState().storeDraft ?? storeFilter : storeFilter;
   const check = (on) => `<span class="w-4 h-4 shrink-0 rounded border flex items-center justify-center ${on ? 'bg-primary-600 border-primary-600 text-white' : 'bg-white border-slate-300'}">${on ? ic('check', 'w-3 h-3') : ''}</span>`;
   return `
-    <div class="relative" data-dd-root data-store-pill>
+    <div class="relative" data-dd-root data-store-pill ${scope === 'global' ? '' : 'data-tour="filter-store"'}>
       <button data-action="dd-toggle" data-key="${ddKey}" aria-haspopup="listbox" aria-expanded="${open}" title="Stores" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors border ${ids.length ? PILL_ACTIVE : PILL_IDLE}">
         ${compact ? ic('store', 'w-4 h-4') : ''}<span class="${compact ? 'hidden sm:inline ' : ''}max-w-[160px] truncate">${esc(storeLabel(allLabel, ids))}</span>${ic('chevron-down', 'w-3 h-3')}
       </button>
@@ -197,7 +197,7 @@ function filterText(key, placeholder, value) {
 function filterActions(s) {
   const dirty = filtersDirty(s);
   return `
-    <button data-action="apply-filters" ${dirty ? '' : 'disabled'} class="flex shrink-0 items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-full transition-all shadow-sm ml-2 ${dirty ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'}">Apply Filters</button>
+    <button data-action="apply-filters" data-tour="filter-apply" ${dirty ? '' : 'disabled'} class="flex shrink-0 items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-full transition-all shadow-sm ml-2 ${dirty ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'}">Apply Filters</button>
     <button data-action="clear-filters" class="shrink-0 px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-50 rounded-md transition-colors">Clear</button>`;
 }
 
@@ -210,7 +210,7 @@ function dtPill(range, defaultPreset = '7d') {
   const open = openDD === 'txn:range';
   const idle = 'bg-white border-primary-300 text-slate-800 hover:border-primary-500 font-semibold shadow-sm';
   return `
-    <div class="relative shrink-0" data-dd-root>
+    <div class="relative shrink-0" data-dd-root data-tour="filter-date">
       <button data-action="dd-toggle" data-key="txn:range" aria-label="Date range: ${rangeLabel(range)}" class="flex items-center justify-between gap-2 pl-3 pr-3 py-1.5 border rounded-full text-sm transition-all min-w-[120px] ${active ? PILL_ACTIVE : idle}">
         ${ic('calendar-days', 'w-4 h-4 text-primary-600')}<span class="truncate">${rangeLabel(range)}</span>${ic('chevron-down', `w-4 h-4 transition-transform duration-200 ${active ? 'text-primary-600' : 'text-slate-400'} ${open ? 'rotate-180' : ''}`)}
       </button>

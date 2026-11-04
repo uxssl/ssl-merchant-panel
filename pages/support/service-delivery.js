@@ -52,7 +52,7 @@ function renderServiceDelivery() {
         <span class="flex text-lime-800">${alertClose('escrow-delivery')}</span>
       </div>`}
       <div class="flex flex-col">
-        <div class="filter-bar-container flex items-center gap-3 flex-wrap">
+        <div data-tour="filters" class="filter-bar-container flex items-center gap-3 flex-wrap">
           ${dtPill(s.range, s.defaultPreset)}
           ${filterActions(s)}
         </div>

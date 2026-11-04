@@ -44,7 +44,7 @@ function renderRefunds() {
           <h1 class="text-2xl font-bold text-slate-900">Refund Requests</h1>
           <p class="text-slate-500 text-sm">Refunds you've requested for customers — from your request to SSLCOMMERZ approval.</p>
         </div>
-        <button data-action="new-refund" class="${BTN_PRIMARY} shrink-0">${ic('circle-plus', 'w-4 h-4')}Create Refund Request</button>
+        <button data-action="new-refund" data-tour="create" class="${BTN_PRIMARY} shrink-0">${ic('circle-plus', 'w-4 h-4')}Create Refund Request</button>
       </div>
 
       <div class="flex flex-col">
@@ -53,7 +53,7 @@ function renderRefunds() {
           selectPill('list', 'status', 'Refund Approval Status', approvalOpts, s.status),
           { fields: [['refId', 'Refund Reference Id'], ['mref', 'Merchant Ref. Code'], ['card', 'Card No. (last digits)']] })}
 
-        <div class="flex flex-col gap-4 pt-4">
+        <div data-tour="overview" class="flex flex-col gap-4 pt-4">
           <h2 class="text-sm font-semibold text-slate-900">Overview</h2>
           <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4">
             ${metricCard({ title: 'Total Requests', value: base.length.toLocaleString(), status: 'all', selected: s.applied.status === 'all' })}

@@ -24,7 +24,7 @@ function renderReferEarn() {
     <div class="space-y-6">
       ${pageHeader('Refer & Earn', `Refer other businesses to SSLCOMMERZ with your code <span class="font-mono font-semibold text-slate-700">${REFERRAL_CODE}</span> and earn when they are onboarded.`, `<button data-action="new-referral" class="${BTN_PRIMARY} shrink-0">${ic('circle-plus', 'w-4 h-4')}Create Merchant Referral</button>`)}
       <div class="flex flex-col">
-        <div class="filter-bar-container flex items-center gap-3 flex-wrap">
+        <div data-tour="filters" class="filter-bar-container flex items-center gap-3 flex-wrap">
           ${dtPill(s.range, s.defaultPreset)}
           ${storePill('list', 'Store ID')}
           ${selectPill('list', 'bstatus', 'Disbursement Status', opts, s.bstatus)}

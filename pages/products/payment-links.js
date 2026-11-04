@@ -36,11 +36,11 @@ function renderPaymentLinks() {
           <h1 class="text-2xl font-bold text-slate-900">Payment Links</h1>
           <p class="text-slate-500 text-sm">Share a link by SMS, WhatsApp or email and collect payments without a website.</p>
         </div>
-        <button data-action="new-link" class="${BTN_PRIMARY} shrink-0">${ic('plus', 'w-4 h-4')}Create Payment Link</button>
+        <button data-action="new-link" data-tour="create" class="${BTN_PRIMARY} shrink-0">${ic('plus', 'w-4 h-4')}Create Payment Link</button>
       </div>
       <div class="flex flex-col">
         ${listFilterBar(s, 'Payment Name or Refer Id', selectPill('list', 'status', 'Status', statusOpts, s.status))}
-        <div class="flex flex-col gap-4 pt-4">
+        <div data-tour="overview" class="flex flex-col gap-4 pt-4">
           <h2 class="text-sm font-semibold text-slate-900">Overview</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             ${metricCard({ title: 'Total Links', value: base.length.toLocaleString(), status: 'all', selected: s.applied.status === 'all' })}

@@ -52,7 +52,7 @@ function renderChargebacks() {
       </div>
 
       ${needAction.length && !alertSnoozed('cb-response') ? `
-        <div class="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+        <div data-tour="cb-deadline" class="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
           <span class="w-8 h-8 rounded-full bg-white text-amber-600 flex items-center justify-center shrink-0 ring-1 ring-amber-200">${ic('triangle-alert', 'w-4 h-4')}</span>
           <div class="flex-1 min-w-0">
             <p class="text-sm font-semibold text-amber-900">${needAction.length} chargeback${needAction.length > 1 ? 's need' : ' needs'} your response</p>
@@ -68,7 +68,7 @@ function renderChargebacks() {
           selectPill('list', 'status', 'SSL Status', sslOpts, s.status),
           { fields: [['refId', 'Chargeback Reference Id'], ['mref', 'Merchant Ref. Code'], ['card', 'Card No. (last digits)']] })}
 
-        <div class="flex flex-col gap-4 pt-4">
+        <div data-tour="overview" class="flex flex-col gap-4 pt-4">
           <h2 class="text-sm font-semibold text-slate-900">Overview</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             ${metricCard({ title: 'Total Requests', value: base.length.toLocaleString(), status: 'all', selected: s.applied.status === 'all' })}

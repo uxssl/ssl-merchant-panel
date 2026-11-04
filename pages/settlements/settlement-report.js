@@ -120,7 +120,7 @@ function unsettledTable() {
 function unsettledSummaryCard() {
   const n = unsettledRows().length;
   return `
-    <section class="bg-white rounded-lg border border-slate-200 shadow-sm">
+    <section data-tour="settle-unsettled" class="bg-white rounded-lg border border-slate-200 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-100">
         <div>
           <h2 class="text-sm font-semibold text-slate-900">Store Wise Unsettled Amount Summary <span class="ml-1 text-xs font-normal text-slate-500">${n} store${n === 1 ? '' : 's'}</span></h2>
@@ -188,7 +188,7 @@ function renderSettlements() {
       ${alertSnoozed('settle-min') ? '' : `<div class="flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-medium text-sky-800">${ic('info', 'w-4 h-4 shrink-0')}<p class="flex-1">Merchant Settlement minimum amount will be ${fmtBDT0(2500)}. Search ranges are limited to 30 days.</p>${alertClose('settle-min')}</div>`}
 
       ${bounced.length && !alertSnoozed('settle-bounced') ? `
-        <div class="flex items-center gap-3 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3">
+        <div data-tour="settle-bounced" class="flex items-center gap-3 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3">
           <span class="w-8 h-8 rounded-full bg-white text-orange-700 flex items-center justify-center shrink-0 ring-1 ring-orange-200">${ic('undo-2', 'w-4 h-4')}</span>
           <div class="flex-1 min-w-0">
             <p class="text-sm font-semibold text-orange-900">${fmtBDT(sum(bounced, 'fwd'))} bounced across ${bounced.length} settlement${bounced.length > 1 ? 's' : ''}</p>
@@ -203,7 +203,7 @@ function renderSettlements() {
           selectPill('list', 'status', 'Settlement Status', statusOpts, s.status) +
           selectPill('list', 'stype', 'Settlement Type', typeOpts, s.stype))}
 
-        <div class="flex flex-col gap-4 pt-4">
+        <div data-tour="overview" class="flex flex-col gap-4 pt-4">
           <h2 class="text-sm font-semibold text-slate-900">Overview</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             ${metricCard({ title: 'Settled Amount', value: fmtBDTShort(sum(paid, 'paid')), sub: `${paid.length} paid settlements`, status: 'Paid', selected: s.applied.status === 'Paid' })}

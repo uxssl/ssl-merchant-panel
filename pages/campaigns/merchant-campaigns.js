@@ -46,7 +46,7 @@ function renderMerchantCampaigns() {
       </div>
       <div class="flex flex-col">
         ${listFilterBar(s, 'Tracking ID or Campaign Name', selectPill('list', 'status', 'Status', statusOpts, s.status), { noStore: true })}
-        <div class="flex flex-col gap-4 pt-4">
+        <div data-tour="overview" class="flex flex-col gap-4 pt-4">
           <h2 class="text-sm font-semibold text-slate-900">Overview</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             ${metricCard({ title: 'Total Campaigns', value: MERCHANT_CAMPAIGNS.length, status: 'all', selected: s.applied.status === 'all' })}

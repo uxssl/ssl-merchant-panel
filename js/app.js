@@ -147,10 +147,11 @@ function renderPage() {
   }
   // Every report opened from the Analytics & Reports landing gets a way back to it.
   const isReport = NAV.find(n => n.key === 'analytics').pages.some(p => p.to === path);
-  if (isReport || pageAbout) {
+  const hasTour = !!PAGE_TOURS[path];
+  if (isReport || pageAbout || hasTour) {
     page.insertAdjacentHTML('afterbegin', `<div class="flex items-center ${isReport ? 'justify-between' : 'justify-end'} gap-3 mb-3">
       ${isReport ? `<a href="#${AN.home}" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-primary-600">${ic('arrow-left', 'w-4 h-4')}Analytics &amp; Reports</a>` : ''}
-      ${pageAbout ? aboutReport(pageAbout) : ''}
+      <span class="flex items-center gap-3">${hasTour ? tourButton() : ''}${pageAbout ? aboutReport(pageAbout) : ''}</span>
     </div>`);
   }
   page.insertAdjacentHTML('afterbegin', [SETTLEMENT_PATH, SETTLE_LIST_PATH].includes(path) ? settlementStatusBanner() : settlementBanner());

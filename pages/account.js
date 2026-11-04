@@ -616,7 +616,7 @@ function renderTxnProfile() {
           <button data-action="new-gt" class="${BTN_SECONDARY}">${ic('message-square', 'w-4 h-4')}Request Change</button>
           <button data-action="open-contacts" class="${BTN_PRIMARY}">${ic('headset', 'w-4 h-4')}Contact KAM</button>
         </div>`)}
-      <div class="filter-bar-container flex items-center gap-3 flex-wrap">
+      <div data-tour="filters" class="filter-bar-container flex items-center gap-3 flex-wrap">
         ${selectPill('list', 'store', 'Store', ACCOUNT_STORES.map(a => ({ label: a.name, value: a.id })), st.id)}
         <span class="inline-flex items-center gap-1.5 text-xs text-slate-500">${ic('lock', 'w-3.5 h-3.5')}Read only</span>
       </div>
