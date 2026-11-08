@@ -41,8 +41,7 @@ const TOUR_STEPS = [
 
 // ----- Page tours ------------------------------------------------------
 // Short tours for the work pages with the most filters and actions (not for reports). Each one opens on its own the
-// first time the page is visited in this browser, and again from the page's "Take a Tour" button.
-const TOUR_REPLAY = { target: 'page-tour-button', title: 'That\'s it!', text: 'Take this page\'s tour again any time with this button.' };
+// first time the page is visited in this browser. Only the dashboard has a "Take a Tour" button to replay its tour.
 const TOUR_FILTER_APPLY = { target: 'filter-apply', title: 'Apply or clear', text: 'Filter changes take effect when you press Apply Filters. Clear goes back to the default view.' };
 const PAGE_TOURS = {
   '/transactions/all': [
@@ -56,7 +55,6 @@ const PAGE_TOURS = {
     { target: 'export', title: 'Export', text: 'Download the filtered list as a CSV file.' },
     { target: 'txn-columns', title: 'Columns', text: 'Show or hide columns to keep the list focused on what you need.' },
     { target: 'table', title: 'Transactions', text: 'Click any row to see the full payment details. Column headers with arrows can be sorted.' },
-    TOUR_REPLAY,
   ],
   '/dispute/refund-requests': [
     { target: 'create', title: 'Create a refund', text: 'Enter the transaction ID, choose a full or partial refund and add your reason. SSLCOMMERZ reviews it before the bank sends the money back.' },
@@ -65,7 +63,6 @@ const PAGE_TOURS = {
     { target: 'overview', title: 'Overview', text: 'Request totals by status. Click a card to show only those requests.' },
     { target: 'export', title: 'Export', text: 'Download the filtered requests as a CSV file.' },
     { target: 'table', title: 'Refund requests', text: 'Click a request to follow its progress. A request that is still open can be cancelled from there.' },
-    TOUR_REPLAY,
   ],
   '/dispute/chargeback-requests': [
     { target: 'cb-deadline', title: 'Waiting for your response', text: 'Chargebacks you still need to answer, with the earliest deadline. Respond before it runs out.' },
@@ -74,7 +71,6 @@ const PAGE_TOURS = {
     { target: 'overview', title: 'Overview', text: 'Chargeback totals and amount. Click a count to show only those chargebacks.' },
     { target: 'export', title: 'Export', text: 'Download the filtered chargebacks as a CSV file.' },
     { target: 'table', title: 'Chargebacks', text: 'Open one to approve it, or deny it with your reason — for example, proof of delivery.' },
-    TOUR_REPLAY,
   ],
   '/products/payment-links': [
     { target: 'create', title: 'Create a payment link', text: 'Set the amount, the details you need from the customer and the page\'s look, then share the link.' },
@@ -83,7 +79,6 @@ const PAGE_TOURS = {
     { target: 'overview', title: 'Overview', text: 'Your links, how many are active, payments received and the amount collected. Click a count to filter the list.' },
     { target: 'export', title: 'Export', text: 'Download the filtered links as a CSV file.' },
     { target: 'table', title: 'Payment links', text: 'Open a link to copy or share it, see its payments, or turn it on or off.' },
-    TOUR_REPLAY,
   ],
   '/products/digital-invoices': [
     { target: 'create', title: 'Create an invoice', text: 'Add the customer and the items, and SSLCOMMERZ sends the invoice with a payment link by email or SMS.' },
@@ -92,7 +87,6 @@ const PAGE_TOURS = {
     { target: 'overview', title: 'Overview', text: 'Unpaid, paid and canceled invoices. Click a card to filter the list.' },
     { target: 'export', title: 'Export', text: 'Download the filtered invoices as a CSV file.' },
     { target: 'table', title: 'Invoices', text: 'Open an invoice to resend, download or cancel it.' },
-    TOUR_REPLAY,
   ],
 };
 const tourFor = (path) => path === '/dashboard' ? TOUR_STEPS : PAGE_TOURS[path];
@@ -131,7 +125,6 @@ const tourActive = () => tour.step >= 0;
 const tourEl = (s) => document.querySelector(`[data-tour="${s.target}"]`);
 // A step is shown only when its element is on screen in this layout.
 const tourVisible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth; };
-const tourButton = () => `<button data-action="tour-start" data-tour="page-tour-button" title="A short walk through this page" class="inline-flex items-center gap-1.5 rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-100 transition-colors">${ic('circle-play', 'w-3.5 h-3.5')}Take a Tour</button>`;
 
 function startTour() {
   if (drawer) closeDrawer();
@@ -151,7 +144,7 @@ function endTour(done = false) {
   $('#tour-root').innerHTML = '';
   document.body.style.overflow = '';
   if (tour.returnFocus?.isConnected) tour.returnFocus.focus();
-  if (done) toast('Tour completed! Take it again any time with the Take a Tour button.', 'success');
+  if (done) toast(currentPath() === '/dashboard' ? 'Tour completed! Take it again any time with the Take a Tour button.' : 'Tour completed!', 'success');
   maybePromptFeedback(); // the monthly survey waits until the tour is over
 }
 
