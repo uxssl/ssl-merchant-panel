@@ -525,3 +525,26 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
   .cpn .cpn-guide svg{margin-top:0;width:16px;height:16px}
 }
 @media (max-width:767px){ .cpn .toolbar .btn[data-action="cpn-all"]{display:none} }
+.cpn .cpn-store-line{display:none}
+/* Phones: store cards shrink to two lines — name with type/status, then sales · payments · success */
+@media (max-width:767px){
+  .cpn .store-card{padding:10px 12px}
+  .cpn .store .cpn-logo{display:none}
+  .cpn .store .cpn-card-top{padding-right:64px}
+  .cpn .store .cpn-card-top>div{display:flex;flex-direction:column-reverse}
+  .cpn .store .cpn-card-top h2{font-size:14.5px;margin:0}
+  .cpn .store .cpn-card-top .eyebrow{font-size:9px;margin-top:1px}
+  .cpn .store .cpn-card-stats{display:none}
+  .cpn .store .cpn-store-line{display:block;margin-top:6px;font-size:12px;color:#5c7689;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cpn .store .cpn-store-line b{color:#18324c;font-size:13px}
+  .cpn .store .cpn-card-foot{position:absolute;top:10px;right:44px;margin:0}
+  .cpn .store .cpn-card-foot>span{display:none}
+  .cpn .store .cpn-info{font-size:0;gap:0;width:28px;height:28px;padding:0;justify-content:center;border-radius:8px}
+  .cpn .store .cpn-info svg{width:14px;height:14px}
+  .cpn .store .cpn-exp{top:10px!important;right:10px}
+}
+@media (max-width:767px){
+  .cpn #cpn-stores .store .cpn-logo{display:none}
+  .cpn #cpn-stores .store .cpn-store-line{font-size:11.5px}
+}
+@media (max-width:767px){ .cpn #cpn-stores .store .cpn-exp{margin-top:0} }

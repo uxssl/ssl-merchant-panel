@@ -112,6 +112,7 @@ function cpnStoreNode(s, i) {
           <div class="cpn-logo">${ic('store', 'w-5 h-5')}</div>
           <div class="min-w-0"><div class="eyebrow">${esc(s.tag)} <span class="cpn-status"><i></i>${esc(s.status)}</span></div><h2>${esc(s.name)}</h2></div>
         </div>
+        <div class="cpn-store-line"><b>${cpnMoney(s.sales)}</b> · ${s.payments.toLocaleString()} payments · ${cpnPct(s.rate)} success</div>
         <div class="cpn-card-stats three">
           <div><span>Sales</span><b>${cpnMoney(s.sales)}</b></div>
           <div><span>Payments</span><b>${s.payments.toLocaleString()}</b></div>
