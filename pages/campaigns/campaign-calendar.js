@@ -13,6 +13,8 @@ const CAL_STYLE = {
 };
 const CAL_STATUSES = ['Ongoing', 'Upcoming', 'Completed'];
 const CAL_STATUS_CLS = { Ongoing: 'bg-emerald-50 text-emerald-700', Upcoming: 'bg-sky-50 text-sky-700', Completed: 'bg-slate-100 text-slate-500' };
+const CAL_STATUS_TEXT = { Ongoing: 'text-emerald-700', Upcoming: 'text-sky-700', Completed: 'text-slate-500' };
+const CAL_STATUS_DOT = { Ongoing: 'bg-emerald-500', Upcoming: 'bg-sky-500', Completed: 'bg-slate-400' };
 const CAL_STATUS_ICON = { Ongoing: 'circle-play', Upcoming: 'calendar-clock', Completed: 'circle-check' };
 const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -36,20 +38,18 @@ function calSelected(items) {
   return items.find(i => i.id === cal.sel) || items[0] || null;
 }
 
+// A compact tab: the left edge shows the campaign type, the dot its status.
 function calTab(i, on) {
+  const days = calDuration(i);
   return `
     <button type="button" role="tab" id="cal-tab-${i.id}" aria-selected="${on}" aria-controls="cal-panel" data-action="cal-select" data-value="${i.id}"
-      class="relative shrink-0 w-60 snap-start text-left rounded-lg border p-3.5 pt-4 overflow-hidden transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${on ? 'border-primary-500 bg-primary-50/50 shadow-md ring-1 ring-primary-500' : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm'}">
-      <span class="absolute inset-x-0 top-0 h-1" style="background:${CAL_COLOR[i.kind]}"></span>
+      class="min-w-0 text-left rounded-md border border-l-4 px-3 py-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${on ? 'bg-primary-50 border-primary-300 shadow-sm' : 'bg-white border-slate-200 hover:bg-slate-50'}"
+      style="border-left-color:${CAL_COLOR[i.kind]}">
       <span class="flex items-center justify-between gap-2">
-        ${calStatusBadge(i.status)}
-        <span class="text-[11px] font-medium text-slate-400">${CAL_KIND[i.kind]}</span>
+        <span class="text-sm font-semibold truncate ${on ? 'text-primary-700' : 'text-slate-900'}">${esc(i.name)}</span>
+        <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium ${CAL_STATUS_TEXT[i.status]}"><span class="w-1.5 h-1.5 rounded-full ${CAL_STATUS_DOT[i.status]}"></span>${i.status}</span>
       </span>
-      <span class="block mt-2.5 text-sm font-semibold text-slate-900 leading-snug line-clamp-2 min-h-[2.5rem]">${esc(i.name)}</span>
-      <span class="flex items-end justify-between gap-2 mt-2">
-        <span class="text-xs text-slate-500 leading-tight">${fmtShort(i.start)} – ${fmtDate(i.end)}</span>
-        <span class="shrink-0 text-right leading-none"><span class="text-lg font-bold text-slate-900 tabular-nums">${calDuration(i)}</span><span class="text-[11px] text-slate-500"> day${calDuration(i) === 1 ? '' : 's'}</span></span>
-      </span>
+      <span class="block mt-0.5 text-xs text-slate-500 truncate">${fmtShort(i.start)} – ${fmtDate(i.end)} · <span class="font-medium text-slate-700">${days} day${days === 1 ? '' : 's'}</span></span>
     </button>`;
 }
 
@@ -208,7 +208,7 @@ function renderCampaignCalendar() {
       <div class="space-y-3">
         <div class="flex gap-1 p-1 rounded-lg bg-slate-100 overflow-x-auto w-fit max-w-full">${filters}</div>
         ${items.length
-          ? `<div role="tablist" aria-label="Campaigns" class="flex gap-3 overflow-x-auto snap-x pb-2 -mx-1 px-1 pt-1">${items.map(i => calTab(i, i.id === sel.id)).join('')}</div>`
+          ? `<div role="tablist" aria-label="Campaigns" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-2">${items.map(i => calTab(i, i.id === sel.id)).join('')}</div>`
           : `<div class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-10 text-center"><p class="text-sm font-semibold text-slate-700">No campaigns to show</p><p class="text-xs text-slate-500 mt-1">Turn on Partnership or My campaigns, or pick another status.</p></div>`}
       </div>
 

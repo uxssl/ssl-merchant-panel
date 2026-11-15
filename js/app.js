@@ -787,7 +787,6 @@ const actions = {
     const mStart = cal.month, mEnd = endOfDay(new Date(mStart.getFullYear(), mStart.getMonth() + 1, 0));
     if (i && (i.end < mStart || i.start > mEnd)) cal.month = new Date(i.start.getFullYear(), i.start.getMonth(), 1);
     render();
-    document.getElementById(`cal-tab-${cal.sel}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   },
   'cal-filter': (el) => { cal.filter = el.dataset.value; cal.sel = null; render(); },
   'open-link': (el) => { drawer = { kind: 'link', item: PAYMENT_LINKS.find(l => l.ref === el.dataset.value) }; renderDrawer(); },
