@@ -788,7 +788,6 @@ const actions = {
     if (i && (i.end < mStart || i.start > mEnd)) cal.month = new Date(i.start.getFullYear(), i.start.getMonth(), 1);
     render();
   },
-  'cal-filter': (el) => { cal.filter = el.dataset.value; cal.sel = null; render(); },
   'open-link': (el) => { drawer = { kind: 'link', item: PAYMENT_LINKS.find(l => l.ref === el.dataset.value) }; renderDrawer(); },
   'open-invoice': (el) => { drawer = { kind: 'invoice', item: INVOICES.find(i => i.no === el.dataset.value) }; renderDrawer(); },
   'open-emi': (el) => { drawer = { kind: 'emi', item: EMI_REQUESTS.find(e => e.ref === el.dataset.value) }; renderDrawer(); },

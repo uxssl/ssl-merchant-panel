@@ -1,10 +1,10 @@
 // =====================================================================
 // Campaign Calendar
-// A merchant usually has only a handful of campaigns, so the page leads with one tab per campaign
-// (name, duration, dates, status). The selected tab drives the details panel and is highlighted
-// on the month calendar beside it.
+// A merchant usually has only a handful of campaigns, so they sit in one list of tabs grouped by
+// status (Ongoing, Upcoming, Completed). The selected tab shows its details and is highlighted on
+// the month calendar below them.
 // =====================================================================
-const cal = { month: new Date(NOW.getFullYear(), NOW.getMonth(), 1), partner: true, merchant: true, filter: 'all', sel: null };
+const cal = { month: new Date(NOW.getFullYear(), NOW.getMonth(), 1), partner: true, merchant: true, sel: null };
 const CAL_COLOR = { partner: '#295cab', merchant: '#eb6834' };
 const CAL_KIND = { partner: 'Partnership', merchant: 'My campaign' };
 const CAL_STYLE = {
@@ -13,7 +13,6 @@ const CAL_STYLE = {
 };
 const CAL_STATUSES = ['Ongoing', 'Upcoming', 'Completed'];
 const CAL_STATUS_CLS = { Ongoing: 'bg-emerald-50 text-emerald-700', Upcoming: 'bg-sky-50 text-sky-700', Completed: 'bg-slate-100 text-slate-500' };
-const CAL_STATUS_TEXT = { Ongoing: 'text-emerald-700', Upcoming: 'text-sky-700', Completed: 'text-slate-500' };
 const CAL_STATUS_DOT = { Ongoing: 'bg-emerald-500', Upcoming: 'bg-sky-500', Completed: 'bg-slate-400' };
 const CAL_STATUS_ICON = { Ongoing: 'circle-play', Upcoming: 'calendar-clock', Completed: 'circle-check' };
 const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -38,18 +37,18 @@ function calSelected(items) {
   return items.find(i => i.id === cal.sel) || items[0] || null;
 }
 
-// A compact tab: the left edge shows the campaign type, the dot its status.
+// One tab per campaign. The selected one is solid blue so it stands out from the rest.
 function calTab(i, on) {
   const days = calDuration(i);
   return `
     <button type="button" role="tab" id="cal-tab-${i.id}" aria-selected="${on}" aria-controls="cal-panel" data-action="cal-select" data-value="${i.id}"
-      class="min-w-0 text-left rounded-md border border-l-4 px-3 py-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${on ? 'bg-primary-50 border-primary-300 shadow-sm' : 'bg-white border-slate-200 hover:bg-slate-50'}"
-      style="border-left-color:${CAL_COLOR[i.kind]}">
-      <span class="flex items-center justify-between gap-2">
-        <span class="text-sm font-semibold truncate ${on ? 'text-primary-700' : 'text-slate-900'}">${esc(i.name)}</span>
-        <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium ${CAL_STATUS_TEXT[i.status]}"><span class="w-1.5 h-1.5 rounded-full ${CAL_STATUS_DOT[i.status]}"></span>${i.status}</span>
+      class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${on ? 'bg-primary-600 text-white shadow-sm' : 'hover:bg-slate-50'}">
+      <span class="w-2.5 h-2.5 rounded-full shrink-0 ${on ? 'ring-2 ring-white' : ''}" style="background:${CAL_COLOR[i.kind]}"></span>
+      <span class="flex-1 min-w-0">
+        <span class="block text-sm font-semibold truncate ${on ? 'text-white' : 'text-slate-900'}">${esc(i.name)}</span>
+        <span class="block text-xs truncate ${on ? 'text-white/80' : 'text-slate-500'}">${fmtShort(i.start)} – ${fmtDate(i.end)} · ${days} day${days === 1 ? '' : 's'}</span>
       </span>
-      <span class="block mt-0.5 text-xs text-slate-500 truncate">${fmtShort(i.start)} – ${fmtDate(i.end)} · <span class="font-medium text-slate-700">${days} day${days === 1 ? '' : 's'}</span></span>
+      ${on ? ic('chevron-right', 'w-4 h-4 shrink-0 text-white') : ''}
     </button>`;
 }
 
@@ -75,44 +74,25 @@ function calDetail(i) {
   const c = i.c;
   const stores = joinedStores(c);
   const pcts = [...new Set(stores.map(id => c.discounts[id].pct))];
-  const discount = stores.length ? `${pcts.join('% / ')}% at ${plural(stores.length, 'store')}` : 'No stores joined yet';
-  const row = (label, value) => `<div><dt class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${label}</dt><dd class="mt-0.5 text-sm font-medium text-slate-800">${value}</dd></div>`;
-  const facts = [
-    row('Start date', fmtDate(i.start)),
-    row('End date', fmtDate(i.end)),
-    row('Duration', plural(calDuration(i), 'day')),
-    row('Campaign status', campaignBadge(c.status)),
-    ...(i.kind === 'partner' ? [
-      row('Bank', esc(c.bank || 'All banks')),
-      row('Last participation', fmtDate(c.last)),
-    ] : [
-      row('Payment channels', plural(c.banks.length + c.mfs.length + c.ib.length + (c.bins.length ? 1 : 0), 'channel')),
-      row('Communicated by', esc(c.communicator)),
-    ]),
-  ];
+  const discount = stores.length ? `${pcts.join('% / ')}% at ${plural(stores.length, 'store')}` : 'Not joined yet';
+  const fact = (label, value) => `<div><dt class="text-xs text-slate-500">${label}</dt><dd class="mt-0.5 text-sm font-semibold text-slate-900">${value}</dd></div>`;
   return `
-    <div id="cal-panel" role="tabpanel" aria-labelledby="cal-tab-${i.id}" class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-      <div class="h-1.5" style="background:${CAL_COLOR[i.kind]}"></div>
-      <div class="p-5 space-y-5 flex-1">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
+    <div id="cal-panel" role="tabpanel" aria-labelledby="cal-tab-${i.id}" class="bg-white rounded-lg border border-slate-200 shadow-sm p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
             ${calStatusBadge(i.status)}
-            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500"><span class="w-2 h-2 rounded-sm" style="background:${CAL_COLOR[i.kind]}"></span>${CAL_KIND[i.kind]}</span>
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500"><span class="w-2 h-2 rounded-full" style="background:${CAL_COLOR[i.kind]}"></span>${CAL_KIND[i.kind]}</span>
           </div>
-          <h2 class="mt-2 text-lg font-bold text-slate-900 leading-snug">${esc(i.name)}</h2>
-          <p class="text-xs text-slate-500 font-mono mt-0.5">${c.id}</p>
+          <h2 class="mt-1.5 text-lg font-bold text-slate-900 leading-snug">${esc(i.name)}</h2>
         </div>
-        ${calProgress(i)}
-        <dl class="grid grid-cols-2 gap-x-4 gap-y-4">${facts.join('')}</dl>
-        <div class="rounded-md bg-slate-50 px-3 py-2.5 flex items-center gap-2.5">
-          ${ic('percent', 'w-4 h-4 text-slate-400 shrink-0')}
-          <div class="min-w-0"><p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Your discount</p><p class="text-sm font-medium text-slate-800">${discount}</p></div>
-        </div>
-        ${i.deadline ? `<p class="flex items-start gap-2 rounded-md bg-amber-50 px-3 py-2.5 text-xs text-amber-800">${ic('clock', 'w-4 h-4 shrink-0')}<span>Add or update your store discounts by <strong>${fmtDate(i.deadline)}</strong>.</span></p>` : ''}
+        <button data-action="${i.kind === 'partner' ? 'open-partner' : 'open-mc'}" data-value="${i.id}" class="${BTN_SECONDARY}">View details${ic('chevron-right', 'w-4 h-4')}</button>
       </div>
-      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/60">
-        <button data-action="${i.kind === 'partner' ? 'open-partner' : 'open-mc'}" data-value="${i.id}" class="${BTN_PRIMARY} w-full justify-center">${ic('panel-right-open', 'w-4 h-4')}View full details</button>
-      </div>
+      <div class="mt-4">${calProgress(i)}</div>
+      <dl class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        ${fact('Start date', fmtDate(i.start))}${fact('End date', fmtDate(i.end))}${fact('Duration', plural(calDuration(i), 'day'))}${fact('Your discount', discount)}
+      </dl>
+      ${i.deadline ? `<p class="mt-4 flex items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">${ic('clock', 'w-4 h-4 shrink-0')}<span>Add or update your store discounts by <strong>${fmtDate(i.deadline)}</strong>.</span></p>` : ''}
     </div>`;
 }
 
@@ -184,37 +164,35 @@ function calMonthGrid(items, sel) {
 }
 
 function renderCampaignCalendar() {
-  const all = calendarItems();
-  const items = cal.filter === 'all' ? all : all.filter(i => i.status === cal.filter);
+  const items = calendarItems();
   const sel = calSelected(items);
   const toggle = (key, label) => `<label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-medium text-slate-700 cursor-pointer hover:bg-slate-50">
-    <input type="checkbox" data-cal-toggle="${key}" ${cal[key] ? 'checked' : ''} class="rounded border-slate-300 text-primary-600"><span class="w-2.5 h-2.5 rounded-sm" style="background:${CAL_COLOR[key]}"></span>${label}</label>`;
-  const filters = ['all', ...CAL_STATUSES].map(v => {
-    const n = v === 'all' ? all.length : all.filter(i => i.status === v).length;
-    const on = cal.filter === v;
-    return `<button data-action="cal-filter" data-value="${v}" aria-pressed="${on}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${on ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-800'}">${v === 'all' ? 'All' : v}<span class="text-xs tabular-nums ${on ? 'text-primary-600' : 'text-slate-400'}">${n}</span></button>`;
-  }).join('');
+    <input type="checkbox" data-cal-toggle="${key}" ${cal[key] ? 'checked' : ''} class="rounded border-slate-300 text-primary-600"><span class="w-2.5 h-2.5 rounded-full" style="background:${CAL_COLOR[key]}"></span>${label}</label>`;
+  const groups = CAL_STATUSES.map(st => ({ st, list: items.filter(i => i.status === st) })).filter(g => g.list.length);
 
   return `
     <div class="space-y-5">
       <div class="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 class="text-2xl font-bold text-slate-900">Campaign Calendar</h1>
-          <p class="text-slate-500 text-sm">Your partnership and own campaigns at a glance. Pick a campaign to see its details and dates.</p>
+          <p class="text-slate-500 text-sm">Pick a campaign to see its details and dates.</p>
         </div>
         <div class="flex items-center gap-2">${toggle('partner', 'Partnership')}${toggle('merchant', 'My campaigns')}</div>
       </div>
 
-      <div class="space-y-3">
-        <div class="flex gap-1 p-1 rounded-lg bg-slate-100 overflow-x-auto w-fit max-w-full">${filters}</div>
-        ${items.length
-          ? `<div role="tablist" aria-label="Campaigns" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-2">${items.map(i => calTab(i, i.id === sel.id)).join('')}</div>`
-          : `<div class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-10 text-center"><p class="text-sm font-semibold text-slate-700">No campaigns to show</p><p class="text-xs text-slate-500 mt-1">Turn on Partnership or My campaigns, or pick another status.</p></div>`}
-      </div>
-
-      <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
-        <div class="${sel ? 'xl:col-span-2' : 'xl:col-span-3'}">${calMonthGrid(items, sel)}</div>
-        ${calDetail(sel)}
+      <div class="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-5 items-start">
+        <div role="tablist" aria-orientation="vertical" aria-label="Campaigns" class="bg-white rounded-lg border border-slate-200 shadow-sm p-2 lg:sticky lg:top-4">
+          ${groups.length ? groups.map(g => `
+            <div class="${g.st === groups[0].st ? '' : 'mt-2 pt-2 border-t border-slate-100'}">
+              <p class="flex items-center gap-2 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><span class="w-1.5 h-1.5 rounded-full ${CAL_STATUS_DOT[g.st]}"></span>${g.st}<span class="text-slate-400">${g.list.length}</span></p>
+              <div class="space-y-0.5">${g.list.map(i => calTab(i, i.id === sel.id)).join('')}</div>
+            </div>`).join('')
+          : `<div class="px-4 py-10 text-center"><p class="text-sm font-semibold text-slate-700">No campaigns to show</p><p class="text-xs text-slate-500 mt-1">Turn on Partnership or My campaigns.</p></div>`}
+        </div>
+        <div class="space-y-5 min-w-0">
+          ${calDetail(sel)}
+          ${calMonthGrid(items, sel)}
+        </div>
       </div>
     </div>`;
 }
