@@ -79,7 +79,10 @@ function cpnData() {
     return {
       id: s.id, name: s.name, tag: CPN_STORE_TAG[acc.type] || acc.type, status: acc.status, mid: profile.mid, list, rails, ...cpnFigures(list),
       bank: STORE_BANK[s.id], onHold: SETTLEMENT_DISABLED.has(s.id), escrow: profile.caps.Escrow,
-      settle: { lastPaid, next, held, inPeriod: settles.filter(x => x.date >= from).length }, ongoing,
+      settle: { lastPaid, next, held, inPeriod: settles.filter(x => x.date >= from).length, recent: [...settles].sort((a, b) => b.date - a.date).slice(0, 4) }, ongoing,
+      holds: TXNS.filter(t => t.escrow && !t.delivered && t.store === s.id).sort((a, b) => a.date - b.date),
+      campaigns: [...PARTNER_CAMPAIGNS.map(c => ({ c, kind: 'partner' })), ...MERCHANT_CAMPAIGNS.map(c => ({ c, kind: 'merchant' }))]
+        .filter(({ c }) => c.status !== 'Canceled' && c.end >= NOW && joinedStores(c).includes(s.id)).sort((a, b) => a.c.start - b.c.start),
     };
   });
   const total = cpnFigures(txns);
@@ -137,11 +140,11 @@ function cpnRail(s) {
       <span class="badge ${s.onHold ? 'alt' : ''}">${s.onHold ? 'On hold' : 'Primary'}</span>
     </div>`;
   const mods = [
-    { name: 'Transaction', note: `${s.payments.toLocaleString()} payments`, icon: 'credit-card', action: `data-action="cpn-txns" data-value=""` },
-    { name: 'Settlement', note: `${st.inPeriod} payouts${st.held ? ` · ${cpnMoney(st.held)} held` : ''}`, icon: 'landmark', action: `data-action="go" data-value="/settlements"` },
-    { name: 'Campaign', note: s.ongoing ? `${s.ongoing} running now` : 'None running', icon: 'megaphone', action: `data-action="go" data-value="/campaigns/campaign-calendar"` },
-    { name: 'Escrow', note: s.escrow ? 'Enabled' : 'Not enabled', icon: 'shield-check', action: `data-action="go" data-value="/escrow/hold-transactions"` },
-  ].map(m => `<button type="button" class="mod" ${m.action}>${ic(m.icon, 'w-5 h-5')}<span>${m.name}<em>${m.note}</em></span></button>`).join('');
+    { name: 'Transaction', note: `${s.payments.toLocaleString()} payments`, icon: 'credit-card' },
+    { name: 'Settlement', note: `${st.inPeriod} payouts${st.held ? ` · ${cpnMoney(st.held)} held` : ''}`, icon: 'landmark' },
+    { name: 'Campaign', note: s.ongoing ? `${s.ongoing} running now` : 'None running', icon: 'megaphone' },
+    { name: 'Escrow', note: s.escrow ? `${s.holds.length} on hold` : 'Not enabled', icon: 'shield-check' },
+  ].map(m => `<button type="button" class="mod ${cpn.inspect?.kind === 'mod' && cpn.inspect.value === m.name ? 'picked' : ''}" data-action="cpn-inspect" data-kind="mod" data-value="${m.name}">${ic(m.icon, 'w-5 h-5')}<span>${m.name}<em>${m.note}</em></span></button>`).join('');
   return `
     <div class="panel" id="cpn-payments"><div class="panel-head"><strong>Payment Channels</strong><span>${active} active / ${CPN_RAILS.length} · share of sales</span></div><div class="panel-body"><div class="payment-grid">${methods}</div></div></div>
     <div class="panel" id="cpn-banks"><div class="panel-head"><strong>Settlement Bank Mapping</strong><span>1 mapped bank</span></div><div class="panel-body">${bank}</div></div>
@@ -164,6 +167,60 @@ function cpnSpark(daily) {
 
 const cpnStat = (label, value) => `<div class="cpn-stat"><span>${label}</span><b>${value}</b></div>`;
 const cpnBars = (rows) => `<div class="cpn-bars">${rows.map(r => `<div class="cpn-bar"><span class="cpn-bar-label">${esc(r.label)}</span><span class="cpn-bar-track"><i style="width:${r.pct}%;background:${r.color || '#37a9a2'}"></i></span><b>${cpnPct(r.pct)}</b></div>`).join('')}</div>`;
+
+// A clickable row in an inspector list; opens the portal's own details drawer for the record.
+const cpnRow = (action, value, main, sub, right, rightSub = '') => `
+  <button type="button" class="cpn-row" data-action="${action}" data-value="${esc(value)}">
+    <span class="cpn-row-main"><b>${main}</b><small>${sub}</small></span>
+    <span class="cpn-row-right"><b>${right}</b>${rightSub ? `<small>${rightSub}</small>` : ''}</span>
+  </button>`;
+const CPN_TXN_TONE = { success: '#149a78', failed: '#d9696a', pending: '#dfa044', cancelled: '#9aa9b3', refunded: '#6b7fd7' };
+
+// Store Operations previews: the module's key numbers and latest records, with the full page one click away.
+function cpnModuleBody(s, name, period) {
+  if (name === 'Transaction') {
+    const counts = Object.keys(CPN_TXN_TONE).map(k => ({ k, n: s.list.filter(t => t.status === k).length })).filter(x => x.n);
+    const total = s.list.length || 1;
+    return `
+      <div class="cpn-stats">${cpnStat('Payments', s.payments.toLocaleString())}${cpnStat('Attempts', s.attempts.toLocaleString())}</div>
+      <p class="cpn-sub">Status of all attempts · last ${period}</p>
+      <div class="cpn-stack">${counts.map(x => `<i style="width:${x.n / total * 100}%;background:${CPN_TXN_TONE[x.k]}" title="${x.k}: ${x.n}"></i>`).join('')}</div>
+      <div class="cpn-keys">${counts.map(x => `<span><i style="background:${CPN_TXN_TONE[x.k]}"></i>${x.k[0].toUpperCase() + x.k.slice(1)} ${x.n}</span>`).join('')}</div>
+      <p class="cpn-sub">Latest payments</p>
+      <div class="cpn-rows">${s.list.slice(0, 5).map(t => cpnRow('open-txn', t.id, esc(t.method), `${fmtShort(t.date)} · ${fmtTime(t.date)}`, fmtBDT(t.amount), `<span style="color:${CPN_TXN_TONE[t.status]}">${t.status}</span>`)).join('') || '<p class="cpn-note">No payments in this period.</p>'}</div>
+      <div class="cpn-actions"><button type="button" class="btn primary" data-action="cpn-txns" data-value="">Open transaction list</button></div>`;
+  }
+  if (name === 'Settlement') {
+    const st = s.settle;
+    return `
+      <div class="cpn-stats">${cpnStat('Next payout', st.next ? `${cpnMoney(st.next.settle)}<small>${fmtDate(st.next.date)}</small>` : '—')}${cpnStat('Held / forwarded', cpnMoney(st.held))}</div>
+      ${s.onHold ? '<p class="cpn-note">Settlement for this store is on hold. Payments are still accepted; payouts resume once it is enabled again.</p>' : ''}
+      <p class="cpn-sub">Recent payouts</p>
+      <div class="cpn-rows">${st.recent.map(x => cpnRow('open-settlement', x.ref, fmtDate(x.date), `${x.txnCount} transactions · ${esc(x.bank.bank)}`, cpnMoney(x.settle), x.status)).join('') || '<p class="cpn-note">No payouts yet.</p>'}</div>
+      <div class="cpn-actions"><button type="button" class="btn primary" data-action="go" data-value="/settlements">Open settlements</button></div>`;
+  }
+  if (name === 'Campaign') {
+    return `
+      <div class="cpn-stats">${cpnStat('Running now', s.ongoing)}${cpnStat('Coming up', s.campaigns.length - s.ongoing)}</div>
+      <p class="cpn-sub">Campaigns this store has joined</p>
+      <div class="cpn-rows">${s.campaigns.map(({ c, kind }) => {
+        const live = NOW >= c.start;
+        const days = live ? Math.round((startOfDay(c.end) - TODAY) / 864e5) : Math.round((startOfDay(c.start) - TODAY) / 864e5);
+        return cpnRow(kind === 'partner' ? 'open-partner' : 'open-mc', c.id, esc(c.name), `${fmtShort(c.start)} – ${fmtDate(c.end)}`, `${c.discounts[s.id].pct}% off`, live ? `${days} days left` : `starts in ${days} days`);
+      }).join('') || '<p class="cpn-note">This store has not joined a running or upcoming campaign.</p>'}</div>
+      <div class="cpn-actions"><button type="button" class="btn primary" data-action="go" data-value="/campaigns/campaign-calendar">Open campaign calendar</button><button type="button" class="btn" data-action="go" data-value="/campaigns/partnership-campaigns">Join a campaign</button></div>`;
+  }
+  if (!s.escrow) return `
+    <span class="badge off">○ NOT ENABLED</span>
+    <p class="cpn-note">Escrow holds a payment until you confirm delivery, so customers pay with confidence. It is not enabled for ${esc(s.name)}.</p>
+    <div class="cpn-actions"><button type="button" class="btn primary" data-action="go" data-value="${SERVICES_PATH}">Activate in Services &amp; Add-ons</button></div>`;
+  const held = s.holds.reduce((n, t) => n + t.amount, 0);
+  return `
+    <div class="cpn-stats">${cpnStat('On hold', s.holds.length)}${cpnStat('Amount held', cpnMoney(held))}</div>
+    <p class="cpn-sub">Oldest holds first</p>
+    <div class="cpn-rows">${s.holds.slice(0, 5).map(t => cpnRow('open-txn', t.id, esc(t.customer), `${fmtShort(t.date)} · held ${Math.max(0, Math.floor((NOW - t.date) / 864e5))} days`, fmtBDT(t.amount), t.shipment ? 'shipped' : 'awaiting shipment')).join('') || '<p class="cpn-note">Nothing is on hold right now.</p>'}</div>
+    <div class="cpn-actions"><button type="button" class="btn primary" data-action="go" data-value="/escrow/hold-transactions">Open escrow holds</button><button type="button" class="btn" data-action="go" data-value="/escrow/service-delivery">Upload delivery file</button></div>`;
+}
 
 function cpnInspector(d) {
   const ins = cpn.inspect;
@@ -209,6 +266,10 @@ function cpnInspector(d) {
       <span class="badge off">○ DISABLED</span>
       <p class="cpn-note">${esc(r.name)} is not enabled for ${esc(s.name)}, so customers of this store cannot pay with it.</p>
       <div class="cpn-actions"><button type="button" class="btn primary" data-action="go" data-value="/support/tickets-queries">Request activation</button></div>`;
+  } else if (ins.kind === 'mod') {
+    eyebrow = `${s.name} · Store operation`;
+    title = ins.value;
+    body = cpnModuleBody(s, ins.value, period);
   } else {
     const b = s.bank, st = s.settle;
     eyebrow = `${s.name} · Settlement bank`;

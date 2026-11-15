@@ -385,6 +385,25 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
 .cpn .bank-card{padding:8px 10px}
 .cpn .bank-ico{width:40px;height:38px}
 .cpn .heading{font-size:10.5px}
+/* Store Operations tiles: left aligned, open a preview in the inspector */
+.cpn .mod{text-align:left;justify-content:flex-start;transition:transform .15s,box-shadow .15s}
+.cpn .mod span{min-width:0}
+.cpn .mod:hover{transform:translateY(-2px);box-shadow:0 6px 14px #275a6718}
+.cpn .mod.picked{border-color:#2a80c6;background:#f0f7ff;box-shadow:0 0 0 2px #2a80c640}
+.cpn .cpn-rows{display:flex;flex-direction:column;gap:6px}
+.cpn .cpn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid #e3eef0;background:#fafdfd;border-radius:11px;padding:8px 11px;transition:border-color .15s,background .15s}
+.cpn .cpn-row:hover{border-color:#9cc3e3;background:#f0f7ff}
+.cpn .cpn-row-main{min-width:0;display:flex;flex-direction:column}
+.cpn .cpn-row-main b{font-size:12.5px;color:#18324c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpn .cpn-row small{font-size:10.5px;color:#7d93a3;white-space:nowrap}
+.cpn .cpn-row-right{text-align:right;flex:none;display:flex;flex-direction:column}
+.cpn .cpn-row-right b{font-size:12.5px;color:#18324c}
+.cpn .cpn-row-right small{text-transform:capitalize}
+.cpn .cpn-stack{display:flex;height:10px;border-radius:10px;overflow:hidden;background:#e8f1f3}
+.cpn .cpn-stack i{display:block;height:100%}
+.cpn .cpn-keys{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#5c7689;margin-top:-4px}
+.cpn .cpn-keys span{display:inline-flex;align-items:center;gap:5px}
+.cpn .cpn-keys i{width:8px;height:8px;border-radius:50%}
 /* Phones: the columns stack, the lines are hidden and the inspector sits under the toolbar. */
 @media (max-width:767px){
   .cpn .intro{flex-direction:column;align-items:stretch}
