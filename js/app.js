@@ -1045,7 +1045,6 @@ document.addEventListener('change', (e) => {
     if (on) { draft.rows[on].on = t.checked; syncDiscountRow(scope, on, t.checked); }
     if (cell && t.tagName === 'SELECT') { const [id, key] = cell.split('|'); draft.rows[id][key] = t.value; }
   }
-  if (t.dataset.calToggle) { cal[t.dataset.calToggle] = t.checked; render(); }
   if (t.dataset.user && userDraft && t.tagName === 'SELECT') userDraft[t.dataset.user] = t.value;
   if (t.dataset.userCheck && userDraft) userDraft[t.dataset.userCheck] = t.checked;
   if (t.dataset.store && storeDraft && (t.type === 'checkbox' || t.tagName === 'SELECT')) storeDraft[t.dataset.store] = t.type === 'checkbox' ? t.checked : t.value;
