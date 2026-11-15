@@ -31,7 +31,7 @@ function renderMarketShare() {
       ${anCard('Payment Method Share', 'All methods, by number of transactions', anTable('market-share',
         ['Method', 'Channel', 'Transactions', 'Share of Txns', 'Sales', 'Share of Sales', 'Success Rate'],
         methods.map(r => [r.name, r.items[0].type, r.count, fmtPct(r.share), fmtBDT0(r.sales), fmtPct(r.salesShare), fmtPct(r.rate)]),
-        { right: [2, 3, 4, 5, 6] }), '', exportBtn)}
+        { right: [2, 3, 4, 5, 6] }))}
       ${mockNote('Shares are of your own payments only. Industry-wide market share across SSLCOMMERZ merchants is not shown.')}`;
   });
 }

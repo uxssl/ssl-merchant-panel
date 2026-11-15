@@ -142,14 +142,17 @@ function renderDigitalEmi() {
   const s = pageState();
   const tab = (value, label, icon) => `<button data-action="emi-tab" data-value="${value}" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${emiTab === value ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'}">${ic(icon, 'w-4 h-4')}${label}</button>`;
   return `
-    <div class="space-y-6">
+    <div class="space-y-6" data-print-root>
       <div class="flex items-start justify-between gap-4 flex-wrap">
-        <div>
+        <div class="flex-1 min-w-0 basis-60">
           <h1 class="text-2xl font-bold text-slate-900">Digital EMI</h1>
           <p class="text-slate-500 text-sm">Choose the banks and tenures your card customers can pay in monthly instalments with.</p>
         </div>
-        <div class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">
-          ${tab('settings', 'EMI Settings', 'settings-2')}${tab('requests', 'EMI Requests', 'list')}
+        <div class="flex flex-wrap items-center justify-end gap-3 ml-auto">
+          <div data-print-hide class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">
+            ${tab('settings', 'EMI Settings', 'settings-2')}${tab('requests', 'EMI Requests', 'list')}
+          </div>
+          ${emiTab === 'requests' ? reportActions('export') : ''}
         </div>
       </div>
       ${emiTab === 'settings' ? emiSettingsTab() : emiRequestsTab(s)}

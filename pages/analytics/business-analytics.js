@@ -41,6 +41,6 @@ function renderBusinessAnalytics() {
       ${anCard('Summary Table', `Per ${weekly ? 'week' : 'day'}, newest first`, anTable('business-analytics',
         [weekly ? 'Week of' : 'Date', 'Transactions', 'Successful', 'Success Rate', 'Gross Sales'],
         buckets.map((b, i) => [b.label, daily[i].count, daily[i].ok, daily[i].rate == null ? '—' : fmtPct(daily[i].rate), fmtBDT0(daily[i].sales)]).reverse(),
-        { right: [1, 2, 3, 4] }), '', exportBtn)}`;
+        { right: [1, 2, 3, 4] }))}`;
   });
 }

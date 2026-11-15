@@ -303,6 +303,16 @@ function cpnInspector(d) {
 
 // ---------------------------------------------------------------- Page
 
+// One row per store for the selected period: sales, success rate, channels and settlement bank (account masked).
+function exportConnectedNetwork() {
+  const d = cpnData();
+  downloadCsv('connected-payment-network',
+    ['Store', 'Type', 'Status', 'Sales (BDT)', 'Successful Payments', 'Attempts', 'Success Rate (%)', 'Average Payment (BDT)', 'Share of Sales (%)', 'Enabled Channels', 'Pending Channels', 'Settlement Bank', 'Account (masked)', 'Settlement On Hold'],
+    d.stores.map(s => [s.name, s.tag, s.status, s.sales.toFixed(2), s.payments, s.attempts, s.rate.toFixed(1), s.avg.toFixed(2), s.share.toFixed(1),
+      s.rails.filter(r => r.state === 'enabled').map(r => r.name).join('; '), s.rails.filter(r => r.state === 'pending').map(r => r.name).join('; '),
+      s.bank ? `${s.bank.bank} - ${s.bank.branch}` : '', s.bank?.account || '', s.onHold ? 'Yes' : 'No']));
+}
+
 function renderConnectedNetwork() {
   const d = cpnData();
   cpn.sel = Math.min(cpn.sel, d.stores.length - 1);
@@ -313,13 +323,18 @@ function renderConnectedNetwork() {
   const rail = `<div class="service-rail${cpnEnter(3)}" id="cpn-rail" aria-live="polite">${phone ? `<p class="cpn-rail-label">${ic('corner-down-right', 'w-4 h-4')}${esc(s.name)} · channels, bank &amp; operations</p>` : ''}${cpnRail(s)}</div>`;
   const period = CPN_PERIODS.map(p => `<button type="button" data-action="cpn-period" data-value="${p.value}" aria-pressed="${cpn.period === p.value}" class="${cpn.period === p.value ? 'on' : ''}">${p.label}</button>`).join('');
   return `
-    <div class="cpn">
-      <div class="intro">
-        <div>
-          <h1>Connected Payment Network</h1>
-          <p>Open your network step by step: click SSLCOMMERZ, then your merchant account, then a store to see where its sales come from and where its money goes.</p>
+    <div class="cpn" data-print-root>
+      <div class="flex items-start justify-between gap-4 flex-wrap mb-4">
+        <div class="intro !mb-0 flex-1 min-w-0 basis-60">
+          <div>
+            <h1>Connected Payment Network</h1>
+            <p>Open your network step by step: click SSLCOMMERZ, then your merchant account, then a store to see where its sales come from and where its money goes.</p>
+          </div>
         </div>
-        <div class="toolbar">
+        ${reportActions('cpn-export')}
+      </div>
+      <div class="intro">
+        <div class="toolbar" data-print-hide>
           <div class="cpn-seg" role="group" aria-label="Period">${period}</div>
           <input id="cpn-search" type="search" value="${esc(cpn.q)}" placeholder="Search a store..." aria-label="Search stores">
           <button type="button" class="btn ${dep >= 3 ? '' : 'primary'}" data-action="cpn-openall" aria-label="${dep >= 3 ? 'Collapse' : 'Open all'}" title="${dep >= 3 ? 'Collapse' : 'Open all'}">${ic(dep >= 3 ? 'minimize-2' : 'maximize-2', 'w-4 h-4 inline -mt-0.5')}<span class="cpn-lbl"> ${dep >= 3 ? 'Collapse' : 'Open all'}</span></button>

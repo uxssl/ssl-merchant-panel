@@ -29,14 +29,12 @@ function rptPage({ key, title, sub, method, cols, row, chart }) {
   const tab = (v, icon, label) => `<button data-action="rpt-view" data-key="${key}" data-value="${v}" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${view === v ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'}">${ic(icon, 'w-4 h-4')}${label}</button>`;
   if (view === 'chart' && days.length) queueChart(`rpt-${key}`, chart([...days].reverse()));
   return `
-    <div class="space-y-6">
+    <div class="space-y-6" data-print-root>
       <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          ${reportTitle(title, sub)}
-        </div>
-        <div class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">${tab('chart', 'chart-column', 'Chart View')}${tab('list', 'list', 'List View')}</div>
+        <div class="flex-1 min-w-0 basis-60">${reportTitle(title, sub)}</div>
+        ${reportActions('export')}
       </div>
-      <div data-tour="filters" class="filter-bar-container flex items-center gap-3 flex-wrap">
+      <div data-tour="filters" data-print-hide class="filter-bar-container flex items-center gap-3 flex-wrap">
         ${dtPill(s.range, s.defaultPreset)}
         ${storePill('list', 'Store')}
         ${filterActions(s)}
@@ -49,7 +47,7 @@ function rptPage({ key, title, sub, method, cols, row, chart }) {
       <section class="bg-white rounded-lg border border-slate-200 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-100">
           <h2 class="text-sm font-semibold text-slate-900">${title}${view === 'list' ? ' Details' : ''} <span class="ml-1 text-xs font-normal text-slate-500">${days.length} rows</span></h2>
-          <button data-action="export" data-tour="export" class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-md hover:bg-slate-50 shadow-sm">${ic('download', 'w-4 h-4')}Export CSV</button>
+          <div data-print-hide class="inline-flex p-1 bg-white border border-slate-200 rounded-full shadow-sm">${tab('chart', 'chart-column', 'Chart View')}${tab('list', 'list', 'List View')}</div>
         </div>
         <div class="p-4">
           ${!days.length ? emptyBlock('No data available for this period')

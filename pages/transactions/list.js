@@ -163,10 +163,13 @@ function renderTransactions(view) {
   const successAmount = success.reduce((sum, t) => sum + t.amount, 0);
 
   return `
-    <div class="space-y-6">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">${view.title}</h1>
-        <p class="text-slate-500 text-sm">${view.sub}</p>
+    <div class="space-y-6" data-print-root>
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex-1 min-w-0 basis-60">
+          <h1 class="text-2xl font-bold text-slate-900">${view.title}</h1>
+          <p class="text-slate-500 text-sm">${view.sub}</p>
+        </div>
+        ${reportActions('export')}
       </div>
 
       <div class="flex flex-col">
@@ -200,7 +203,6 @@ function renderTransactions(view) {
             <p class="text-sm text-slate-500"><span class="font-semibold text-slate-900">${rows.length.toLocaleString()}</span> transactions · ${ic(s.range.daily ? 'repeat' : 'calendar-clock', 'w-3.5 h-3.5 inline -mt-0.5')} ${rangeDetail(s.range)}</p>
             <div class="flex items-center gap-2">
               <button data-action="txn-symbols" data-tour="txn-symbols" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-600 hover:text-primary-600">${ic('info', 'w-4 h-4')}Symbol Meaning</button>
-              <button data-action="export" data-tour="export" class="${BTN_EXPORT}">${ic('download', 'w-4 h-4')}Export CSV</button>
               <div class="relative" data-dd-root>
                 <button data-action="dd-toggle" data-key="txn:cols" data-tour="txn-columns" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors shadow-sm">${ic('settings-2', 'w-4 h-4')}View Column</button>
                 ${openDD === 'txn:cols' ? `

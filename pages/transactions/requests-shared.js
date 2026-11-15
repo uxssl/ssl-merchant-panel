@@ -33,11 +33,11 @@ function listFilterBar(s, placeholder, pills, { noDate = false, noStore = false,
     </div>`;
 }
 
+// Export CSV is not here: it sits in the page header with Print / PDF (reportActions).
 function listToolbar(count, noun, s) {
   return `
     <div class="data-table-toolbar flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-slate-500"><span class="font-semibold text-slate-900">${count.toLocaleString()}</span> ${noun} · ${ic(s.range.daily ? 'repeat' : 'calendar-clock', 'w-3.5 h-3.5 inline -mt-0.5')} ${rangeDetail(s.range)}</p>
-      <button data-action="export" data-tour="export" class="${BTN_EXPORT} shrink-0">${ic('download', 'w-4 h-4')}Export CSV</button>
     </div>`;
 }
 

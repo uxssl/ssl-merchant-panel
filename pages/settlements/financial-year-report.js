@@ -17,6 +17,16 @@ function fyTotals(y, storeId = 'all') {
   return { months, txns: t('txns'), gross: t('gross'), fees: t('fees'), refunds: t('refunds'), net: t('net') };
 }
 
+// One row per financial year for all stores together, then one per store.
+function exportFinancialYear() {
+  const row = (y, name, t, status) => [`FY ${fyLabel(y)}`, name, t.txns, t.gross.toFixed(2), t.fees.toFixed(2), t.refunds.toFixed(2), t.net.toFixed(2), status];
+  downloadCsv('financial-year-report', ['Financial Year', 'Store', 'Transactions', 'Gross Sales (BDT)', 'Fees (BDT)', 'Refunds (BDT)', 'Net Settled (BDT)', 'Status'],
+    FY_YEARS.flatMap(y => [
+      row(y, 'All stores (consolidated)', fyTotals(y), y === CURRENT_FY ? 'In Progress' : fyStores(y).some(st => fyStatus(y, st.id) === 'Processing') ? 'Processing' : 'Generated'),
+      ...fyStores(y).map(st => row(y, st.name, fyTotals(y, st.id), fyStatus(y, st.id))),
+    ]));
+}
+
 function fyCard(y) {
   const open = fyOpen.has(y);
   const tot = fyTotals(y);
@@ -98,9 +108,10 @@ function fyCard(y) {
 function renderFinancialYear() {
   const lifetime = FY_YEARS.reduce((s, y) => s + fyTotals(y).net, 0);
   return `
-    <div class="space-y-6">
-      <div>
-        ${reportTitle('Financial Year Report', 'Year-wise statement of your sales, fees and settlements for the Bangladesh financial year (1 July – 30 June).')}
+    <div class="space-y-6" data-print-root>
+      <div class="flex items-start justify-between gap-4 flex-wrap">
+        <div class="flex-1 min-w-0 basis-60">${reportTitle('Financial Year Report', 'Year-wise statement of your sales, fees and settlements for the Bangladesh financial year (1 July – 30 June).')}</div>
+        ${reportActions('fy-export')}
       </div>
 
       <div class="rounded-xl border border-indigo-100 bg-indigo-50/60 p-5 flex items-center justify-between gap-4">

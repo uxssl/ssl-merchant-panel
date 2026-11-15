@@ -42,16 +42,14 @@ function renderEscrowHolds() {
     { label: 'Status', cell: t => `<span class="${STATUS_BADGE} bg-lime-100 text-lime-800">ESCROW Hold</span>` },
   ];
   return `
-    <div class="space-y-6">
+    <div class="space-y-6" data-print-root>
       <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div class="flex-1 min-w-0 basis-60">
           <h1 class="text-2xl font-bold text-slate-900">Escrow Hold Transactions</h1>
           <p class="text-slate-500 text-sm">Escrow payments held from settlement until you confirm delivery.</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button data-action="get-deliverables" class="${BTN_SECONDARY}">${ic('download', 'w-4 h-4')}Get Deliverables</button>
-          <a href="#${SUP.service}" class="${BTN_PRIMARY}">${ic('upload', 'w-4 h-4')}Confirm Delivery</a>
-        </div>
+        ${reportActions('export', `<button data-action="get-deliverables" class="${BTN_SECONDARY}">${ic('download', 'w-4 h-4')}Get Deliverables</button>
+          <a href="#${SUP.service}" class="${BTN_PRIMARY}">${ic('upload', 'w-4 h-4')}Confirm Delivery</a>`)}
       </div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         ${metricCard({ title: 'Transactions On Hold', value: all.length.toLocaleString(), sub: 'Blocked from settlement' })}

@@ -36,13 +36,13 @@ function renderMerchantCampaigns() {
     </div>` },
   ];
   return `
-    <div class="space-y-6">
+    <div class="space-y-6" data-print-root>
       <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div class="flex-1 min-w-0 basis-60">
           <h1 class="text-2xl font-bold text-slate-900">Merchant Campaigns</h1>
           <p class="text-slate-500 text-sm">Merchant initiated campaigns — your own discounts, set per store.</p>
         </div>
-        <button data-action="new-mc" class="${BTN_PRIMARY} shrink-0">${ic('circle-plus', 'w-4 h-4')}Create Campaign</button>
+        ${reportActions('export', `<button data-action="new-mc" class="${BTN_PRIMARY}">${ic('circle-plus', 'w-4 h-4')}Create Campaign</button>`)}
       </div>
       <div class="flex flex-col">
         ${listFilterBar(s, 'Tracking ID or Campaign Name', selectPill('list', 'status', 'Status', statusOpts, s.status), { noStore: true })}
@@ -66,24 +66,24 @@ function mcDrawer(c) {
   const stores = joinedStores(c);
   return drawerShell({
     wide: 'xl',
+    fit: true,
     title: 'Campaign Details',
     sub: `<span class="font-mono text-xs">${c.tracking}</span>${campaignBadge(c.status)}`,
     body: `
-      ${section('Campaign Information', kvGrid([
-        kv('Tracking ID', c.tracking, true),
+      ${section('Campaign Information', `<dl class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 text-sm">${[
         kv('Campaign Name', esc(c.name)),
-        kv('Status', campaignBadge(c.status)),
-        kv('Bank Communicator', c.communicator === 'SSL' ? 'SSL — contacts the bank for you' : 'Merchant'),
         kv('Start Date', fmtDate(c.start)),
         kv('End Date', fmtDate(c.end)),
+        kv('Bank Communicator', c.communicator === 'SSL' ? 'SSL — contacts the bank for you' : 'Merchant'),
         `<div class="col-span-2">${kv(c.communicator === 'SSL' ? 'Banks, MFS & Internet Banking' : 'Card BIN', communicatorText(c))}</div>`,
-      ]))}
+      ].join('')}</dl>`)}
       ${section('Campaign - Merchant Discount List', `<div>${miniTable(
         ['Store', 'Offer Modality Percent', 'Shared With Partners Percent', 'Minimum Order Amount', 'Max Discount Amount (Per Transaction)', 'Maximum Discount Amount (Per Card)', 'Recurrent Discount Limit', 'Remarks'],
-        stores.map(id => { const d = c.discounts[id]; return [esc(storeName(id)), `${d.pct}%`, d.observed === 'Yes' ? '0%' : 'Shared', fmtBDT0(d.minOrder), fmtBDT0(d.maxPerTxn), fmtBDT0(d.maxPerCard), d.perUser, d.remarks ? esc(d.remarks) : '—']; }))}</div>`)}`,
+        stores.map(id => { const d = c.discounts[id]; return [esc(storeName(id)), `${d.pct}%`, d.observed === 'Yes' ? '0%' : 'Shared', fmtBDT0(d.minOrder), fmtBDT0(d.maxPerTxn), fmtBDT0(d.maxPerCard), d.perUser, d.remarks ? esc(d.remarks) : '—']; }))}</div>
+        ${mcEditable(c) ? '' : `<p class="text-[11px] text-slate-500 mt-2">${c.status === 'Canceled' ? 'This campaign was canceled.' : 'Approved campaigns can no longer be edited.'}</p>`}`)}`,
     footer: mcEditable(c) ? `
       <button data-action="mc-cancel" data-value="${c.id}" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-rose-600 bg-white border border-rose-200 rounded shadow-sm hover:bg-rose-50">${ic('circle-x', 'w-4 h-4')}Cancel Campaign</button>
-      <button data-action="edit-mc" data-value="${c.id}" class="${BTN_PRIMARY}">${ic('pencil', 'w-4 h-4')}Edit</button>` : `<p class="text-xs text-slate-500 mr-auto self-center">${c.status === 'Canceled' ? 'This campaign was canceled.' : 'Approved campaigns can no longer be edited.'}</p>`,
+      <button data-action="edit-mc" data-value="${c.id}" class="${BTN_PRIMARY}">${ic('pencil', 'w-4 h-4')}Edit</button>` : '',
   });
 }
 

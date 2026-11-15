@@ -26,7 +26,7 @@ function renderIssuerLocation() {
         ['Issuer', 'Location', 'Transactions', 'Sales', 'Share of Card Sales', 'Success Rate'],
         [...banks.map(r => [r.name, 'Local', r.count, fmtBDT0(r.sales), fmtPct(pct(r.sales, salesOf(list))), fmtPct(r.rate)]),
          ...countries.map(r => [r.name, 'Foreign', r.count, fmtBDT0(r.sales), fmtPct(pct(r.sales, salesOf(list))), fmtPct(r.rate)])],
-        { right: [2, 3, 4, 5] }), '', exportBtn)}
+        { right: [2, 3, 4, 5] }))}
       ${mockNote('Issuer is identified from the card BIN; card numbers are never shown. Foreign card payments are settled to you in BDT.')}`;
   });
 }

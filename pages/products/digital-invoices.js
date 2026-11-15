@@ -50,13 +50,13 @@ function renderInvoices() {
     </div>` },
   ];
   return `
-    <div class="space-y-6">
+    <div class="space-y-6" data-print-root>
       <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div class="flex-1 min-w-0 basis-60">
           <h1 class="text-2xl font-bold text-slate-900">Digital Invoices</h1>
           <p class="text-slate-500 text-sm">Bill a customer for services or products — they get the invoice by email and pay online.</p>
         </div>
-        <button data-action="new-invoice" data-tour="create" class="${BTN_PRIMARY} shrink-0">${ic('file-plus', 'w-4 h-4')}Create Invoice</button>
+        ${reportActions('export', `<button data-action="new-invoice" data-tour="create" class="${BTN_PRIMARY}">${ic('file-plus', 'w-4 h-4')}Create Invoice</button>`)}
       </div>
       <div class="flex flex-col">
         ${listFilterBar(s, 'Invoice Id, Email or Contact No.',

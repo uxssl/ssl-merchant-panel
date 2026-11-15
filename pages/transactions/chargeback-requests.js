@@ -45,10 +45,13 @@ function renderChargebacks() {
   ];
 
   return `
-    <div class="space-y-6">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">Chargeback Requests</h1>
-        <p class="text-slate-500 text-sm">Disputes customers raised through their card issuer. Approve them, or deny with your reason before the deadline.</p>
+    <div class="space-y-6" data-print-root>
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex-1 min-w-0 basis-60">
+          <h1 class="text-2xl font-bold text-slate-900">Chargeback Requests</h1>
+          <p class="text-slate-500 text-sm">Disputes customers raised through their card issuer. Approve them, or deny with your reason before the deadline.</p>
+        </div>
+        ${reportActions('export')}
       </div>
 
       ${needAction.length && !alertSnoozed('cb-response') ? `

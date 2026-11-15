@@ -22,7 +22,7 @@ function renderMobileOperators() {
       ${anCard('Operator Table', '', anTable('mobile-operators',
         ['Operator', 'Transactions', 'Share', 'Success Rate', 'OTP Failures', 'Sales', 'Avg. Ticket'],
         ops.map(r => [r.name, r.count, fmtPct(r.share), fmtPct(r.rate), otp(r), fmtBDT0(r.sales), fmtBDT0(r.avg)]),
-        { right: [1, 2, 3, 4, 5, 6] }), '', exportBtn)}
+        { right: [1, 2, 3, 4, 5, 6] }))}
       ${mockNote('Operator is detected from the customer\'s mobile number prefix.')}`;
   });
 }

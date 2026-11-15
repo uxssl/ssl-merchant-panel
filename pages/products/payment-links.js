@@ -30,13 +30,13 @@ function renderPaymentLinks() {
     { label: 'Link', cell: l => rowAction('copy', linkUrl(l.ref), 'copy', 'Copy', { title: `Copy payment link ${l.ref}` }) },
   ];
   return `
-    <div class="space-y-6">
+    <div class="space-y-6" data-print-root>
       <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div class="flex-1 min-w-0 basis-60">
           <h1 class="text-2xl font-bold text-slate-900">Payment Links</h1>
           <p class="text-slate-500 text-sm">Share a link by SMS, WhatsApp or email and collect payments without a website.</p>
         </div>
-        <button data-action="new-link" data-tour="create" class="${BTN_PRIMARY} shrink-0">${ic('plus', 'w-4 h-4')}Create Payment Link</button>
+        ${reportActions('export', `<button data-action="new-link" data-tour="create" class="${BTN_PRIMARY}">${ic('plus', 'w-4 h-4')}Create Payment Link</button>`)}
       </div>
       <div class="flex flex-col">
         ${listFilterBar(s, 'Payment Name or Refer Id', selectPill('list', 'status', 'Status', statusOpts, s.status))}

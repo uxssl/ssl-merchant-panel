@@ -181,9 +181,10 @@ function renderSettlements() {
   ];
 
   return `
-    <div class="space-y-6">
-      <div>
-        ${reportTitle('Settlement Report', 'Payouts to your bank account — one settlement per store per business day.')}
+    <div class="space-y-6" data-print-root>
+      <div class="flex items-start justify-between gap-4 flex-wrap">
+        <div class="flex-1 min-w-0 basis-60">${reportTitle('Settlement Report', 'Payouts to your bank account — one settlement per store per business day.')}</div>
+        ${reportActions('export')}
       </div>
       ${alertSnoozed('settle-min') ? '' : `<div class="flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-medium text-sky-800">${ic('info', 'w-4 h-4 shrink-0')}<p class="flex-1">Merchant Settlement minimum amount will be ${fmtBDT0(2500)}. Search ranges are limited to 30 days.</p>${alertClose('settle-min')}</div>`}
 

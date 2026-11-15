@@ -41,7 +41,7 @@ function respondBy(c) {
 // =====================================================================
 // Detail drawers (KAM Drawer.tsx)
 // =====================================================================
-const kv = (k, v, mono) => `<div><dt class="text-xs text-slate-500">${k}</dt><dd class="mt-0.5 font-medium text-slate-800 break-all ${mono ? 'font-mono text-xs' : ''}">${v}</dd></div>`;
+const kv = (k, v, mono) => `<div><dt class="text-xs text-slate-500">${k}</dt><dd class="mt-0.5 font-medium text-slate-800 ${mono ? 'font-mono text-xs break-all' : 'break-words'}">${v}</dd></div>`;
 const kvGrid = (items) => `<dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">${items.join('')}</dl>`;
 const section = (title, body) => `<section><h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">${title}</h3>${body}</section>`;
 const statBox = (label, value, valueCls = 'text-slate-900') => `<div class="p-3 rounded border bg-slate-50 border-slate-100"><p class="text-[10px] text-slate-500 uppercase tracking-wide">${label}</p><p class="text-lg font-bold mt-1 ${valueCls}">${value}</p></div>`;
@@ -57,18 +57,25 @@ const timeline = (steps) => `
   </ol>`;
 const BTN_SECONDARY = 'flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded shadow-sm hover:bg-slate-50';
 const BTN_PRIMARY = 'flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded shadow-sm hover:bg-primary-700';
-// A lone file export (Export CSV) is solid blue so it stands out from plain controls. Beside another
-// primary action it uses BTN_SECONDARY instead: one primary button per group.
-const BTN_EXPORT = 'flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary-600 border border-primary-600 rounded-md shadow-sm hover:bg-primary-700 transition-colors';
+// Every page that exports carries the same pair at the top right of its header (Store Comparison look),
+// lists and reports alike; the page's own main action (Create…) follows it. Hidden when printing.
+const reportActions = (exportAction, extra = '') => `
+  <div data-print-hide class="flex flex-wrap items-center justify-end gap-2 shrink-0 ml-auto">
+    <button data-action="report-print" class="${BTN_SECONDARY}">${ic('printer', 'w-4 h-4')}Print / PDF</button>
+    <button data-action="${exportAction}" data-tour="export" class="${BTN_PRIMARY}">${ic('download', 'w-4 h-4')}Export CSV</button>
+    ${extra}
+  </div>`;
 const PCI_NOTE = `<p class="flex items-center gap-1.5 text-[11px] text-slate-400">${ic('shield-check', 'w-3.5 h-3.5')}Card and account numbers are masked (PCI-DSS). Full card numbers are never shown in the merchant portal.</p>`;
 
-function drawerShell({ title, sub, body, footer, wide = false }) {
+// fit: on tablet and up the panel is only as tall as its content (short read-only details),
+// floating at the top right instead of leaving an empty full-height sheet. Phones stay full height.
+function drawerShell({ title, sub, body, footer, wide = false, fit = false }) {
   // Slide in only when opening; redraws (validation, Generate…) update in place.
   const opening = !$('#drawer-root').firstElementChild;
   return `
-    <div class="fixed inset-0 z-[150] flex justify-end">
+    <div class="fixed inset-0 z-[150] flex justify-end ${fit ? 'sm:items-start sm:p-3' : ''}">
       <div data-action="close-drawer" data-backdrop aria-hidden="true" class="fixed inset-0 bg-slate-900/20 backdrop-blur-sm ${opening ? 'anim-fade' : ''}"></div>
-      <div id="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="relative h-full w-full ${wide === 'xl' ? 'max-w-4xl' : wide ? 'max-w-2xl' : 'max-w-xl'} bg-white shadow-2xl flex flex-col ${opening ? 'anim-drawer' : ''}">
+      <div id="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="relative h-full w-full ${fit ? 'sm:h-auto sm:max-h-full sm:rounded-xl overflow-hidden' : ''} ${wide === 'xl' ? 'max-w-4xl' : wide ? 'max-w-2xl' : 'max-w-xl'} bg-white shadow-2xl flex flex-col ${opening ? 'anim-drawer' : ''}">
         <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
           <div class="min-w-0">
             <h2 id="drawer-title" class="text-lg font-semibold text-slate-900">${title}</h2>
@@ -77,7 +84,7 @@ function drawerShell({ title, sub, body, footer, wide = false }) {
           <button data-action="close-drawer" data-drawer-close aria-label="Close" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-full transition-colors shrink-0">${ic('x', 'w-5 h-5')}</button>
         </div>
         <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">${body}</div>
-        <div class="px-4 sm:px-6 py-4 border-t border-slate-100 flex flex-wrap justify-end gap-2">${footer}</div>
+        ${footer ? `<div class="px-4 sm:px-6 py-4 border-t border-slate-100 flex flex-wrap justify-end gap-2">${footer}</div>` : ''}
       </div>
     </div>`;
 }

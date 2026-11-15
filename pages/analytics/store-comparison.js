@@ -256,11 +256,8 @@ function renderStoreComparison() {
   return `
     <div class="space-y-6" data-print-root>
       <div class="flex items-start justify-between gap-4 flex-wrap">
-        <div>${reportTitle('Store Comparison Report', 'Compare sales, transaction performance, payment methods and settlement across up to 5 of your stores. Pick the stores in the Store Compare List; every chart and the table update instantly.')}</div>
-        <div data-print-hide class="flex items-center gap-2">
-          <button data-action="cmp-print" class="${BTN_SECONDARY}">${ic('printer', 'w-4 h-4')}Print / PDF</button>
-          <button data-action="cmp-export" class="${BTN_PRIMARY}">${ic('download', 'w-4 h-4')}Export CSV</button>
-        </div>
+        <div class="flex-1 min-w-0 basis-60">${reportTitle('Store Comparison Report', 'Compare sales, transaction performance, payment methods and settlement across up to 5 of your stores. Pick the stores in the Store Compare List; every chart and the table update instantly.')}</div>
+        ${reportActions('cmp-export')}
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 -mt-2">
         <div data-print-hide class="flex flex-wrap items-center gap-3">

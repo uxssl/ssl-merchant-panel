@@ -28,13 +28,13 @@ function renderGeneralTickets() {
     { label: 'Action', cell: t => rowAction('open-gt', t.no, 'eye', 'Details', { title: `Details of ${t.no}` }) },
   ];
   return `
-    <div class="space-y-6">
+    <div class="space-y-6" data-print-root>
       <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div class="flex-1 min-w-0 basis-60">
           <h1 class="text-2xl font-bold text-slate-900">Tickets & Queries</h1>
           <p class="text-slate-500 text-sm">General questions and requests — gateway, QR, EMI, payment links and account changes.</p>
         </div>
-        <button data-action="new-gt" class="${BTN_PRIMARY} shrink-0">${ic('circle-plus', 'w-4 h-4')}Raise a Ticket/Query</button>
+        ${reportActions('export', `<button data-action="new-gt" class="${BTN_PRIMARY}">${ic('circle-plus', 'w-4 h-4')}Raise a Ticket/Query</button>`)}
       </div>
       <div class="flex flex-col">
         ${listFilterBar(s, 'Ticket No or Title',

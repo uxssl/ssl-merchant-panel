@@ -27,7 +27,7 @@ function renderBrowsersDevices() {
       ${anCard('Browser Table', 'Success rate by browser or app', anTable('browsers-devices',
         ['Browser / App', 'Transactions', 'Share', 'Success Rate', 'Sales', 'Avg. Ticket'],
         browsers.map(r => [r.name, r.count, fmtPct(r.share), fmtPct(r.rate), fmtBDT0(r.sales), fmtBDT0(r.avg)]),
-        { right: [1, 2, 3, 4, 5] }), '', exportBtn)}
+        { right: [1, 2, 3, 4, 5] }))}
       ${mockNote('Device and browser come from the checkout page\'s user agent; Bangla QR payments are made in the customer\'s banking or MFS app.')}`;
   });
 }

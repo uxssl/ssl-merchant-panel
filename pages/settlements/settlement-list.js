@@ -55,13 +55,13 @@ function renderSettlementList() {
   });
 
   return `
-    <div class="space-y-6">
+    <div class="space-y-6" data-print-root>
       <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div class="flex-1 min-w-0 basis-60">
           <h1 class="text-2xl font-bold text-slate-900">Settlements</h1>
           <p class="text-slate-500 text-sm">Every payout to your bank account, day by day. Open one for its full breakdown.</p>
         </div>
-        <a href="#${SETTLEMENT_PATH}" class="${BTN_SECONDARY}">${ic('table-2', 'w-4 h-4')}Settlement Report</a>
+        ${reportActions('export', `<a href="#${SETTLEMENT_PATH}" class="${BTN_SECONDARY}">${ic('table-2', 'w-4 h-4')}Settlement Report</a>`)}
       </div>
 
       <div class="flex flex-col">

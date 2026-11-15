@@ -31,10 +31,13 @@ function renderPartnerCampaigns() {
     </div>` },
   ];
   return `
-    <div class="space-y-6">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">Partnership Campaigns</h1>
-        <p class="text-slate-500 text-sm">Partnership initiated campaigns — add each store's discount before the last participation date.</p>
+    <div class="space-y-6" data-print-root>
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex-1 min-w-0 basis-60">
+          <h1 class="text-2xl font-bold text-slate-900">Partnership Campaigns</h1>
+          <p class="text-slate-500 text-sm">Partnership initiated campaigns — add each store's discount before the last participation date.</p>
+        </div>
+        ${reportActions('export')}
       </div>
       <div class="flex flex-col">
         ${listFilterBar(s, 'Tracking ID or Campaign Name', selectPill('list', 'status', 'Status', statusOpts, s.status), { noStore: true })}
@@ -55,31 +58,36 @@ function renderPartnerCampaigns() {
     </div>`;
 }
 
-const partnerInfo = (c) => kvGrid([
-  kv('Tracking Id', c.tracking, true),
-  kv('Campaign Name', esc(c.name)),
-  kv('Status', campaignBadge(c.status)),
-  kv('Bank Name', c.bank ? esc(c.bank) : '—'),
-  kv('Start Date', fmtDate(c.start)),
-  kv('End Date', fmtDate(c.end)),
-  kv('Merchant Last Participation Date', fmtDate(c.last)),
-]);
+// The details drawer shows Tracking Id and Status in its header already, so it leaves them out here.
+const partnerInfo = (c, { compact = false } = {}) => {
+  const items = [
+    ...(compact ? [] : [kv('Tracking Id', c.tracking, true)]),
+    kv('Campaign Name', esc(c.name)),
+    ...(compact ? [] : [kv('Status', campaignBadge(c.status))]),
+    kv('Bank Name', c.bank ? esc(c.bank) : '—'),
+    kv('Start Date', fmtDate(c.start)),
+    kv('End Date', fmtDate(c.end)),
+    kv('Merchant Last Participation Date', fmtDate(c.last)),
+  ];
+  return compact ? `<dl class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 text-sm">${items.join('')}</dl>` : kvGrid(items);
+};
 
 function partnerDrawer(c) {
   const cell = (v) => v === undefined || v === '' ? '<span class="text-slate-300">—</span>' : esc(String(v));
+  const editable = partnerEditable(c);
+  const note = c.status === 'Pending' ? `The last participation date (${fmtDate(c.last)}) has passed.` : 'This campaign has been sent to the bank and is closed.';
   return drawerShell({
     wide: 'xl',
+    fit: true,
     title: 'Campaign Details',
     sub: `<span class="font-mono text-xs">${c.tracking}</span>${campaignBadge(c.status)}`,
     body: `
-      ${section('Campaign Information', partnerInfo(c))}
+      ${section('Campaign Information', partnerInfo(c, { compact: true }))}
       ${section('Campaign - Merchant Discount List', `<div>${miniTable(
         ['Store Name', 'Offer Modality Percent', 'Fully Burned By Merchant', 'Minimum Order Amount', 'Max Discount Amount (per transaction)', 'Recurrent Discount Limit', 'Remarks'],
         STORES.map(st => { const d = c.discounts[st.id] || {}; return [esc(st.name), d.pct !== undefined ? `${d.pct}%` : cell(), cell(d.burned), d.minOrder !== undefined ? fmtBDT0(d.minOrder) : cell(), d.maxPerTxn !== undefined ? fmtBDT0(d.maxPerTxn) : cell(), cell(d.perUser), cell(d.remarks)]; }))}</div>
-        <p class="text-[11px] text-slate-500 mt-2">${joinedStores(c).length ? `${joinedStores(c).length} of ${STORES.length} stores take part.` : 'No store has joined this campaign.'}</p>`)}`,
-    footer: partnerEditable(c)
-      ? `<button data-action="edit-partner" data-value="${c.id}" class="${BTN_PRIMARY}">${ic('pencil', 'w-4 h-4')}Update</button>`
-      : `<p class="text-xs text-slate-500 mr-auto self-center">${c.status === 'Pending' ? `The last participation date (${fmtDate(c.last)}) has passed.` : 'This campaign has been sent to the bank and is closed.'}</p>`,
+        <p class="text-[11px] text-slate-500 mt-2">${joinedStores(c).length ? `${joinedStores(c).length} of ${STORES.length} stores take part.` : 'No store has joined this campaign.'}${editable ? '' : ` ${note}`}</p>`)}`,
+    footer: editable ? `<button data-action="edit-partner" data-value="${c.id}" class="${BTN_PRIMARY}">${ic('pencil', 'w-4 h-4')}Update</button>` : '',
   });
 }
 

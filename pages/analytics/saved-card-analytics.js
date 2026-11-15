@@ -31,7 +31,7 @@ function renderSavedCards() {
       ${anCard('Saved vs New Card', 'Card payments on online checkout', anTable('saved-card-analytics',
         ['Card', 'Payments', 'Success Rate', 'Avg. Ticket', 'Avg. Time to Pay'],
         [row('Saved card', saved), row('New card', fresh)],
-        { right: [1, 2, 3, 4] }), '', exportBtn)}
+        { right: [1, 2, 3, 4] }))}
       ${mockNote('Cards are tokenized and stored by SSLCOMMERZ under PCI-DSS — your store never sees or keeps card numbers.')}`;
   });
 }

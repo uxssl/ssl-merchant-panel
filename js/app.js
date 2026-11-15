@@ -375,6 +375,14 @@ const actions = {
         ['Settlement Date', 'Reference No', 'Batch No', 'Store', 'Settlement Type', 'Opening Amt', 'Payable Amt', 'Settle Amt', 'Paid Amt', 'Fwd Amt', 'Status', 'Bank', 'Account (masked)'],
         settlementRows(applied(pageState())).map(x => [`${fmtDate(x.date)} ${fmtTime(x.date)}`, x.ref, x.batch, x.storeName, x.type, x.opening.toFixed(2), x.payable.toFixed(2), x.settle.toFixed(2), x.paid.toFixed(2), x.fwd.toFixed(2), x.status, `${x.bank.bank} - ${x.bank.branch}`, x.bank.account]));
     }
+    if (path === SUP.txn) {
+      return downloadCsv('transaction-tickets', ['Requested On', 'Ticket No', 'Store', 'Transaction ID', 'Transaction Amount (BDT)', 'Payment Method', 'Query For', 'Status'],
+        ttRows(applied(pageState())).map(t => [`${fmtDate(t.date)} ${fmtTime(t.date, true)}`, t.no, t.storeName, t.txn.id, t.txn.amount.toFixed(2), t.txn.method, t.queries.join('; '), t.status]));
+    }
+    if (path === SUP.general) {
+      return downloadCsv('tickets-queries', ['Ticket No', 'Title', 'Issue Type', 'Attachment', 'Created By', 'Created At', 'Status'],
+        gtRows(applied(pageState())).map(t => [t.no, t.title, t.type, t.attachment || '', t.createdBy, `${fmtDate(t.date)} ${fmtTime(t.date, true)}`, t.status]));
+    }
     if (path === CB_PATH) {
       return downloadCsv('chargeback-requests',
         ['Chargeback Ref. ID', 'Merchant Ref. Code', 'Requested On', 'Transaction ID', 'Store', 'Card / Ref No (masked)', 'Reason', 'Chargeback Amount (BDT)', 'Request Status (SSL)', 'Approval Status (My)'],
@@ -933,7 +941,9 @@ const actions = {
   'cmp-export': () => exportStoreComparison(),
   'cmp-all': () => { cmp.selected = CMP_STORES.slice(0, CMP_MAX).map(s => s.id); openDD = null; render(); },
   'cmp-metric': (el) => { cmp.metric = el.dataset.value; render(); },
-  'cmp-print': () => window.print(),
+  'report-print': () => window.print(),
+  'fy-export': () => exportFinancialYear(),
+  'cpn-export': () => exportConnectedNetwork(),
   'an-export': () => { if (anExport) downloadCsv(anExport.name, anExport.header, anExport.rows); },
   'emi-tab': (el) => { emiTab = el.dataset.value; openDD = null; render(); },
   'emi-fold': (el) => { const c = emiForm.collapsed, name = el.dataset.value; c.has(name) ? c.delete(name) : c.add(name); render(); },
