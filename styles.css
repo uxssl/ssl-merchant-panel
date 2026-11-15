@@ -485,3 +485,25 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
   .cpn .cpn-guide{order:-1}
   .cpn .store.selected .store-card{background:#f3f8ff}
 }
+/* Phones: connectors drawn with CSS — gateway → merchant line, a trunk from the merchant with a branch
+   to every store, and an animated line from the selected store down to its services. x = 32px is the
+   logo column of the gateway and merchant cards; stores and services are indented to sit beside the trunk. */
+@keyframes cpn-flow-down{to{background-position:0 20px}}
+@media (max-width:767px){
+  .cpn .board{gap:18px}
+  .cpn #cpn-stores{gap:14px}
+  .cpn #cpn-stores>.store,.cpn #cpn-stores>.service-rail{margin-left:48px;position:relative}
+  .cpn .merchant::after{content:'';position:absolute;left:31px;top:-19px;width:3px;height:19px;background:repeating-linear-gradient(to bottom,#37a9a2 0 6px,transparent 6px 10px);animation:cpn-flow-down .8s linear infinite}
+  /* trunk: each item draws its piece, from the gap above it down to its bottom (the last store stops at its middle) */
+  .cpn #cpn-stores>.store::before,.cpn #cpn-stores>.service-rail:has(~ .store)::before{content:'';position:absolute;left:-17px;top:-14px;bottom:0;width:2px;background:#37a9a2;z-index:0}
+  .cpn #cpn-stores>.store:first-child::before{top:-18px}
+  .cpn #cpn-stores>.store:not(:has(~ .store))::before{bottom:50%}
+  /* branch to each store */
+  .cpn #cpn-stores>.store::after{content:'';position:absolute;left:-17px;top:50%;width:17px;height:2px;background:#37a9a2}
+  .cpn #cpn-stores>.store:has(+ .service-rail)::after{background:#ecaf4d;height:3px}
+  /* selected store → its services */
+  .cpn .store-card{position:relative}
+  .cpn #cpn-stores>.store:has(+ .service-rail) .store-card::after{content:'';position:absolute;left:31px;bottom:-17px;width:3px;height:16px;background:repeating-linear-gradient(to bottom,#ecaf4d 0 6px,transparent 6px 10px);animation:cpn-flow-down .8s linear infinite}
+  .cpn #cpn-stores>.store:has(+ .service-rail) .store-card{border-color:#ecaf4d;box-shadow:0 12px 28px #ecaf4d33}
+  .cpn .cpn-rail-label{margin-left:0}
+}

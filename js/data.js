@@ -192,13 +192,17 @@ const SETTLEMENTS = [];
     if (deducted) summary.push({ type: 'Refund / Chargeback', count: 0, ssl: 0, bank: 0, store: 0, deduct: deducted });
     const payable = summary.reduce((s, r) => s + r.store - r.deduct, 0);
     const opening = carry[store] || 0;
-    const settle = opening + payable;
+    // A payout never goes below zero: when refunds / chargebacks exceed the day's sales, nothing is
+    // paid and the shortfall is recovered from the store's next payout (it becomes the next opening).
+    const net = opening + payable;
+    const settle = Math.max(0, net);
+    const shortfall = Math.min(0, net);
     const date = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1, 11, 0);
     const hold = date <= NOW && rng() < 0.04 ? HOLD_REASONS[rng() < 0.35 ? 0 : 1] : null;
     const status = date > NOW ? 'Pending' : hold ? (hold.bounce ? 'Bounced' : 'On Hold') : 'Paid';
     const paid = status === 'Paid' ? settle : 0;
     const fwd = hold && status !== 'Pending' ? settle : 0;
-    carry[store] = fwd;
+    carry[store] = fwd + shortfall;
     const bank = STORE_BANK[store];
     SETTLEMENTS.push({
       ref: `STL${toDateInput(date).slice(2).replace(/-/g, '')}${STORE_CODE[store]}${digits(4)}`,
@@ -208,7 +212,7 @@ const SETTLEMENTS = [];
       type: SETTLE_TYPE[store],
       total: txns.reduce((s, t) => s + t.amount, 0),
       txnCount: txns.length,
-      opening, payable, settle, paid, fwd, status,
+      opening, payable, settle, paid, fwd, shortfall, status,
       holdReason: hold?.reason || null,
       bounce: !!hold?.bounce,
       summary, bank,

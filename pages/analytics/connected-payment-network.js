@@ -136,7 +136,7 @@ function cpnRail(s) {
   const bank = `
     <div class="bank-card ${cpn.inspect?.kind === 'bank' ? 'picked' : ''}" tabindex="0" role="button" data-action="cpn-inspect" data-kind="bank" data-value="0">
       <div class="bank-ico">${ic('landmark', 'w-[22px] h-[22px]')}</div>
-      <div class="bank-details"><strong>${esc(b.bank)}</strong><small>A/C ${esc(b.account.slice(-9))} · ${st.next ? `next ${fmtShort(st.next.date)} · ${cpnMoney(st.next.settle)}` : st.lastPaid ? `last ${fmtShort(st.lastPaid.date)} · ${cpnMoney(st.lastPaid.paid)}` : esc(b.branch)}</small></div>
+      <div class="bank-details"><strong>${esc(b.bank)}</strong><small>A/C ${esc(b.account.slice(-9))} · ${st.next ? `next ${fmtShort(st.next.date)} · ${st.next.settle ? cpnMoney(st.next.settle) : 'nothing due'}` : st.lastPaid ? `last ${fmtShort(st.lastPaid.date)} · ${cpnMoney(st.lastPaid.paid)}` : esc(b.branch)}</small></div>
       <span class="badge ${s.onHold ? 'alt' : ''}">${s.onHold ? 'On hold' : 'Primary'}</span>
     </div>`;
   const mods = [
@@ -193,7 +193,7 @@ function cpnModuleBody(s, name, period) {
   if (name === 'Settlement') {
     const st = s.settle;
     return `
-      <div class="cpn-stats">${cpnStat('Next payout', st.next ? `${cpnMoney(st.next.settle)}<small>${fmtDate(st.next.date)}</small>` : '—')}${cpnStat('Held / forwarded', cpnMoney(st.held))}</div>
+      <div class="cpn-stats">${cpnStat('Next payout', st.next ? `${st.next.settle ? cpnMoney(st.next.settle) : 'Nothing due'}<small>${fmtDate(st.next.date)}${st.next.shortfall ? ' · refunds exceed sales' : ''}</small>` : '—')}${cpnStat('Held / forwarded', cpnMoney(st.held))}</div>
       ${s.onHold ? '<p class="cpn-note">Settlement for this store is on hold. Payments are still accepted; payouts resume once it is enabled again.</p>' : ''}
       <p class="cpn-sub">Recent payouts</p>
       <div class="cpn-rows">${st.recent.map(x => cpnRow('open-settlement', x.ref, fmtDate(x.date), `${x.txnCount} transactions · ${esc(x.bank.bank)}`, cpnMoney(x.settle), x.status)).join('') || '<p class="cpn-note">No payouts yet.</p>'}</div>
@@ -281,7 +281,7 @@ function cpnInspector(d) {
       ${s.onHold ? '<span class="badge alt">SETTLEMENT ON HOLD</span>' : '<span class="badge">PRIMARY</span>'}
       <div class="cpn-stats">
         ${cpnStat('Last payout', st.lastPaid ? `${cpnMoney(st.lastPaid.paid)}<small>${fmtDate(st.lastPaid.date)}</small>` : '—')}
-        ${cpnStat('Next payout', st.next ? `${cpnMoney(st.next.settle)}<small>${fmtDate(st.next.date)}</small>` : '—')}
+        ${cpnStat('Next payout', st.next ? `${st.next.settle ? cpnMoney(st.next.settle) : 'Nothing due'}<small>${fmtDate(st.next.date)}${st.next.shortfall ? ' · refunds exceed sales' : ''}</small>` : '—')}
         ${cpnStat('Held / forwarded', cpnMoney(st.held))}
         ${cpnStat('Payouts this period', st.inPeriod)}
       </div>

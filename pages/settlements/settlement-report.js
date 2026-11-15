@@ -255,6 +255,7 @@ function settlementDrawer(x) {
           <div class="border-t border-slate-200 mt-1 pt-1">${line('Settle Amt', fmtBDT(x.settle), 'text-slate-900 font-bold')}</div>
           ${line('Paid Amt', fmtBDT(x.paid), 'text-emerald-600')}
           ${line('Fwd Amt', fmtBDT(x.fwd), 'text-amber-600')}
+          ${x.shortfall ? line('Recovered from next payout', fmtBDT(-x.shortfall), 'text-rose-600') : ''}
         </div>`)}
       </div>
 
