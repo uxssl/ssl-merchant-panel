@@ -176,6 +176,12 @@ function renderHeader() {
                 <span>merchant@example.com</span>
               </div>
             </div>
+            <div class="px-3 py-2 border-t border-slate-100">
+              <a href="#/analytics/connected-payment-network" data-action="menu-go" data-value="/analytics/connected-payment-network" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-primary-600 transition-colors">
+                <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center shrink-0">${ic('network', 'w-4 h-4')}</span>
+                <span class="flex-1">Connected Payment Network</span>${ic('chevron-right', 'w-4 h-4 text-slate-400')}
+              </a>
+            </div>
             <div class="p-4 border-t border-slate-100 bg-slate-50/50">
               <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium mb-4 px-1">
                 <span>Previous Login</span><span class="text-slate-700">${fmtDate(addDays(NOW, -1))} | 09:42 AM</span>

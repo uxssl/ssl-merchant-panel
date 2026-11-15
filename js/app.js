@@ -180,7 +180,8 @@ function render() {
   maybePromptFeedback();
   if (focusId) {
     const el = document.getElementById(focusId);
-    if (el) { el.focus(); if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret); }
+    // preventScroll: putting focus back after a re-render must not jump the page.
+    if (el) { el.focus({ preventScroll: true }); if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret); }
   }
 }
 
@@ -235,6 +236,7 @@ const actions = {
     setTimeout(render, ALERT_SNOOZE_MS + 100);
   },
   'go': (el) => { location.hash = '#' + el.dataset.value; },
+  'menu-go': (el) => { userMenuOpen = false; if (currentPath() === el.dataset.value) render(); else location.hash = '#' + el.dataset.value; },
   'dd-toggle': (el) => {
     const key = el.dataset.key;
     openDD = openDD === key ? null : key;
@@ -798,14 +800,47 @@ const actions = {
     if (first) calShowMonth(first);
     render();
   },
-  // Connected Payment Network
-  'cpn-store': (el) => { cpn.sel = Number(el.dataset.value); cpn.all = false; render(); },
-  'cpn-step': (el) => { const n = STORES.length; cpn.sel = (cpn.sel + Number(el.dataset.value) + n) % n; cpn.all = false; render(); },
-  'cpn-all': () => { cpn.all = !cpn.all; render(); },
-  'cpn-reset': () => { cpn.sel = 0; cpn.all = false; cpn.q = ''; render(); },
-  'cpn-detail': (el) => cpnDetail(el.dataset.kind, el.dataset.value),
-  'cpn-close': () => { cpn.modal = null; render(); },
-  'cpn-noop': () => {}, // clicks inside the dialog must not reach the overlay
+  // Connected Payment Network — the board opens one level per click (see cpn.depth).
+  'cpn-open': (el) => {
+    const level = Number(el.dataset.value);
+    if (cpn.depth >= level) { cpn.depth = level - 1; cpn.enter = null; }
+    else { cpn.depth = level; cpn.enter = level; }
+    if (cpn.depth < 3 && ['rail', 'bank', 'store'].includes(cpn.inspect?.kind)) cpn.inspect = null;
+    render();
+  },
+  'cpn-openall': () => {
+    if (cpn.depth >= 3) { cpn.depth = 0; cpn.inspect = null; cpn.enter = null; }
+    else { cpn.enter = cpn.depth + 1; cpn.depth = 3; }
+    render();
+  },
+  'cpn-store': (el) => {
+    const i = Number(el.dataset.value);
+    if (i === cpn.sel && cpn.depth >= 3) { cpn.depth = 2; cpn.enter = null; if (['rail', 'bank', 'store'].includes(cpn.inspect?.kind)) cpn.inspect = null; }
+    else {
+      cpn.enter = cpn.depth < 3 || i !== cpn.sel ? 3 : null;
+      cpn.sel = i; cpn.depth = 3; cpn.all = false;
+      if (cpn.inspect && cpn.inspect.kind !== 'gateway' && cpn.inspect.kind !== 'merchant') cpn.inspect = { kind: 'store' };
+    }
+    render();
+  },
+  'cpn-step': (el) => {
+    const n = STORES.length;
+    cpn.enter = cpn.depth < 2 ? 2 : 3;
+    cpn.sel = (cpn.sel + Number(el.dataset.value) + n) % n; cpn.all = false; cpn.depth = 3;
+    if (cpn.inspect?.kind === 'rail' || cpn.inspect?.kind === 'bank') cpn.inspect = { kind: 'store' };
+    render();
+  },
+  'cpn-all': () => { cpn.all = !cpn.all; if (cpn.all && cpn.depth < 2) { cpn.enter = cpn.depth + 1; cpn.depth = 2; } render(); },
+  'cpn-reset': () => { Object.assign(cpn, { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: 0, enter: null }); render(); },
+  'cpn-period': (el) => { cpn.period = el.dataset.value; render(); },
+  'cpn-inspect': (el) => {
+    const { kind, value } = el.dataset;
+    const same = cpn.inspect && cpn.inspect.kind === kind && cpn.inspect.value === value;
+    cpn.inspect = same ? null : { kind, value };
+    render();
+  },
+  'cpn-close': () => { cpn.inspect = null; render(); },
+  'cpn-txns': (el) => cpnOpenTxns(el.dataset.value),
   'open-link': (el) => { drawer = { kind: 'link', item: PAYMENT_LINKS.find(l => l.ref === el.dataset.value) }; renderDrawer(); },
   'open-invoice': (el) => { drawer = { kind: 'invoice', item: INVOICES.find(i => i.no === el.dataset.value) }; renderDrawer(); },
   'open-emi': (el) => { drawer = { kind: 'emi', item: EMI_REQUESTS.find(e => e.ref === el.dataset.value) }; renderDrawer(); },
@@ -1118,7 +1153,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key !== 'Escape') return;
-  if (cpn.modal) { cpn.modal = null; render(); return; }
+  if (cpn.inspect && currentPath() === AN.network) { cpn.inspect = null; render(); return; }
   if (drawer) closeDrawer();
   else if (headerMenu) { const menu = headerMenu; openHeaderMenu(null); (menu === 'search' ? $('#global-search') : $('[data-action="header-menu"][data-value="notifications"]'))?.focus(); }
   else if (openDD) { const key = openDD; openDD = null; dtDraft = null; render(); document.querySelector(`[data-key="${key}"]`)?.focus(); }

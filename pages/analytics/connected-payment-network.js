@@ -1,15 +1,24 @@
 // =====================================================================
 // Analytics & Reports — Connected Payment Network
-// Look and behaviour follow "SSLCOMMERZ_Connected_Payment_Network_V4 (Final Prototype)": a board that
-// traces gateway → merchant → store → the store's payment channels, settlement bank and modules.
-// The prototype's demo figures are replaced with portal data: stores (STORES), each store's enabled
-// channels (TXN_PROFILES), its settlement bank (STORE_BANK) and whether settlement is on hold.
-// Styles live in styles.css under `.cpn`. The 1600×950 board is scaled to the card width
-// (no inner scroll); on phones the columns stack and the lines are hidden.
+// Starts from the V4 prototype's board (gateway → merchant → store → services) and makes it a live,
+// explorable report on portal data:
+// - Every node carries real figures for the chosen period (7 / 30 days) from TXNS and SETTLEMENTS.
+// - Merchant → store lines are as thick as the store's share of sales and labelled with it;
+//   dots flow along the selected store's connections.
+// - Hovering a store previews its connection; clicking any node opens an inspector with its figures,
+//   a daily trend and a next step (open its transactions, settlements or request activation).
+// Styles live in styles.css under `.cpn`. The 1600×950 board scales to the card width (no inner
+// scroll); on phones the columns stack and the lines are hidden.
 // =====================================================================
 AN.network = '/analytics/connected-payment-network';
-const cpn = { sel: 0, all: false, q: '', modal: null };
+// depth: how far the network is open — 0 gateway only, 1 + merchant, 2 + stores, 3 + the selected store's services.
+// enter: the level that just opened, so only its nodes and lines animate in.
+const cpn = { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: 0, enter: null };
 const CPN_W = 1600, CPN_H = 950;
+// What part of the board is on show at each depth (board units): x shifts the content to the
+// centre, y/h crop the height, so a half-open network has no empty space around it.
+const CPN_VIEWS = [{ x: 400, y: 265, h: 480 }, { x: 280, y: 265, h: 480 }, { x: 0, y: 0, h: CPN_H }, { x: 0, y: 0, h: CPN_H }];
+const CPN_PERIODS = [{ value: '7d', label: '7 Days', days: 7 }, { value: '30d', label: '30 Days', days: 30 }];
 const CPN_RAILS = [
   { id: 'visa', name: 'VISA', logo: '<span class="visa">VISA</span>' },
   { id: 'mastercard', name: 'Mastercard', logo: '<span class="mastercard"><i></i><i></i></span>' },
@@ -20,93 +29,233 @@ const CPN_RAILS = [
 ];
 // Channel activations SSLCOMMERZ is still processing (mock).
 const CPN_PENDING = { abc_gulshan: ['bKash'] };
-const CPN_MODULES = [
-  { name: 'Transaction', note: 'Payment activity', icon: 'credit-card', to: '/transactions/all' },
-  { name: 'Settlement', note: 'Bank payout records', icon: 'landmark', to: '/settlements' },
-  { name: 'Campaign', note: 'Promotions & offers', icon: 'megaphone', to: '/campaigns/campaign-calendar' },
-  { name: 'Escrow', note: 'Held transactions', icon: 'shield-check', to: '/escrow/hold-transactions' },
+const CPN_GUIDE = [
+  ['Start here', 'Click SSLCOMMERZ to open your payment network.'],
+  ['Next: your merchant account', 'Click it to fan out the stores connected under it.'],
+  ['Pick a store', 'Line thickness shows each store\'s share of sales. Click a store to open its channels and settlement bank.'],
+  ['Explore', 'Click any channel or the bank for figures and trends. Click the store again to close it.'],
 ];
 const CPN_STORE_TAG = { 'Online & QR': 'Online & QR', 'Only QR': 'Retail Outlet', 'Only Online': 'E-commerce' };
 
-function cpnStores() {
-  return STORES.map(s => {
+// ---------------------------------------------------------------- Data
+
+const cpnDays = () => CPN_PERIODS.find(p => p.value === cpn.period).days;
+const cpnFrom = () => addDays(TODAY, -(cpnDays() - 1));
+
+// Figures for a set of transactions: successful sales, payments, success rate, average ticket.
+function cpnFigures(list) {
+  const ok = list.filter(t => t.status === 'success');
+  const sales = ok.reduce((n, t) => n + t.amount, 0);
+  return { sales, payments: ok.length, attempts: list.length, rate: list.length ? ok.length / list.length * 100 : 0, avg: ok.length ? sales / ok.length : 0 };
+}
+
+// Successful sales per day across the period, oldest first.
+function cpnDaily(list) {
+  const days = cpnDays(), from = +cpnFrom();
+  const out = Array(days).fill(0);
+  list.forEach(t => { if (t.status === 'success') { const d = Math.floor((+startOfDay(t.date) - from) / 864e5); if (d >= 0 && d < days) out[d] += t.amount; } });
+  return out;
+}
+
+function cpnData() {
+  const from = cpnFrom();
+  const txns = TXNS.filter(t => t.date >= from);
+  const stores = STORES.map(s => {
     const acc = ACCOUNT_STORES.find(a => a.id === s.id);
     const profile = TXN_PROFILES[s.id];
-    const rails = CPN_RAILS.map(r => ({ ...r, state: (CPN_PENDING[s.id] || []).includes(r.name) ? 'pending' : profile.channels.includes(r.name) ? 'enabled' : 'disabled' }));
-    const bank = STORE_BANK[s.id];
-    return { id: s.id, name: s.name, tag: CPN_STORE_TAG[acc.type] || acc.type, status: acc.status, mid: profile.mid, rails, bank, onHold: SETTLEMENT_DISABLED.has(s.id), escrow: profile.caps.Escrow };
+    const list = txns.filter(t => t.store === s.id);
+    const rails = CPN_RAILS.map(r => {
+      const state = (CPN_PENDING[s.id] || []).includes(r.name) ? 'pending' : profile.channels.includes(r.name) ? 'enabled' : 'disabled';
+      const rl = state === 'enabled' ? list.filter(t => t.method === r.name) : [];
+      return { ...r, state, list: rl, ...cpnFigures(rl) };
+    });
+    const enabledSales = rails.reduce((n, r) => n + r.sales, 0);
+    rails.forEach(r => { r.share = enabledSales ? r.sales / enabledSales * 100 : 0; });
+    const settles = SETTLEMENTS.filter(x => x.store === s.id);
+    const lastPaid = settles.filter(x => x.status === 'Paid').sort((a, b) => b.date - a.date)[0];
+    const next = settles.filter(x => x.status === 'Pending').sort((a, b) => a.date - b.date)[0];
+    const held = settles.filter(x => x.status === 'On Hold' || x.status === 'Bounced').reduce((n, x) => n + x.fwd, 0);
+    const ongoing = [...PARTNER_CAMPAIGNS, ...MERCHANT_CAMPAIGNS].filter(c => c.status !== 'Canceled' && NOW >= c.start && NOW <= c.end && joinedStores(c).includes(s.id)).length;
+    return {
+      id: s.id, name: s.name, tag: CPN_STORE_TAG[acc.type] || acc.type, status: acc.status, mid: profile.mid, list, rails, ...cpnFigures(list),
+      bank: STORE_BANK[s.id], onHold: SETTLEMENT_DISABLED.has(s.id), escrow: profile.caps.Escrow,
+      settle: { lastPaid, next, held, inPeriod: settles.filter(x => x.date >= from).length }, ongoing,
+    };
   });
+  const total = cpnFigures(txns);
+  stores.forEach(s => { s.share = total.sales ? s.sales / total.sales * 100 : 0; });
+  return { stores, total, txns };
 }
+
+// ---------------------------------------------------------------- Board pieces
+
+const cpnMoney = (n) => fmtBDTShort(Math.round(n));
+const cpnPct = (n) => `${n >= 10 || n === 0 ? Math.round(n) : n.toFixed(1)}%`;
+
+// Round +/− button on a node's right edge; it pulses on the node to click next.
+const cpnExp = (open, next) => `<span class="cpn-exp ${open ? 'open' : ''} ${next ? 'pulse' : ''}" aria-hidden="true">${ic(open ? 'minus' : 'plus', 'w-4 h-4')}</span>`;
+const cpnInfo = (kind) => `<button type="button" class="cpn-info" data-action="cpn-inspect" data-kind="${kind}" aria-label="Show details">${ic('chart-no-axes-column', 'w-3.5 h-3.5')}Details</button>`;
+// Nodes of the level that just opened fly in one after another.
+const cpnEnter = (level, i = 0) => cpn.enter === level ? ` cpn-enter" style="animation-delay:${i * 90}ms` : '';
 
 function cpnStoreNode(s, i) {
   const on = i === cpn.sel;
   const count = s.rails.filter(r => r.state === 'enabled').length;
   return `
-    <div class="node store clickable ${on ? 'selected' : ''}" data-store="${i}" id="cpn-store${i}" data-action="cpn-store" data-value="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="View ${esc(s.name)}">
+    <div class="node store clickable ${on ? 'selected' : ''}${cpnEnter(2, i)}" data-store="${i}" data-share="${s.share.toFixed(2)}" id="cpn-store${i}" data-action="cpn-store" data-value="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="View ${esc(s.name)}">
       <div class="store-card">
         <div class="store-top">
           <div class="store-ico">${ic('store', 'w-[22px] h-[22px]')}</div>
           <div><div class="store-title">${esc(s.name)}</div><div class="store-sub">${s.id} · ${esc(s.tag)}</div></div>
           <span class="status">${s.status.toUpperCase()}</span>
         </div>
-        <div class="chips"><span class="chip on">${count} enabled rails</span><span class="chip">1 settlement bank</span><span class="chip">${CPN_MODULES.length} modules</span></div>
-        <div class="store-foot"><span>Click to inspect connections</span><b>${on ? 'VIEWING' : 'VIEW'} →</b></div>
+        <div class="cpn-kpis">
+          <div><span>Sales</span><b>${cpnMoney(s.sales)}</b></div>
+          <div><span>Payments</span><b>${s.payments.toLocaleString()}</b></div>
+          <div><span>Success</span><b>${cpnPct(s.rate)}</b></div>
+        </div>
+        <div class="cpn-meter" title="${cpnPct(s.rate)} success rate"><i style="width:${s.rate}%"></i></div>
+        <div class="store-foot"><span>${count} rails · ${s.onHold ? 'settlement on hold' : '1 settlement bank'}</span>${cpnInfo('store')}</div>
       </div>
-      <span class="pointer">${ic('arrow-right', 'w-4 h-4')}</span>
+      ${cpnExp(on && cpn.depth >= 3, cpn.depth === 2 && i === cpn.sel)}
     </div>`;
 }
 
 function cpnRail(s) {
   const active = s.rails.filter(r => r.state === 'enabled').length;
   const methods = s.rails.map(r => `
-    <div class="method ${r.state}" tabindex="0" role="button" data-action="cpn-detail" data-kind="rail" data-value="${r.id}">
+    <div class="method ${r.state} ${cpn.inspect?.kind === 'rail' && cpn.inspect.value === r.id ? 'picked' : ''}" tabindex="0" role="button" data-action="cpn-inspect" data-kind="rail" data-value="${r.id}" aria-label="${r.name}: ${r.state}">
       <div class="method-logo">${r.logo}</div>
       <div class="method-name">${r.name}</div>
-      <div class="method-state">${r.state === 'enabled' ? '● ENABLED' : r.state === 'pending' ? '◷ PENDING' : '○ DISABLED'}</div>
+      ${r.state === 'enabled'
+        ? `<div class="cpn-share"><i style="width:${r.share}%"></i></div><div class="method-state">${cpnPct(r.share)} · ${r.payments}</div>`
+        : `<div class="method-state">${r.state === 'pending' ? '◷ PENDING' : '○ DISABLED'}</div>`}
     </div>`).join('');
-  const b = s.bank;
+  const b = s.bank, st = s.settle;
   const bank = `
-    <div class="bank-card" tabindex="0" role="button" data-action="cpn-detail" data-kind="bank" data-value="0">
+    <div class="bank-card ${cpn.inspect?.kind === 'bank' ? 'picked' : ''}" tabindex="0" role="button" data-action="cpn-inspect" data-kind="bank" data-value="0">
       <div class="bank-ico">${ic('landmark', 'w-[22px] h-[22px]')}</div>
-      <div class="bank-details"><strong>${esc(b.bank)}</strong><small>Settlement A/C ${esc(b.account.slice(-9))} · ${esc(b.branch)}</small></div>
+      <div class="bank-details"><strong>${esc(b.bank)}</strong><small>A/C ${esc(b.account.slice(-9))} · ${st.next ? `next ${fmtShort(st.next.date)} · ${cpnMoney(st.next.settle)}` : st.lastPaid ? `last ${fmtShort(st.lastPaid.date)} · ${cpnMoney(st.lastPaid.paid)}` : esc(b.branch)}</small></div>
       <span class="badge ${s.onHold ? 'alt' : ''}">${s.onHold ? 'On hold' : 'Primary'}</span>
     </div>`;
-  const mods = CPN_MODULES.map(m => {
-    const off = m.name === 'Escrow' && !s.escrow;
-    return `<button type="button" class="mod" data-action="go" data-value="${m.to}">${ic(m.icon, 'w-5 h-5')}<span>${m.name}<em>${off ? 'Not enabled for this store' : m.note}</em></span></button>`;
-  }).join('');
+  const mods = [
+    { name: 'Transaction', note: `${s.payments.toLocaleString()} payments`, icon: 'credit-card', action: `data-action="cpn-txns" data-value=""` },
+    { name: 'Settlement', note: `${st.inPeriod} payouts${st.held ? ` · ${cpnMoney(st.held)} held` : ''}`, icon: 'landmark', action: `data-action="go" data-value="/settlements"` },
+    { name: 'Campaign', note: s.ongoing ? `${s.ongoing} running now` : 'None running', icon: 'megaphone', action: `data-action="go" data-value="/campaigns/campaign-calendar"` },
+    { name: 'Escrow', note: s.escrow ? 'Enabled' : 'Not enabled', icon: 'shield-check', action: `data-action="go" data-value="/escrow/hold-transactions"` },
+  ].map(m => `<button type="button" class="mod" ${m.action}>${ic(m.icon, 'w-5 h-5')}<span>${m.name}<em>${m.note}</em></span></button>`).join('');
   return `
-    <div class="panel" id="cpn-payments"><div class="panel-head"><strong>Payment Channels</strong><span>${active} active / ${CPN_RAILS.length} available</span></div><div class="panel-body"><div class="payment-grid">${methods}</div></div></div>
+    <div class="panel" id="cpn-payments"><div class="panel-head"><strong>Payment Channels</strong><span>${active} active / ${CPN_RAILS.length} · share of sales</span></div><div class="panel-body"><div class="payment-grid">${methods}</div></div></div>
     <div class="panel" id="cpn-banks"><div class="panel-head"><strong>Settlement Bank Mapping</strong><span>1 mapped bank</span></div><div class="panel-body">${bank}</div></div>
-    <div class="panel" id="cpn-modules"><div class="panel-head"><strong>Store Operations</strong><span>${CPN_MODULES.length} available modules</span></div><div class="panel-body"><div class="modules">${mods}</div></div></div>`;
+    <div class="panel" id="cpn-modules"><div class="panel-head"><strong>Store Operations</strong><span>this period</span></div><div class="panel-body"><div class="modules">${mods}</div></div></div>`;
 }
 
-function cpnModal() {
-  const m = cpn.modal;
-  if (!m) return '';
+// ---------------------------------------------------------------- Inspector
+
+// Daily sales as small bars, with the busiest day called out.
+function cpnSpark(daily) {
+  const max = Math.max(...daily, 1);
+  const best = daily.indexOf(Math.max(...daily));
+  const w = 100 / daily.length;
   return `
-    <div class="overlay show" data-action="cpn-close" role="dialog" aria-modal="true" aria-labelledby="cpn-modal-title">
-      <div class="dialog" data-action="cpn-noop">
-        <h2 id="cpn-modal-title">${esc(m.title)}</h2>
-        <p>${m.text}</p>
-        <button type="button" data-action="cpn-close">Close</button>
-      </div>
+    <div class="cpn-spark" role="img" aria-label="Daily sales, busiest ${fmtShort(addDays(cpnFrom(), best))}">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none">${daily.map((v, i) => `<rect x="${i * w + w * 0.15}" y="${40 - v / max * 38}" width="${w * 0.7}" height="${Math.max(v / max * 38, 0.6)}" rx="0.6" fill="${i === best ? '#ecaf4d' : '#9cc9d0'}"><title>${fmtShort(addDays(cpnFrom(), i))}: ${cpnMoney(v)}</title></rect>`).join('')}</svg>
+      <div class="cpn-spark-axis"><span>${fmtShort(cpnFrom())}</span><span>Busiest ${fmtShort(addDays(cpnFrom(), best))}</span><span>${fmtShort(TODAY)}</span></div>
     </div>`;
 }
 
+const cpnStat = (label, value) => `<div class="cpn-stat"><span>${label}</span><b>${value}</b></div>`;
+const cpnBars = (rows) => `<div class="cpn-bars">${rows.map(r => `<div class="cpn-bar"><span class="cpn-bar-label">${esc(r.label)}</span><span class="cpn-bar-track"><i style="width:${r.pct}%;background:${r.color || '#37a9a2'}"></i></span><b>${cpnPct(r.pct)}</b></div>`).join('')}</div>`;
+
+function cpnInspector(d) {
+  const ins = cpn.inspect;
+  if (!ins) return '';
+  const s = d.stores[cpn.sel];
+  const dep = cpn.depth;
+  const period = CPN_PERIODS.find(p => p.value === cpn.period).label.toLowerCase();
+  let eyebrow, title, body;
+  if (ins.kind === 'gateway' || ins.kind === 'merchant') {
+    const t = d.total;
+    eyebrow = ins.kind === 'gateway' ? 'Payment Gateway' : 'Merchant Account';
+    title = ins.kind === 'gateway' ? 'SSLCOMMERZ' : MERCHANT_NAME;
+    body = `
+      <div class="cpn-stats">${cpnStat('Sales', cpnMoney(t.sales))}${cpnStat('Payments', t.payments.toLocaleString())}${cpnStat('Success rate', cpnPct(t.rate))}${cpnStat('Avg. ticket', cpnMoney(t.avg))}</div>
+      <p class="cpn-sub">Share of sales by store · last ${period}</p>
+      ${cpnBars(d.stores.map(x => ({ label: x.name, pct: x.share })))}
+      <p class="cpn-sub">Daily sales</p>${cpnSpark(cpnDaily(d.txns))}
+      <div class="cpn-actions"><button type="button" class="btn primary" data-action="cpn-txns" data-value="all">View all transactions</button></div>`;
+  } else if (ins.kind === 'store') {
+    eyebrow = `${s.tag} · ${s.mid}`;
+    title = s.name;
+    const enabled = s.rails.filter(r => r.state === 'enabled' && r.sales);
+    body = `
+      <div class="cpn-stats">${cpnStat('Sales', cpnMoney(s.sales))}${cpnStat('Payments', s.payments.toLocaleString())}${cpnStat('Success rate', cpnPct(s.rate))}${cpnStat('Share of merchant', cpnPct(s.share))}</div>
+      <p class="cpn-sub">Sales by channel</p>
+      ${enabled.length ? cpnBars(enabled.map(r => ({ label: r.name, pct: r.share }))) : '<p class="cpn-note">No sales on enabled channels in this period.</p>'}
+      <p class="cpn-sub">Daily sales</p>${cpnSpark(cpnDaily(s.list))}
+      <div class="cpn-actions"><button type="button" class="btn primary" data-action="cpn-txns" data-value="">View transactions</button><button type="button" class="btn" data-action="go" data-value="/account/transaction-profile">Transaction profile</button></div>`;
+  } else if (ins.kind === 'rail') {
+    const r = s.rails.find(x => x.id === ins.value);
+    eyebrow = `${s.name} · Payment channel`;
+    title = r.name;
+    body = r.state === 'enabled' ? `
+      <span class="badge">● ENABLED</span>
+      <div class="cpn-stats">${cpnStat('Sales', cpnMoney(r.sales))}${cpnStat('Payments', r.payments.toLocaleString())}${cpnStat('Success rate', cpnPct(r.rate))}${cpnStat('Share of store', cpnPct(r.share))}</div>
+      <p class="cpn-sub">Daily sales · last ${period}</p>${cpnSpark(cpnDaily(r.list))}
+      <div class="cpn-actions"><button type="button" class="btn primary" data-action="cpn-txns" data-value="${esc(r.name)}">View ${esc(r.name)} transactions</button></div>`
+      : r.state === 'pending' ? `
+      <span class="badge alt">◷ PENDING</span>
+      <p class="cpn-note">SSLCOMMERZ is activating ${esc(r.name)} for ${esc(s.name)}. You will get a notification once customers can pay with it.</p>
+      <div class="cpn-actions"><button type="button" class="btn" data-action="go" data-value="/support/tickets-queries">Follow up with support</button></div>`
+      : `
+      <span class="badge off">○ DISABLED</span>
+      <p class="cpn-note">${esc(r.name)} is not enabled for ${esc(s.name)}, so customers of this store cannot pay with it.</p>
+      <div class="cpn-actions"><button type="button" class="btn primary" data-action="go" data-value="/support/tickets-queries">Request activation</button></div>`;
+  } else {
+    const b = s.bank, st = s.settle;
+    eyebrow = `${s.name} · Settlement bank`;
+    title = b.bank;
+    body = `
+      ${s.onHold ? '<span class="badge alt">SETTLEMENT ON HOLD</span>' : '<span class="badge">PRIMARY</span>'}
+      <div class="cpn-stats">
+        ${cpnStat('Last payout', st.lastPaid ? `${cpnMoney(st.lastPaid.paid)}<small>${fmtDate(st.lastPaid.date)}</small>` : '—')}
+        ${cpnStat('Next payout', st.next ? `${cpnMoney(st.next.settle)}<small>${fmtDate(st.next.date)}</small>` : '—')}
+        ${cpnStat('Held / forwarded', cpnMoney(st.held))}
+        ${cpnStat('Payouts this period', st.inPeriod)}
+      </div>
+      <dl class="cpn-dl"><dt>Account name</dt><dd>${esc(b.payee)}</dd><dt>Branch</dt><dd>${esc(b.branch)}</dd><dt>Account</dt><dd>${esc(b.account)}</dd><dt>Routing</dt><dd>${esc(b.routing)}</dd></dl>
+      ${s.onHold ? '<p class="cpn-note">Payments are still accepted for this store, but payouts wait until settlement is enabled again. Contact your KAM to resolve it.</p>' : ''}
+      <div class="cpn-actions"><button type="button" class="btn primary" data-action="go" data-value="/settlements">View settlements</button></div>`;
+  }
+  return `
+    <aside class="cpn-inspector" role="dialog" aria-labelledby="cpn-ins-title">
+      <div class="cpn-ins-head">
+        <div class="min-w-0"><div class="eyebrow">${esc(eyebrow)}</div><h3 id="cpn-ins-title">${esc(title)}</h3></div>
+        <button type="button" class="cpn-ins-close" data-action="cpn-close" aria-label="Close">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="cpn-ins-body">${body}</div>
+    </aside>`;
+}
+
+// ---------------------------------------------------------------- Page
+
 function renderConnectedNetwork() {
-  const stores = cpnStores();
-  cpn.sel = Math.min(cpn.sel, stores.length - 1);
-  const s = stores[cpn.sel];
+  const d = cpnData();
+  cpn.sel = Math.min(cpn.sel, d.stores.length - 1);
+  const s = d.stores[cpn.sel];
+  const dep = cpn.depth;
+  const period = CPN_PERIODS.map(p => `<button type="button" data-action="cpn-period" data-value="${p.value}" aria-pressed="${cpn.period === p.value}" class="${cpn.period === p.value ? 'on' : ''}">${p.label}</button>`).join('');
   return `
     <div class="cpn">
       <div class="intro">
         <div>
           <h1>Connected Payment Network</h1>
-          <p>Follow every active connection from payment gateway to merchant, store, payment method and settlement bank.</p>
+          <p>Open your network step by step: click SSLCOMMERZ, then your merchant account, then a store to see where its sales come from and where its money goes.</p>
         </div>
         <div class="toolbar">
+          <div class="cpn-seg" role="group" aria-label="Period">${period}</div>
           <input id="cpn-search" type="search" value="${esc(cpn.q)}" placeholder="Search a store..." aria-label="Search stores">
+          <button type="button" class="btn ${dep >= 3 ? '' : 'primary'}" data-action="cpn-openall">${ic(dep >= 3 ? 'minimize-2' : 'maximize-2', 'w-4 h-4 inline -mt-0.5 mr-1')}${dep >= 3 ? 'Collapse' : 'Open all'}</button>
           <button type="button" class="btn ${cpn.all ? 'primary' : ''}" data-action="cpn-all" aria-pressed="${cpn.all}">Show All Stores</button>
           <button type="button" class="btn" data-action="cpn-step" data-value="-1" aria-label="Previous store">‹</button>
           <button type="button" class="btn" data-action="cpn-step" data-value="1" aria-label="Next store">›</button>
@@ -117,42 +266,46 @@ function renderConnectedNetwork() {
       <div class="board-shell" id="cpn-viewport">
         <div class="board" id="cpn-board">
           <svg class="connections" id="cpn-lines" viewBox="0 0 ${CPN_W} ${CPN_H}" aria-hidden="true"></svg>
-          <div class="heading h1">01 / Gateway</div><div class="heading h2">02 / Merchant</div><div class="heading h3">03 / Connected Stores</div><div class="heading h4">04 / Enabled Services &amp; Settlement</div>
-          <div class="node island gateway" id="cpn-gateway">
+          <div class="heading h1">01 / Gateway</div>
+          ${dep >= 1 ? '<div class="heading h2">02 / Merchant</div>' : ''}${dep >= 2 ? '<div class="heading h3">03 / Connected Stores</div>' : ''}${dep >= 3 ? '<div class="heading h4">04 / Enabled Services &amp; Settlement</div>' : ''}
+          <div class="node island gateway clickable" id="cpn-gateway" data-action="cpn-open" data-value="1" tabindex="0" role="button" aria-expanded="${dep >= 1}" aria-label="${dep >= 1 ? 'Close' : 'Open'} the network">
             <div class="eyebrow">Payment Gateway</div>
             <div class="gateway-icon">${ic('server', 'w-10 h-10')}</div>
             <h2>SSLCOMMERZ</h2>
-            <p>Secure transaction routing, payment acceptance and merchant settlement orchestration.</p>
-            <div class="tiny-row"><span class="tiny">Gateway API</span><span class="tiny">Routing Engine</span><span class="tiny">Reconciliation</span></div>
+            <div class="cpn-gw-kpis"><div><span>Sales</span><b>${cpnMoney(d.total.sales)}</b></div><div><span>Success</span><b>${cpnPct(d.total.rate)}</b></div></div>
+            <div class="tiny-row"><span class="tiny">Gateway API</span><span class="tiny">Routing Engine</span>${cpnInfo('gateway')}</div>
+            ${cpnExp(dep >= 1, dep === 0)}
           </div>
-          <div class="node island merchant" id="cpn-merchant">
+          ${dep >= 1 ? `
+          <div class="node island merchant clickable${cpnEnter(1)}" id="cpn-merchant" data-action="cpn-open" data-value="2" tabindex="0" role="button" aria-expanded="${dep >= 2}" aria-label="${dep >= 2 ? 'Close' : 'Open'} stores">
             <div class="eyebrow" style="color:#5f91a2">Merchant Account</div>
-            <div class="merchant-header"><div class="merchant-logo">${ic('store', 'w-7 h-7')}</div><div><h2>${esc(MERCHANT_NAME)}</h2><span style="color:#7790a1;font-size:11px">${stores.length} stores · ${stores.filter(x => x.status === 'Active').length} active</span></div></div>
-            <p>One master merchant account managing separate stores, service configurations and settlement profiles.</p>
-            <div class="metric">Linked stores <b>${stores.length}</b></div>
-            <div class="metric">Connected payment methods <b>Store-specific</b></div>
-          </div>
-          <div class="callout"><strong>Live service topology</strong>Select any store to trace its enabled payment rails and mapped settlement banks.</div>
-          <div id="cpn-stores">${stores.map(cpnStoreNode).join('')}</div>
-          <div class="service-rail" id="cpn-rail" aria-live="polite">${cpnRail(s)}</div>
-          <div class="info-bar"><span><b>${esc(s.name)}</b> · ${esc(s.mid)} · payment channels and settlement bank as set up by SSLCOMMERZ for this store.</span><span>SSLCOMMERZ • Merchant → Store → Services</span></div>
+            <div class="merchant-header"><div class="merchant-logo">${ic('building-2', 'w-7 h-7')}</div><div><h2>${esc(MERCHANT_NAME)}</h2><span style="color:#7790a1;font-size:11px">${d.stores.length} stores · ${d.stores.filter(x => x.status === 'Active').length} active</span></div></div>
+            <div class="metric">Payments <b>${d.total.payments.toLocaleString()}</b></div>
+            <div class="metric">Average ticket <b>${cpnMoney(d.total.avg)}</b></div>
+            <div class="metric">Top store <b>${esc([...d.stores].sort((a, b) => b.sales - a.sales)[0].name)}</b></div>
+            <div class="cpn-node-foot">${cpnInfo('merchant')}</div>
+            ${cpnExp(dep >= 2, dep === 1)}
+          </div>` : ''}
+          ${dep >= 2 ? `<div id="cpn-stores">${d.stores.map(cpnStoreNode).join('')}</div>` : ''}
+          ${dep >= 3 ? `<div class="service-rail${cpnEnter(3)}" id="cpn-rail" aria-live="polite">${cpnRail(s)}</div>` : ''}
+          <div class="cpn-guide g${dep}">${ic(dep === 3 ? 'mouse-pointer-click' : 'arrow-left', 'w-5 h-5')}<span><strong>${CPN_GUIDE[dep][0]}</strong>${CPN_GUIDE[dep][1]}</span></div>
+          ${dep >= 3 ? `<div class="info-bar"><span><b>${esc(s.name)}</b> · ${esc(s.mid)} · ${cpnMoney(s.sales)} sales from ${s.payments.toLocaleString()} payments in the last ${CPN_PERIODS.find(p => p.value === cpn.period).label.toLowerCase()}</span><span>SSLCOMMERZ • Merchant → Store → Services</span></div>` : ''}
         </div>
+        ${cpnInspector(d)}
       </div>
 
       <div class="explain">
         <span class="legend"><i style="background:#36a79a"></i> Gateway &amp; Merchant connections</span>
-        <span class="legend"><i style="background:#efb351"></i> Selected store, enabled connections</span>
+        <span class="legend"><i style="background:#efb351"></i> Selected store, live flow</span>
         <span class="legend"><i style="background:#b7c4cb"></i> Disabled</span>
         <span class="legend"><i style="background:#dba05e"></i> Pending</span>
-        <span style="color:#8396a4;font-size:11px;margin-left:auto">Click a store or any service tile to explore</span>
+        <span style="color:#8396a4;font-size:11px;margin-left:auto">Click a node to open it · Details for its figures · any tile to inspect</span>
       </div>
-      ${cpnModal()}
     </div>`;
 }
 
-// ---- After render: scale the board to the card and draw the connector lines ----
+// ---------------------------------------------------------------- After render: scale, lines, flow
 
-// Position of an element inside the board, in unscaled board units.
 function cpnPos(el, board) {
   let x = 0, y = 0;
   for (let n = el; n && n !== board; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
@@ -160,13 +313,12 @@ function cpnPos(el, board) {
 }
 
 let cpnObserver = null;
-
-// Called after each render: refit and redraw now and whenever the card changes width.
 function mountConnectedNetwork() {
   const shell = document.getElementById('cpn-viewport');
   if (!shell) return;
   cpnObserver?.disconnect();
-  cpnObserver = new ResizeObserver(() => cpnLayout());
+  let lastW = shell.clientWidth;
+  cpnObserver = new ResizeObserver(() => { if (shell.clientWidth !== lastW) { lastW = shell.clientWidth; cpnLayout(); } });
   cpnObserver.observe(shell);
   cpnLayout();
 }
@@ -176,42 +328,72 @@ function cpnLayout() {
   if (!shell || !board) return;
   if (innerWidth < 768) { board.style.transform = ''; shell.style.height = ''; return; }
   const scale = Math.min(1, shell.clientWidth / CPN_W);
-  board.style.transform = `scale(${scale})`;
-  shell.style.height = `${Math.ceil(CPN_H * scale)}px`;
+  // Pan and grow from the previous view to this depth's view, like a camera following the click.
+  const view = CPN_VIEWS[cpn.depth], from = cpn.view || view;
+  const apply = (v) => { board.style.transform = `translate(${v.x * scale}px, ${-v.y * scale}px) scale(${scale})`; shell.style.height = `${Math.ceil(v.h * scale)}px`; };
+  if (from !== view) {
+    board.style.transition = shell.style.transition = 'none';
+    apply(from);
+    void board.offsetWidth; // commit the old view before animating
+    board.style.transition = shell.style.transition = '';
+  }
+  apply(view);
+  cpn.view = view;
 
   const at = (id, side) => { const p = cpnPos(document.getElementById(id), board); return { x: side === 'right' ? p.x + p.w : p.x, y: p.y + p.h / 2 }; };
-  const path = (a, b, cls) => { const mid = a.x + (b.x - a.x) * 0.47; return `<path class="edge ${cls}" d="M ${a.x} ${a.y} C ${mid} ${a.y}, ${mid} ${b.y}, ${b.x} ${b.y}"/>`; };
-  const merchantR = at('cpn-merchant', 'right');
-  let out = path(at('cpn-gateway', 'right'), at('cpn-merchant', 'left'), 'main');
-  board.querySelectorAll('.store').forEach((el, i) => { out += path(merchantR, at(el.id, 'left'), i === cpn.sel ? 'active' : cpn.all ? 'main' : 'inactive'); });
-  const start = at(`cpn-store${cpn.sel}`, 'right');
-  ['cpn-payments', 'cpn-banks', 'cpn-modules'].forEach(id => { out += path(start, at(id, 'left'), 'active'); });
-  out += `<circle class="junction" cx="${start.x}" cy="${start.y}" r="7"/>`;
+  const curve = (a, b) => { const mid = a.x + (b.x - a.x) * 0.47; return `M ${a.x} ${a.y} C ${mid} ${a.y}, ${mid} ${b.y}, ${b.x} ${b.y}`; };
+  const dots = (d, n, dur) => Array.from({ length: n }, (_, k) => `<circle r="4.5" class="cpn-dot"><animateMotion dur="${dur}s" begin="${-k * dur / n}s" repeatCount="indefinite" path="${d}"/></circle>`).join('');
+  // Lines of the level that just opened draw themselves in.
+  const fresh = (level, i = 0) => cpn.enter === level ? ` cpn-draw" style="animation-delay:${i * 90}ms` : '';
+  const dep = cpn.depth;
+  let out = '';
+  if (dep >= 1) {
+    const gw = curve(at('cpn-gateway', 'right'), at('cpn-merchant', 'left'));
+    out += `<path class="edge main${fresh(1)}" d="${gw}"/>${dots(gw, 3, 2.4)}`;
+  }
+  if (dep >= 2) {
+    const merchantR = at('cpn-merchant', 'right');
+    board.querySelectorAll('.store').forEach((el, i) => {
+      const b = at(el.id, 'left'), d = curve(merchantR, b);
+      const share = Number(el.dataset.share);
+      const width = (2 + share / 100 * 10).toFixed(1);
+      const cls = i === cpn.sel && dep >= 3 ? 'active' : cpn.all || dep === 2 ? 'main' : 'inactive';
+      out += `<path id="cpn-edge${i}" class="edge ${cls}${fresh(2, i)}" d="${d}" style="stroke-width:${cls === 'inactive' ? Math.max(2, width / 2) : width}px"/>`;
+      const mx = (merchantR.x + b.x) / 2, my = (merchantR.y + b.y) / 2;
+      out += `<g class="cpn-edge-label${fresh(2, i)}"><rect x="${mx - 24}" y="${my - 12}" width="48" height="24" rx="12"/><text x="${mx}" y="${my + 4}" text-anchor="middle">${cpnPct(share)}</text></g>`;
+      if ((i === cpn.sel && dep >= 3) || cpn.all || dep === 2) out += dots(d, 2, 2.2);
+    });
+  }
+  if (dep >= 3) {
+    const start = at(`cpn-store${cpn.sel}`, 'right');
+    ['cpn-payments', 'cpn-banks', 'cpn-modules'].forEach((id, k) => { const d = curve(start, at(id, 'left')); out += `<path class="edge active${fresh(3, k)}" d="${d}"/>${dots(d, 2, 1.8)}`; });
+    out += `<circle class="junction" cx="${start.x}" cy="${start.y}" r="7"/>`;
+  }
   document.getElementById('cpn-lines').innerHTML = out;
+  cpn.enter = null; // animate a level only once, when it opens
 }
+
+// Hovering a store previews its route.
+document.addEventListener('mouseover', (e) => {
+  const st = e.target.closest?.('.cpn .store');
+  document.querySelectorAll('.cpn .edge.preview').forEach(p => { if (!st || p.id !== `cpn-edge${st.dataset.store}`) p.classList.remove('preview'); });
+  if (st) document.getElementById(`cpn-edge${st.dataset.store}`)?.classList.add('preview');
+});
 
 function cpnSearch(q) {
   cpn.q = q;
   const v = q.trim().toLowerCase();
   if (!v) return;
-  const i = cpnStores().findIndex(s => s.name.toLowerCase().includes(v) || s.id.includes(v));
-  if (i >= 0 && i !== cpn.sel) { cpn.sel = i; cpn.all = false; render(); }
+  const i = STORES.findIndex(s => s.name.toLowerCase().includes(v) || s.id.includes(v));
+  if (i >= 0 && (i !== cpn.sel || cpn.depth < 3)) { cpn.enter = cpn.depth < 3 ? (cpn.depth < 2 ? 2 : 3) : null; cpn.sel = i; cpn.all = false; cpn.depth = 3; if (cpn.inspect && ['rail', 'bank', 'store'].includes(cpn.inspect.kind)) cpn.inspect = { kind: 'store' }; render(); }
 }
 
-function cpnDetail(kind, value) {
-  const s = cpnStores()[cpn.sel];
-  if (kind === 'rail') {
-    const r = s.rails.find(x => x.id === value);
-    const text = r.state === 'enabled' ? `${esc(s.name)} accepts ${r.name} payments through SSLCOMMERZ.`
-      : r.state === 'pending' ? `${r.name} activation for ${esc(s.name)} is being processed by SSLCOMMERZ. You will be notified once it is live.`
-      : `${r.name} is not enabled for ${esc(s.name)}. To add it, raise a ticket from Support &amp; Tickets or contact your KAM.`;
-    cpn.modal = { title: `${r.name} · ${r.state[0].toUpperCase()}${r.state.slice(1)}`, text };
-  } else {
-    const b = s.bank;
-    cpn.modal = {
-      title: b.bank,
-      text: `Settlement bank for ${esc(s.name)}.<br>Account name: ${esc(b.payee)}<br>Branch: ${esc(b.branch)}<br>Account: ${esc(b.account)}<br>Routing: ${esc(b.routing)}${s.onHold ? '<br><br>Settlement for this store is currently on hold. Payments are still accepted; payouts resume once it is enabled again.' : ''}`,
-    };
-  }
-  render();
+// Open the transaction list filtered to this store (and channel) for the same period.
+function cpnOpenTxns(method) {
+  const s = txnState('all');
+  const store = STORES[cpn.sel].id;
+  setStores(method === 'all' ? [] : [store]);
+  Object.assign(s, { method: method && method !== 'all' ? method : 'all', range: makeRange(cpn.period), page: 1 });
+  s.applied = snapshotFilters(s);
+  location.hash = '#/transactions/all';
 }

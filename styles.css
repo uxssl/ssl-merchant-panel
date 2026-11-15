@@ -236,22 +236,119 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
 .cpn .board{transform-origin:top left}
 .cpn .toolbar input{font-size:14px}
 .cpn .info-bar b{font-weight:700}
-/* Phones: the columns stack and the connector lines are hidden. */
-@media (max-width:767px){
-  .cpn .intro{flex-direction:column;align-items:stretch}
-  .cpn .toolbar{flex-wrap:wrap}
-  .cpn .toolbar input{flex:1;width:auto;min-width:0}
-  .cpn .board-shell{height:auto!important;padding:14px}
-  .cpn .board{width:auto;height:auto;transform:none!important;display:flex;flex-direction:column;gap:18px}
-  .cpn .connections,.cpn .callout,.cpn .info-bar{display:none}
-  .cpn .heading{position:static;margin:6px 0 -8px}
-  .cpn .node,.cpn .service-rail{position:relative;left:auto!important;top:auto!important;width:auto}
-  .cpn .store .pointer{display:none}
-  .cpn .gateway{order:1}.cpn .h1{order:0}.cpn .h2{order:2}.cpn .merchant{order:3}.cpn .h3{order:4}.cpn #cpn-stores{order:5;display:flex;flex-direction:column;gap:18px}.cpn .h4{order:6}.cpn .service-rail{order:7}
-  .cpn .explain span:last-child{margin-left:0}
-}
 .cpn .toolbar .btn,.cpn .toolbar .pill{white-space:nowrap}
 .cpn .board-shell{box-sizing:content-box}
 .cpn .mastercard{display:flex;align-items:center}
 .cpn .store-title{white-space:nowrap}
 .cpn .store-top>div:nth-child(2){min-width:0;flex:1}
+
+/* Connected Payment Network — interactive layer */
+.cpn .cpn-seg{display:flex;gap:2px;padding:3px;background:#fff;border:1px solid #d6e5e9;border-radius:10px}
+.cpn .cpn-seg button{border:0;background:transparent;color:#5c7a92;font-weight:700;padding:7px 12px;border-radius:7px;white-space:nowrap}
+.cpn .cpn-seg button.on{background:#245fa9;color:#fff}
+.cpn .gateway.clickable:hover,.cpn .merchant.clickable:hover{transform:translateY(-4px)}
+.cpn .cpn-gw-kpis{display:flex;gap:10px;margin:12px 0 14px}
+.cpn .cpn-gw-kpis div{flex:1;background:#ffffff1f;border:1px solid #ffffff30;border-radius:10px;padding:8px 10px}
+.cpn .cpn-gw-kpis span{display:block;font-size:10px;opacity:.75;text-transform:uppercase;letter-spacing:1px;font-weight:800}
+.cpn .cpn-gw-kpis b{font-size:17px}
+.cpn .merchant .metric{margin-top:10px}
+.cpn .cpn-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:13px}
+.cpn .cpn-kpis div{background:#f2f8f9;border-radius:8px;padding:6px 8px}
+.cpn .cpn-kpis span{display:block;font-size:9px;color:#7d93a3;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.cpn .cpn-kpis b{font-size:13px;color:#18324c}
+.cpn .cpn-meter{height:5px;border-radius:5px;background:#e3eef1;margin-top:9px;overflow:hidden}
+.cpn .cpn-meter i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#37a9a2,#149a78)}
+.cpn .cpn-share{width:70%;height:4px;border-radius:4px;background:#e2efe9;overflow:hidden}
+.cpn .cpn-share i{display:block;height:100%;background:#149a78;border-radius:4px}
+.cpn .method{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.cpn .method:hover,.cpn .bank-card:hover{transform:translateY(-2px);box-shadow:0 6px 14px #275a6718}
+.cpn .bank-card{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.cpn .method.picked,.cpn .bank-card.picked{border-color:#2a80c6;box-shadow:0 0 0 2px #2a80c640}
+.cpn .edge.preview{stroke:#ecaf4d;opacity:1;stroke-dasharray:none}
+.cpn .cpn-dot{fill:#f4b350;stroke:#fff;stroke-width:1.5}
+.cpn .cpn-edge-label rect{fill:#fff;stroke:#cfe4e3}
+.cpn .cpn-edge-label text{font:800 12px Inter,system-ui,sans-serif;fill:#3d7f8a}
+.cpn .badge.off{background:#f1f2f3;color:#8896a3}
+.cpn .cpn-inspector{position:absolute;top:14px;right:14px;bottom:14px;width:360px;z-index:10;background:#fff;border:1px solid #cfe4e3;border-radius:18px;box-shadow:0 24px 60px #12405230;display:flex;flex-direction:column;animation:cpn-in .18s ease-out}
+@keyframes cpn-in{from{opacity:0;transform:translateX(16px)}}
+.cpn .cpn-ins-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid #edf3f2}
+.cpn .cpn-ins-head .eyebrow{color:#5f91a2}
+.cpn .cpn-ins-head h3{margin:3px 0 0;font-size:19px;letter-spacing:-.4px}
+.cpn .cpn-ins-close{border:1px solid #dce8ec;background:#fff;border-radius:9px;width:32px;height:32px;display:grid;place-items:center;color:#45627c;flex:none}
+.cpn .cpn-ins-body{padding:14px 18px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.cpn .cpn-ins-body>*{width:100%}
+.cpn .cpn-ins-body>.badge{width:auto}
+.cpn .cpn-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cpn .cpn-stat{background:#f4f9fa;border:1px solid #e3eef0;border-radius:11px;padding:9px 11px}
+.cpn .cpn-stat span{display:block;font-size:10px;color:#7d93a3;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.cpn .cpn-stat b{font-size:16px;color:#18324c}
+.cpn .cpn-stat small{display:block;font-size:10px;color:#7d93a3;font-weight:600}
+.cpn .cpn-sub{margin:4px 0 -4px;font-size:11px;font-weight:800;color:#5f7f94;text-transform:uppercase;letter-spacing:.8px}
+.cpn .cpn-bars{display:flex;flex-direction:column;gap:7px}
+.cpn .cpn-bar{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:8px;font-size:12px;color:#45627c}
+.cpn .cpn-bar-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpn .cpn-bar-track{height:8px;border-radius:8px;background:#e8f1f3;overflow:hidden}
+.cpn .cpn-bar-track i{display:block;height:100%;border-radius:8px}
+.cpn .cpn-bar b{text-align:right;color:#18324c}
+.cpn .cpn-spark svg{width:100%;height:70px;display:block}
+.cpn .cpn-spark-axis{display:flex;justify-content:space-between;font-size:10px;color:#8399a8;margin-top:4px}
+.cpn .cpn-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12px;margin:0}
+.cpn .cpn-dl dt{color:#7d93a3}.cpn .cpn-dl dd{margin:0;font-weight:700;text-align:right}
+.cpn .cpn-note{margin:0;font-size:12px;line-height:1.6;color:#5c7689;background:#f6fafb;border-radius:10px;padding:10px 12px}
+.cpn .cpn-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+/* Click-to-open: +/− buttons, details chips, entry animations and the step guide */
+.cpn .cpn-exp{position:absolute;right:-17px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#2a6fb4;border:1px solid #cfe3e8;box-shadow:0 6px 14px #164c6d26;z-index:5;transition:background .2s,color .2s,transform .2s}
+.cpn .node:hover .cpn-exp{transform:scale(1.08)}
+.cpn .cpn-exp.open{background:#2679c0;color:#fff;border-color:#2679c0}
+.cpn .cpn-exp.pulse{background:#f4b350;color:#fff;border-color:#f4b350;animation:cpn-pulse 1.6s ease-out infinite}
+@keyframes cpn-pulse{0%{box-shadow:0 0 0 0 #f4b350aa}70%{box-shadow:0 0 0 16px #f4b35000}100%{box-shadow:0 0 0 0 #f4b35000}}
+.cpn .store .cpn-exp{top:48px;margin-top:0}
+.cpn .gateway{overflow:visible}.cpn .merchant{overflow:visible}
+.cpn .cpn-info{display:inline-flex;align-items:center;gap:4px;border:1px solid #d3e4e8;background:#f5fafb;color:#2c6fae;font-size:10px;font-weight:800;border-radius:7px;padding:4px 8px;text-transform:uppercase;letter-spacing:.5px}
+.cpn .cpn-info:hover{background:#e7f2fb;border-color:#9cc3e3}
+.cpn .gateway .cpn-info{background:#ffffff25;border-color:#ffffff40;color:#fff}
+.cpn .cpn-node-foot{display:flex;justify-content:flex-end;margin-top:12px}
+.cpn .store-foot{align-items:center}
+.cpn .cpn-enter{animation:cpn-pop .45s cubic-bezier(.2,.8,.25,1.15) both}
+@keyframes cpn-pop{from{opacity:0;transform:translateX(-40px) scale(.9)}}
+.cpn .service-rail.cpn-enter{animation-name:cpn-slide}
+@keyframes cpn-slide{from{opacity:0;transform:translateX(-60px)}}
+.cpn .cpn-draw{animation:cpn-fade .6s ease-out both}
+@keyframes cpn-fade{from{opacity:0}}
+.cpn .cpn-guide{position:absolute;z-index:2;display:flex;gap:10px;align-items:flex-start;max-width:300px;padding:12px 14px;border-radius:12px;background:#ffffffd9;border:1px dashed #9cc9c4;color:#4f7f8b;font-size:12px;line-height:1.5;animation:cpn-fade .5s ease-out both}
+.cpn .cpn-guide strong{display:block;color:#2c6f7c;font-size:13px}
+.cpn .cpn-guide svg{flex:none;color:#f0a73c;margin-top:2px}
+.cpn .cpn-guide.g0{left:340px;top:420px}
+.cpn .cpn-guide.g1{left:680px;top:420px}
+.cpn .cpn-guide.g2{left:1110px;top:400px}
+.cpn .cpn-guide.g3{left:382px;top:680px;width:264px}
+/* Phones: the columns stack, the lines are hidden and the inspector sits under the toolbar. */
+@media (max-width:767px){
+  .cpn .intro{flex-direction:column;align-items:stretch}
+  .cpn .toolbar{flex-wrap:wrap}
+  .cpn .toolbar input{flex:1;width:auto;min-width:0}
+  .cpn .board-shell{height:auto!important;padding:14px;display:flex;flex-direction:column;gap:14px}
+  .cpn .board{width:auto;height:auto;transform:none!important;display:flex;flex-direction:column;gap:18px}
+  .cpn .connections,.cpn .callout,.cpn .info-bar{display:none}
+  .cpn .cpn-guide{position:static;max-width:none;order:20}
+  .cpn .cpn-exp{right:12px;top:12px!important;margin-top:0}
+  .cpn .heading{position:static;margin:6px 0 -8px}
+  .cpn .node,.cpn .service-rail{position:relative;left:auto!important;top:auto!important;width:auto}
+  .cpn .store .pointer{display:none}
+  .cpn .gateway{order:1}.cpn .h1{order:0}.cpn .h2{order:2}.cpn .merchant{order:3}.cpn .h3{order:4}.cpn #cpn-stores{order:5;display:flex;flex-direction:column;gap:18px}.cpn .h4{order:6}.cpn .service-rail{order:7}
+  .cpn .cpn-inspector{position:relative;inset:auto;width:auto;order:-1}
+  .cpn .explain span:last-child{margin-left:0}
+}
+.cpn .intro{flex-wrap:wrap}
+.cpn .intro>div:first-child{flex:1 1 420px;min-width:0}
+.cpn .intro p{max-width:640px}
+.cpn .cpn-guide{background:#fff;box-shadow:0 10px 24px #2a5f6a14}
+.cpn .cpn-guide.g0{left:360px;top:395px;max-width:380px;padding:16px 18px;font-size:14px}
+.cpn .cpn-guide.g0 strong{font-size:17px}
+.cpn .merchant .metric,.cpn .merchant .cpn-node-foot{margin-right:12px}
+@media (max-width:767px){
+  .cpn .intro>div:first-child{flex:none}
+  .cpn .toolbar input{flex:1 1 100%;order:-1}
+}
+.cpn .board{transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.cpn .board-shell{transition:height .55s cubic-bezier(.3,.7,.2,1)}
