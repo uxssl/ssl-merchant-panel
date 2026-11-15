@@ -330,7 +330,7 @@ function mountConnectedNetwork() {
 function cpnLayout() {
   const shell = document.getElementById('cpn-viewport'), board = document.getElementById('cpn-board');
   if (!shell || !board) return;
-  if (innerWidth < 768) { board.style.transform = ''; shell.style.height = ''; return; }
+  if (innerWidth < 768) { board.style.transform = ''; shell.style.height = ''; cpn.enter = null; return; }
   // Gateway, merchant, their headings and the guide sit on one centre line (the middle store's).
   const MID = 365, put = (el, top) => { if (el) el.style.top = `${Math.round(top)}px`; };
   const storeEls = [...board.querySelectorAll('.store')], rail = document.getElementById('cpn-rail');
