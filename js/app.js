@@ -780,12 +780,19 @@ const actions = {
     cal.month = step === 0 ? new Date(NOW.getFullYear(), NOW.getMonth(), 1) : new Date(cal.month.getFullYear(), cal.month.getMonth() + step, 1);
     render();
   },
-  // A campaign tab or calendar bar: select it and bring its dates into view.
+  // A campaign tab or calendar bar: select it (and its status group).
   'cal-select': (el) => {
-    cal.sel = el.dataset.value;
-    const i = calendarItems().find(x => x.id === cal.sel);
-    const mStart = cal.month, mEnd = endOfDay(new Date(mStart.getFullYear(), mStart.getMonth() + 1, 0));
-    if (i && (i.end < mStart || i.start > mEnd)) cal.month = new Date(i.start.getFullYear(), i.start.getMonth(), 1);
+    const i = calendarItems().find(x => x.id === el.dataset.value);
+    if (!i) return;
+    cal.sel = i.id; cal.group = i.status;
+    calShowMonth(i);
+    render();
+  },
+  // Status switch: show that group's campaigns and select the first.
+  'cal-group': (el) => {
+    const first = calendarItems().find(x => x.status === el.dataset.value);
+    cal.group = el.dataset.value; cal.sel = first?.id || null;
+    if (first) calShowMonth(first);
     render();
   },
   'open-link': (el) => { drawer = { kind: 'link', item: PAYMENT_LINKS.find(l => l.ref === el.dataset.value) }; renderDrawer(); },
