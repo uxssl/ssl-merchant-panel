@@ -780,6 +780,16 @@ const actions = {
     cal.month = step === 0 ? new Date(NOW.getFullYear(), NOW.getMonth(), 1) : new Date(cal.month.getFullYear(), cal.month.getMonth() + step, 1);
     render();
   },
+  // A campaign tab or calendar bar: open its details and bring its dates into view.
+  'cal-select': (el) => {
+    cal.sel = el.dataset.value;
+    const i = calendarItems().find(x => x.id === cal.sel);
+    const mStart = cal.month, mEnd = endOfDay(new Date(mStart.getFullYear(), mStart.getMonth() + 1, 0));
+    if (i && (i.end < mStart || i.start > mEnd)) cal.month = new Date(i.start.getFullYear(), i.start.getMonth(), 1);
+    render();
+    document.getElementById(`cal-tab-${cal.sel}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  },
+  'cal-filter': (el) => { cal.filter = el.dataset.value; cal.sel = null; render(); },
   'open-link': (el) => { drawer = { kind: 'link', item: PAYMENT_LINKS.find(l => l.ref === el.dataset.value) }; renderDrawer(); },
   'open-invoice': (el) => { drawer = { kind: 'invoice', item: INVOICES.find(i => i.no === el.dataset.value) }; renderDrawer(); },
   'open-emi': (el) => { drawer = { kind: 'emi', item: EMI_REQUESTS.find(e => e.ref === el.dataset.value) }; renderDrawer(); },
