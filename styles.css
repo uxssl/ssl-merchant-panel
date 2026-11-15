@@ -556,3 +556,27 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
 .cpn .cpn-row{padding:7px 10px;border-radius:10px}
 .cpn .cpn-row-main b,.cpn .cpn-row-right b{font-size:12px}
 .cpn .cpn-row small{font-size:10px}
+/* Header and toolbar follow the portal's own page header and controls (not the prototype's) */
+.cpn .intro h1{font-size:1.5rem;line-height:2rem;font-weight:700;letter-spacing:normal;color:#0f172a}
+.cpn .intro p{margin:0;font-size:.875rem;line-height:1.25rem;color:#64748b}
+.cpn .toolbar .btn,.cpn .toolbar .pill{border:1px solid #cbd5e1;background:#fff;color:#334155;font-weight:500;font-size:.875rem;border-radius:.25rem;padding:.5rem 1rem;box-shadow:0 1px 2px #0f172a0d;line-height:1.25rem}
+.cpn .toolbar .btn:hover,.cpn .toolbar .pill:hover{background:#f8fafc}
+.cpn .toolbar .btn.primary{background:var(--color-primary-600);border-color:var(--color-primary-600);color:#fff}
+.cpn .toolbar .btn.primary:hover{background:var(--color-primary-700)}
+.cpn .toolbar .cpn-seg{background:#f1f5f9;border:0;border-radius:.5rem;padding:.25rem;gap:.25rem}
+.cpn .toolbar .cpn-seg button{color:#64748b;font-weight:500;font-size:.875rem;border-radius:.375rem;padding:.375rem .75rem}
+.cpn .toolbar .cpn-seg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 2px #0f172a14,0 0 0 1px #e2e8f0}
+.cpn .toolbar input{border:1px solid #e2e8f0;border-radius:9999px;font-size:.875rem;font-weight:500;color:#334155;padding:.375rem .75rem;width:13rem;transition:width .2s,border-color .2s}
+.cpn .toolbar input:focus{width:16rem;border-color:var(--color-primary-500);box-shadow:0 0 0 2px var(--color-primary-100)}
+/* SSLCOMMERZ logo on the gateway card */
+.cpn .cpn-gw-top{flex-direction:column;align-items:flex-start;gap:8px}
+.cpn .cpn-brand{display:inline-flex;align-items:center;background:#fff;border-radius:10px;padding:6px 10px;box-shadow:0 4px 12px #0b2a4126}
+.cpn .cpn-brand img{height:24px;width:auto;display:block}
+@media (max-width:767px){
+  .cpn .intro h1{font-size:1.25rem;line-height:1.75rem}
+  .cpn .toolbar input,.cpn .toolbar input:focus{width:auto;border-radius:9px;padding:0 11px;font-size:13px}
+  .cpn .toolbar .btn,.cpn .toolbar .pill{padding:0;border-radius:9px;font-size:16px;line-height:1}
+  .cpn .toolbar [data-action="cpn-reset"]{font-size:13px}
+  .cpn .toolbar .cpn-seg button{padding:0 8px;font-size:12.5px}
+  .cpn .cpn-brand img{height:20px}
+}

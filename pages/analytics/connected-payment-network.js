@@ -336,9 +336,9 @@ function renderConnectedNetwork() {
           <div class="heading h1">01 / Gateway</div>
           ${dep >= 1 ? '<div class="heading h2">02 / Merchant</div>' : ''}${dep >= 2 ? '<div class="heading h3">03 / Connected Stores</div>' : ''}${dep >= 3 ? '<div class="heading h4">04 / Enabled Services &amp; Settlement</div>' : ''}
           <div class="node gateway clickable" id="cpn-gateway" data-action="cpn-open" data-value="1" tabindex="0" role="button" aria-expanded="${dep >= 1}" aria-label="${dep >= 1 ? 'Close' : 'Open'} the network">
-            <div class="cpn-card-top">
-              <div class="cpn-logo">${ic('server', 'w-6 h-6')}</div>
-              <div class="min-w-0"><div class="eyebrow">Gateway <span class="cpn-live"><i></i>Live</span></div><h2>SSLCOMMERZ</h2></div>
+            <div class="cpn-card-top cpn-gw-top">
+              <div class="eyebrow">Payment Gateway <span class="cpn-live"><i></i>Live</span></div>
+              <span class="cpn-brand"><img src="${LOGO}" alt="SSLCOMMERZ"></span>
             </div>
             <div class="cpn-card-stats">
               <div><span>Sales</span><b>${cpnMoney(d.total.sales)}</b></div>
