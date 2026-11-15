@@ -88,6 +88,8 @@ function renderPage() {
     page.innerHTML = renderBusinessAnalytics();
   } else if (path === AN.compare) {
     page.innerHTML = renderStoreComparison();
+  } else if (path === AN.network) {
+    page.innerHTML = renderConnectedNetwork();
   } else if (path === AN.share) {
     page.innerHTML = renderMarketShare();
   } else if (path === AN.geo) {
@@ -157,6 +159,7 @@ function renderPage() {
   lucide.createIcons();
   fitTables(page);
   if (path === '/dashboard') mountDashboardCharts();
+  if (path === AN.network) mountConnectedNetwork();
   if (window.Chart && chartQueue.length) {
     setChartDefaults();
     chartQueue.forEach(({ id, config }) => { const el = document.getElementById(id); if (el) charts.push(new Chart(el, config)); });
@@ -795,6 +798,14 @@ const actions = {
     if (first) calShowMonth(first);
     render();
   },
+  // Connected Payment Network
+  'cpn-store': (el) => { cpn.sel = Number(el.dataset.value); cpn.all = false; render(); },
+  'cpn-step': (el) => { const n = STORES.length; cpn.sel = (cpn.sel + Number(el.dataset.value) + n) % n; cpn.all = false; render(); },
+  'cpn-all': () => { cpn.all = !cpn.all; render(); },
+  'cpn-reset': () => { cpn.sel = 0; cpn.all = false; cpn.q = ''; render(); },
+  'cpn-detail': (el) => cpnDetail(el.dataset.kind, el.dataset.value),
+  'cpn-close': () => { cpn.modal = null; render(); },
+  'cpn-noop': () => {}, // clicks inside the dialog must not reach the overlay
   'open-link': (el) => { drawer = { kind: 'link', item: PAYMENT_LINKS.find(l => l.ref === el.dataset.value) }; renderDrawer(); },
   'open-invoice': (el) => { drawer = { kind: 'invoice', item: INVOICES.find(i => i.no === el.dataset.value) }; renderDrawer(); },
   'open-emi': (el) => { drawer = { kind: 'emi', item: EMI_REQUESTS.find(e => e.ref === el.dataset.value) }; renderDrawer(); },
@@ -975,6 +986,7 @@ document.addEventListener('input', (e) => {
     $('#search-results').innerHTML = searchResults(); lucide.createIcons();
   }
   if (t.dataset.track) tracking[t.dataset.track] = t.value;
+  if (t.id === 'cpn-search') cpnSearch(t.value);
   if (t.id === 'fx-search') { fxQuery = t.value; $('#fx-table').innerHTML = fxTable(); }
   if (t.id === 'unsettled-search') { unsettledQ = t.value; $('#unsettled-table').innerHTML = unsettledTable(); fitTables($('#unsettled-table')); }
   if (t.id === 'qr-amount') qrGen.amount = t.value;
@@ -1106,6 +1118,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key !== 'Escape') return;
+  if (cpn.modal) { cpn.modal = null; render(); return; }
   if (drawer) closeDrawer();
   else if (headerMenu) { const menu = headerMenu; openHeaderMenu(null); (menu === 'search' ? $('#global-search') : $('[data-action="header-menu"][data-value="notifications"]'))?.focus(); }
   else if (openDD) { const key = openDD; openDD = null; dtDraft = null; render(); document.querySelector(`[data-key="${key}"]`)?.focus(); }

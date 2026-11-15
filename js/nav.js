@@ -45,6 +45,7 @@ const NAV = [
     key: 'analytics', label: 'Analytics & Reports', icon: 'trending-up', to: '/analytics', pages: [
       { label: 'Business Analytics', to: '/analytics/business-analytics' },
       { label: 'Store Comparison', to: '/analytics/store-comparison' },
+      { label: 'Connected Payment Network', to: '/analytics/connected-payment-network' },
       { label: 'Market Share', to: '/analytics/market-share' },
       { label: 'GEO Location', to: '/analytics/geographic-analytics' },
       { label: 'Mobile Operators', to: '/analytics/mobile-operators' },

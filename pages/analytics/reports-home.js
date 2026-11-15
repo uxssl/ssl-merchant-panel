@@ -16,6 +16,7 @@ const REPORT_GROUPS = [
     title: 'Business Reports', tone: 'bg-primary-50 text-primary-600', items: [
       { icon: 'trending-up', to: AN.business, title: 'Business Analytics', text: 'Sales, transactions, success rate and repeat customers over time.' },
       { icon: 'git-compare-arrows', to: AN.compare, title: 'Store Comparison', text: 'Sales, success rate, payment mix and settlement of up to 5 stores side by side.' },
+      { icon: 'network', to: AN.network, title: 'Connected Payment Network', text: 'How each store connects to its payment channels, settlement bank and modules.' },
       { icon: 'chart-pie', to: AN.share, title: 'Market Share', text: 'Which payment channels and providers your customers choose.' },
     ],
   },
