@@ -35,6 +35,7 @@ const CPN_GUIDE = [
   ['Pick a store', 'Line thickness shows each store\'s share of sales. Click a store to open its channels and settlement bank.'],
   ['Explore', 'Click any channel or the bank for figures and trends. Click the store again to close it.'],
 ];
+const CPN_GUIDE_PHONE = ['Tap SSLCOMMERZ below.', 'Tap your merchant account below.', 'Tap a store to see its channels and bank.'];
 const CPN_STORE_TAG = { 'Online & QR': 'Online & QR', 'Only QR': 'Retail Outlet', 'Only Online': 'E-commerce' };
 
 // ---------------------------------------------------------------- Data
@@ -320,11 +321,11 @@ function renderConnectedNetwork() {
         <div class="toolbar">
           <div class="cpn-seg" role="group" aria-label="Period">${period}</div>
           <input id="cpn-search" type="search" value="${esc(cpn.q)}" placeholder="Search a store..." aria-label="Search stores">
-          <button type="button" class="btn ${dep >= 3 ? '' : 'primary'}" data-action="cpn-openall">${ic(dep >= 3 ? 'minimize-2' : 'maximize-2', 'w-4 h-4 inline -mt-0.5 mr-1')}${dep >= 3 ? 'Collapse' : 'Open all'}</button>
+          <button type="button" class="btn ${dep >= 3 ? '' : 'primary'}" data-action="cpn-openall" aria-label="${dep >= 3 ? 'Collapse' : 'Open all'}" title="${dep >= 3 ? 'Collapse' : 'Open all'}">${ic(dep >= 3 ? 'minimize-2' : 'maximize-2', 'w-4 h-4 inline -mt-0.5')}<span class="cpn-lbl"> ${dep >= 3 ? 'Collapse' : 'Open all'}</span></button>
           <button type="button" class="btn ${cpn.all ? 'primary' : ''}" data-action="cpn-all" aria-pressed="${cpn.all}">Show All Stores</button>
           <button type="button" class="btn" data-action="cpn-step" data-value="-1" aria-label="Previous store">‹</button>
           <button type="button" class="btn" data-action="cpn-step" data-value="1" aria-label="Next store">›</button>
-          <button type="button" class="pill active" data-action="cpn-reset">Reset View</button>
+          <button type="button" class="pill active" data-action="cpn-reset" aria-label="Reset view" title="Reset view">${ic('rotate-ccw', 'w-4 h-4 inline -mt-0.5 cpn-ico')}<span class="cpn-lbl">Reset View</span></button>
         </div>
       </div>
 
@@ -360,7 +361,7 @@ function renderConnectedNetwork() {
           </div>` : ''}
           ${dep >= 2 ? `<div id="cpn-stores">${d.stores.map((st, i) => cpnStoreNode(st, i) + (phone && dep >= 3 && i === cpn.sel ? rail : '')).join('')}</div>` : ''}
           ${dep >= 3 && !phone ? rail : ''}
-          ${dep < 3 ? `<div class="cpn-guide g${dep}">${ic(dep === 3 ? 'mouse-pointer-click' : 'arrow-left', 'w-5 h-5')}<span><strong>${CPN_GUIDE[dep][0]}</strong>${CPN_GUIDE[dep][1]}</span></div>` : ''}
+          ${dep < 3 ? `<div class="cpn-guide g${dep}">${ic(phone ? 'arrow-down' : 'arrow-left', 'w-5 h-5')}<span><strong>${CPN_GUIDE[dep][0]}</strong>${phone ? CPN_GUIDE_PHONE[dep] : CPN_GUIDE[dep][1]}</span></div>` : ''}
         </div>
         ${cpnInspector(d)}
       </div>

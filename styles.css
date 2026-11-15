@@ -507,3 +507,21 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
   .cpn #cpn-stores>.store:has(+ .service-rail) .store-card{border-color:#ecaf4d;box-shadow:0 12px 28px #ecaf4d33}
   .cpn .cpn-rail-label{margin-left:0}
 }
+.cpn .cpn-ico{display:none}
+/* Phones: one compact toolbar — search ‹ › / period · icon buttons — and a one-line guide */
+@media (max-width:767px){
+  .cpn .intro h1{font-size:19px}
+  .cpn .toolbar{grid-template-columns:1fr 38px 38px;gap:6px}
+  .cpn .toolbar input,.cpn .toolbar .btn,.cpn .toolbar .pill,.cpn .toolbar .cpn-seg{height:38px}
+  .cpn .toolbar input{padding:0 11px;font-size:13px;border-radius:9px}
+  .cpn .toolbar .btn,.cpn .toolbar .pill{padding:0;display:grid;place-items:center;border-radius:9px;font-size:16px}
+  .cpn .toolbar .cpn-lbl{display:none}
+  .cpn .toolbar .cpn-ico{display:inline}
+  .cpn .toolbar .cpn-seg{padding:3px;border-radius:9px}
+  .cpn .toolbar .cpn-seg button{padding:0 8px;font-size:12.5px}
+  .cpn .toolbar [data-action="cpn-reset"]{justify-self:stretch;padding:0;font-size:13px;background:#fff;color:#245fa9;border-color:#d6e5e9}
+  .cpn .cpn-guide,.cpn .cpn-guide.g0,.cpn .cpn-guide.g1{padding:8px 11px;gap:8px;align-items:center;font-size:12px;border-radius:10px}
+  .cpn .cpn-guide strong,.cpn .cpn-guide.g0 strong,.cpn .cpn-guide.g1 strong{display:inline;font-size:12.5px;margin-right:4px}
+  .cpn .cpn-guide svg{margin-top:0;width:16px;height:16px}
+}
+@media (max-width:767px){ .cpn .toolbar .btn[data-action="cpn-all"]{display:none} }
