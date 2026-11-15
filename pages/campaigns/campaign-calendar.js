@@ -1,12 +1,12 @@
 // =====================================================================
 // Campaign Calendar
 // A merchant has only a few campaigns, so the page offers two views of them:
+// - Tab view (default): one tab per campaign (name, duration, start – end date, status). The
+//   selected tab shows that campaign's details beside the list.
 // - Calendar view: a full-width month calendar with each campaign as a bar.
-// - Tab view: one tab per campaign (name, duration, start – end date, status). The selected tab
-//   shows that campaign's details beside the list.
 // Clicking a bar on the calendar opens that campaign in the Tab view.
 // =====================================================================
-const cal = { month: new Date(NOW.getFullYear(), NOW.getMonth(), 1), view: 'calendar', sel: null };
+const cal = { month: new Date(NOW.getFullYear(), NOW.getMonth(), 1), view: 'tabs', sel: null };
 const CAL_COLOR = { partner: '#295cab', merchant: '#eb6834' };
 const CAL_SOFT = { partner: 'background:#eef3fa;color:#1e4785;border-left:3px solid #295cab', merchant: 'background:#fdf0ea;color:#a8461f;border-left:3px solid #eb6834' };
 const CAL_KIND = { partner: 'Partnership', merchant: 'My campaign' };
@@ -200,7 +200,7 @@ function renderCampaignCalendar() {
           <h1 class="text-2xl font-bold text-slate-900">Campaign Calendar</h1>
           <p class="text-slate-500 text-sm">${plural(count('Ongoing'), 'ongoing campaign')} · ${count('Upcoming')} upcoming · ${count('Completed')} completed</p>
         </div>
-        <div class="flex gap-1 p-1 rounded-lg bg-slate-100">${viewBtn('calendar', 'calendar-days', 'Calendar view')}${viewBtn('tabs', 'list', 'Tab view')}</div>
+        <div class="flex gap-1 p-1 rounded-lg bg-slate-100">${viewBtn('tabs', 'list', 'Tab view')}${viewBtn('calendar', 'calendar-days', 'Calendar view')}</div>
       </div>
       ${!items.length ? `<div class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">No campaigns yet.</div>`
         : cal.view === 'tabs' ? calTabView(items) : calMonthView(items)}
