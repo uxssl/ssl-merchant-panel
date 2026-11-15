@@ -9,7 +9,7 @@
 // =====================================================================
 const cal = { month: new Date(NOW.getFullYear(), NOW.getMonth(), 1), sel: null };
 const CAL_COLOR = { partner: '#295cab', merchant: '#eb6834' };
-const CAL_SOFT = { partner: 'background:#eef3fa;color:#1e4785;border-left:3px solid #295cab', merchant: 'background:#fdf0ea;color:#a8461f;border-left:3px solid #eb6834' };
+const CAL_SOFT = { partner: 'background:#e3ebf7;color:#1e4785', merchant: 'background:#fbe3d8;color:#a8461f' };
 const CAL_KIND = { partner: 'Partnership', merchant: 'My campaign' };
 const CAL_STATUS_CLS = { Ongoing: 'bg-emerald-50 text-emerald-700', Upcoming: 'bg-sky-50 text-sky-700', Completed: 'bg-slate-100 text-slate-500' };
 const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -38,10 +38,9 @@ function calTab(i, on) {
   const days = calDuration(i);
   return `
     <button type="button" role="tab" id="cal-tab-${i.id}" aria-selected="${on}" aria-controls="cal-panel" data-action="cal-select" data-value="${i.id}"
-      class="relative min-w-0 text-left rounded-lg border-l-4 px-3 py-2.5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${on ? 'bg-primary-600 text-white shadow-lg ring-2 ring-primary-600 ring-offset-2' : 'bg-white border border-slate-200 hover:border-slate-300 hover:shadow-sm'}"
-      style="border-left-color:${on ? '#173a6e' : CAL_COLOR[i.kind]}">
+      class="relative min-w-0 text-left rounded-lg border px-3 py-2.5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${on ? 'bg-primary-600 border-primary-600 text-white shadow-lg ring-2 ring-primary-600 ring-offset-2' : 'bg-white border-slate-200 hover:border-slate-300 hover:shadow-sm'}">
       <span class="flex items-start justify-between gap-2">
-        <span class="text-sm font-semibold leading-snug line-clamp-2 ${on ? 'text-white' : 'text-slate-900'}">${esc(i.name)}</span>
+        <span class="flex items-start gap-2 min-w-0"><span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${on ? 'ring-2 ring-white' : ''}" style="background:${CAL_COLOR[i.kind]}" title="${CAL_KIND[i.kind]}"></span><span class="text-sm font-semibold leading-snug line-clamp-2 ${on ? 'text-white' : 'text-slate-900'}">${esc(i.name)}</span></span>
         ${on ? ic('circle-check', 'w-4 h-4 shrink-0 text-white mt-0.5') : ''}
       </span>
       <span class="mt-2 flex items-center justify-between gap-2">
@@ -144,11 +143,10 @@ function calDetail(i) {
   const channels = i.kind === 'merchant' ? [...c.banks, ...c.mfs, ...c.ib].length : 0;
   return `
     <div id="cal-panel" role="tabpanel" aria-labelledby="cal-tab-${i.id}" class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-      <div class="h-1" style="background:${CAL_COLOR[i.kind]}"></div>
       <div class="p-5 space-y-5 flex-1">
         <div>
           <div class="flex items-center justify-between gap-2">
-            <p class="text-xs font-medium text-slate-500">${CAL_KIND[i.kind]}</p>
+            <p class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500"><span class="w-2 h-2 rounded-full" style="background:${CAL_COLOR[i.kind]}"></span>${CAL_KIND[i.kind]}</p>
             <span class="${STATUS_BADGE} ${CAL_STATUS_CLS[i.status]}">${i.status}</span>
           </div>
           <h2 class="mt-1 text-lg font-bold text-slate-900 leading-snug">${esc(i.name)}</h2>
