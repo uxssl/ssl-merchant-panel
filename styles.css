@@ -548,3 +548,11 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
   .cpn #cpn-stores .store .cpn-store-line{font-size:11.5px}
 }
 @media (max-width:767px){ .cpn #cpn-stores .store .cpn-exp{margin-top:0} }
+/* Inspector: actions stay pinned to the bottom while the content scrolls; tighter rows */
+.cpn .cpn-ins-body{padding-bottom:0}
+.cpn .cpn-ins-body .cpn-actions{position:sticky;bottom:0;margin-top:auto;padding:12px 0 16px;background:linear-gradient(to bottom,#ffffffe6,#fff 30%);border-top:1px solid #edf3f2;z-index:1}
+.cpn .cpn-ins-body>:last-child:not(.cpn-actions){margin-bottom:16px}
+.cpn .cpn-rows{gap:5px}
+.cpn .cpn-row{padding:7px 10px;border-radius:10px}
+.cpn .cpn-row-main b,.cpn .cpn-row-right b{font-size:12px}
+.cpn .cpn-row small{font-size:10px}
