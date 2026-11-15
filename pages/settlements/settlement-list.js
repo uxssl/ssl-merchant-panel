@@ -7,11 +7,11 @@ const SETTLE_ICON = { 'Paid': 'circle-check', 'Pending': 'clock', 'On Hold': 'ci
 const SETTLE_NOTE_CLS = { 'Paid': 'text-emerald-600', 'Pending': 'text-amber-600', 'On Hold': 'text-rose-600', 'Bounced': 'text-orange-700' };
 const settleNote = (x) => x.status === 'Paid' ? `Paid ${fmtBDT(x.paid)}` : x.status === 'Pending' ? `Scheduled ${fmtTime(x.date)}` : `Fwd ${fmtBDT(x.fwd)}`;
 
-// Relative days keep their date beside them: "Today (11th Nov 2026)".
+// Relative days keep their date beside them: "Today (11 Nov 2026)". No "th": it can't be shown small.
 function settleDayLabel(d) {
   const days = Math.round((startOfDay(NOW) - startOfDay(d)) / 864e5);
   const rel = days === 0 ? 'Today' : days === 1 ? 'Yesterday' : days === -1 ? 'Tomorrow' : '';
-  return rel ? `${rel} <span class="font-normal text-slate-400">(${fmtOrdinalDate(d)})</span>` : fmtDate(d);
+  return rel ? `${rel} <span class="font-normal text-slate-400">(${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()})</span>` : fmtDate(d);
 }
 
 function settleListItem(x) {

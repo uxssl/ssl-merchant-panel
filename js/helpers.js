@@ -15,9 +15,6 @@ const toDateInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.
 const fmtHM = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const fmtDate = (d) => `${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 const fmtShort = (d) => `${pad(d.getDate())} ${MONTHS[d.getMonth()]}`;
-// 1st, 2nd, 3rd, 4th … 11th–13th
-const ordinal = (n) => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-const fmtOrdinalDate = (d) => `${ordinal(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 const fmtTime = (d, withSeconds) => {
   const h = d.getHours();
   return `${pad(h % 12 || 12)}:${pad(d.getMinutes())}${withSeconds ? ':' + pad(d.getSeconds()) : ''} ${h >= 12 ? 'PM' : 'AM'}`;
