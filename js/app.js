@@ -780,11 +780,9 @@ const actions = {
     cal.month = step === 0 ? new Date(NOW.getFullYear(), NOW.getMonth(), 1) : new Date(cal.month.getFullYear(), cal.month.getMonth() + step, 1);
     render();
   },
-  'cal-view': (el) => { cal.view = el.dataset.value; render(); },
-  // A campaign tab or calendar bar: show that campaign in the Tab view.
+  // A campaign tab or calendar bar: select it and bring its dates into view.
   'cal-select': (el) => {
     cal.sel = el.dataset.value;
-    cal.view = 'tabs';
     const i = calendarItems().find(x => x.id === cal.sel);
     const mStart = cal.month, mEnd = endOfDay(new Date(mStart.getFullYear(), mStart.getMonth() + 1, 0));
     if (i && (i.end < mStart || i.start > mEnd)) cal.month = new Date(i.start.getFullYear(), i.start.getMonth(), 1);
