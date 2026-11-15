@@ -477,3 +477,11 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
   .cpn .toolbar [data-action="cpn-openall"]{grid-row:2;grid-column:2}
   .cpn .toolbar [data-action="cpn-reset"]{grid-row:2;grid-column:3;justify-self:stretch;padding:8px 10px;font-size:13px}
 }
+/* Phones: services open under the tapped store, with a label tying them to it */
+@media (max-width:767px){
+  .cpn #cpn-stores .service-rail{order:0;margin:-2px 0 4px}
+  .cpn .cpn-rail-label{display:flex;align-items:center;gap:6px;margin:0 0 8px 4px;font-size:12px;font-weight:700;color:#2c6fae}
+  .cpn .node,.cpn #cpn-rail{scroll-margin-top:76px}
+  .cpn .cpn-guide{order:-1}
+  .cpn .store.selected .store-card{background:#f3f8ff}
+}

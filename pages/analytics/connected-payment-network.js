@@ -227,6 +227,9 @@ function cpnInspector(d) {
   if (!ins) return '';
   const s = d.stores[cpn.sel];
   const dep = cpn.depth;
+  // On phones the columns stack, so the selected store's services open right under that store.
+  const phone = innerWidth < 768;
+  const rail = `<div class="service-rail${cpnEnter(3)}" id="cpn-rail" aria-live="polite">${phone ? `<p class="cpn-rail-label">${ic('corner-down-right', 'w-4 h-4')}${esc(s.name)} · channels, bank &amp; operations</p>` : ''}${cpnRail(s)}</div>`;
   const period = CPN_PERIODS.find(p => p.value === cpn.period).label.toLowerCase();
   let eyebrow, title, body;
   if (ins.kind === 'gateway' || ins.kind === 'merchant') {
@@ -303,6 +306,9 @@ function renderConnectedNetwork() {
   cpn.sel = Math.min(cpn.sel, d.stores.length - 1);
   const s = d.stores[cpn.sel];
   const dep = cpn.depth;
+  // On phones the columns stack, so the selected store's services open right under that store.
+  const phone = innerWidth < 768;
+  const rail = `<div class="service-rail${cpnEnter(3)}" id="cpn-rail" aria-live="polite">${phone ? `<p class="cpn-rail-label">${ic('corner-down-right', 'w-4 h-4')}${esc(s.name)} · channels, bank &amp; operations</p>` : ''}${cpnRail(s)}</div>`;
   const period = CPN_PERIODS.map(p => `<button type="button" data-action="cpn-period" data-value="${p.value}" aria-pressed="${cpn.period === p.value}" class="${cpn.period === p.value ? 'on' : ''}">${p.label}</button>`).join('');
   return `
     <div class="cpn">
@@ -352,8 +358,8 @@ function renderConnectedNetwork() {
             <div class="cpn-card-foot"><span>${d.stores.length} stores · top: ${esc([...d.stores].sort((a, b) => b.sales - a.sales)[0].name)}</span>${cpnInfo('merchant')}</div>
             ${cpnExp(dep >= 2, dep === 1)}
           </div>` : ''}
-          ${dep >= 2 ? `<div id="cpn-stores">${d.stores.map(cpnStoreNode).join('')}</div>` : ''}
-          ${dep >= 3 ? `<div class="service-rail${cpnEnter(3)}" id="cpn-rail" aria-live="polite">${cpnRail(s)}</div>` : ''}
+          ${dep >= 2 ? `<div id="cpn-stores">${d.stores.map((st, i) => cpnStoreNode(st, i) + (phone && dep >= 3 && i === cpn.sel ? rail : '')).join('')}</div>` : ''}
+          ${dep >= 3 && !phone ? rail : ''}
           ${dep < 3 ? `<div class="cpn-guide g${dep}">${ic(dep === 3 ? 'mouse-pointer-click' : 'arrow-left', 'w-5 h-5')}<span><strong>${CPN_GUIDE[dep][0]}</strong>${CPN_GUIDE[dep][1]}</span></div>` : ''}
         </div>
         ${cpnInspector(d)}
@@ -385,7 +391,13 @@ function mountConnectedNetwork() {
   let lastW = shell.clientWidth;
   cpnObserver = new ResizeObserver(() => { if (shell.clientWidth !== lastW) { lastW = shell.clientWidth; cpnLayout(); } });
   cpnObserver.observe(shell);
+  const opened = cpn.enter;
   cpnLayout();
+  // Phones: bring what just opened into view, since it may be below the fold.
+  if (innerWidth < 768 && opened) {
+    const target = opened === 3 ? document.getElementById(`cpn-store${cpn.sel}`) : opened === 2 ? document.getElementById('cpn-stores') : document.getElementById('cpn-merchant');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 function cpnLayout() {
