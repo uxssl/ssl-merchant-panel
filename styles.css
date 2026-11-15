@@ -318,10 +318,46 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
 .cpn .cpn-guide{position:absolute;z-index:2;display:flex;gap:10px;align-items:flex-start;max-width:300px;padding:12px 14px;border-radius:12px;background:#ffffffd9;border:1px dashed #9cc9c4;color:#4f7f8b;font-size:12px;line-height:1.5;animation:cpn-fade .5s ease-out both}
 .cpn .cpn-guide strong{display:block;color:#2c6f7c;font-size:13px}
 .cpn .cpn-guide svg{flex:none;color:#f0a73c;margin-top:2px}
-.cpn .cpn-guide.g0{left:340px;top:420px}
-.cpn .cpn-guide.g1{left:680px;top:420px}
 .cpn .cpn-guide.g2{left:1110px;top:400px}
 .cpn .cpn-guide.g3{left:382px;top:680px;width:264px}
+/* Gateway & merchant cards — redesigned: one header row, one stats row, one footer */
+.cpn .gateway,.cpn .merchant{width:270px;padding:18px;border-radius:20px;overflow:visible;transition:transform .2s,box-shadow .2s}
+.cpn .merchant{left:384px;width:270px}
+.cpn .gateway{background:linear-gradient(135deg,#1d4f8f 0%,#2369b0 55%,#2a86c4 100%);border:1px solid #3f8fc4;color:#fff;box-shadow:0 18px 40px #1d4f8f40,inset 0 1px 0 #ffffff30}
+.cpn .merchant{background:#fff;border:1px solid #d3e6e8;box-shadow:0 18px 40px #275a6a1f}
+.cpn .gateway.clickable:hover,.cpn .merchant.clickable:hover{transform:translateY(-3px)}
+.cpn .gateway:hover{box-shadow:0 24px 48px #1d4f8f55,inset 0 1px 0 #ffffff30}
+.cpn .cpn-card-top{display:flex;align-items:center;gap:12px}
+.cpn .cpn-logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}
+.cpn .gateway .cpn-logo{background:#ffffff22;border:1px solid #ffffff3a;color:#fff}
+.cpn .merchant .cpn-logo{background:#e9f2ff;color:#2861ad}
+.cpn .cpn-card-top .eyebrow{font-size:9.5px;letter-spacing:1.4px;white-space:nowrap}
+.cpn .gateway .cpn-card-top .eyebrow{color:#cfe3f5}
+.cpn .merchant .cpn-card-top .eyebrow{color:#5f91a2;opacity:1}
+.cpn .cpn-card-top h2{margin:2px 0 0;font-size:18px;letter-spacing:-.3px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpn .merchant .cpn-card-top h2{color:#132c47}
+.cpn .cpn-live{display:inline-flex;align-items:center;gap:4px;margin-left:6px;color:#9ff0c9;font-weight:800}
+.cpn .cpn-live i{width:6px;height:6px;border-radius:50%;background:#5ee0a8;box-shadow:0 0 0 3px #5ee0a833;animation:cpn-blink 1.6s ease-in-out infinite}
+@keyframes cpn-blink{50%{opacity:.35}}
+.cpn .cpn-card-stats{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;border-radius:13px;overflow:hidden}
+.cpn .cpn-card-stats div{padding:10px 12px}
+.cpn .cpn-card-stats div+div{border-left:1px solid}
+.cpn .gateway .cpn-card-stats{background:#ffffff17;border:1px solid #ffffff2b}
+.cpn .gateway .cpn-card-stats div+div{border-color:#ffffff2b}
+.cpn .merchant .cpn-card-stats{background:#f4f9fa;border:1px solid #e2eef0}
+.cpn .merchant .cpn-card-stats div+div{border-color:#e2eef0}
+.cpn .cpn-card-stats span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;opacity:.75}
+.cpn .merchant .cpn-card-stats span{color:#7d93a3;opacity:1}
+.cpn .cpn-card-stats b{display:block;margin-top:2px;font-size:18px;white-space:nowrap;letter-spacing:-.3px}
+.cpn .merchant .cpn-card-stats b{color:#18324c}
+.cpn .cpn-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;font-size:11px;opacity:.85}
+.cpn .cpn-card-foot>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cpn .merchant .cpn-card-foot{color:#6c8596;opacity:1}
+.cpn .cpn-card-foot .cpn-info{flex:none}
+.cpn .store-card{background:#fff;border:1px solid #d3e6e8;border-radius:20px;box-shadow:0 18px 40px #275a6a1f}
+.cpn .store.selected .store-card{border:2px solid #2a80c6;box-shadow:0 20px 44px #2a80c62e}
+.cpn .store.clickable:hover{transform:translateY(-3px)}
+.cpn .panel{border-radius:18px;box-shadow:0 14px 32px #275a6a17}
 /* Phones: the columns stack, the lines are hidden and the inspector sits under the toolbar. */
 @media (max-width:767px){
   .cpn .intro{flex-direction:column;align-items:stretch}
@@ -343,8 +379,8 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
 .cpn .intro>div:first-child{flex:1 1 420px;min-width:0}
 .cpn .intro p{max-width:640px}
 .cpn .cpn-guide{background:#fff;box-shadow:0 10px 24px #2a5f6a14}
-.cpn .cpn-guide.g0{left:360px;top:395px;max-width:380px;padding:16px 18px;font-size:14px}
-.cpn .cpn-guide.g0 strong{font-size:17px}
+.cpn .cpn-guide.g0,.cpn .cpn-guide.g1{max-width:340px;padding:16px 18px;font-size:14px}
+.cpn .cpn-guide.g0 strong,.cpn .cpn-guide.g1 strong{font-size:16px}
 .cpn .merchant .metric,.cpn .merchant .cpn-node-foot{margin-right:12px}
 @media (max-width:767px){
   .cpn .intro>div:first-child{flex:none}

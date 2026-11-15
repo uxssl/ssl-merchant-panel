@@ -17,7 +17,7 @@ const cpn = { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: 0,
 const CPN_W = 1600, CPN_H = 950;
 // What part of the board is on show at each depth (board units): x shifts the content to the
 // centre, y/h crop the height, so a half-open network has no empty space around it.
-const CPN_VIEWS = [{ x: 400, y: 265, h: 480 }, { x: 280, y: 265, h: 480 }, { x: 0, y: 0, h: CPN_H }, { x: 0, y: 0, h: CPN_H }];
+const CPN_VIEWS = [{ x: 400, y: 315, h: 330 }, { x: 260, y: 315, h: 330 }, { x: 0, y: 0, h: CPN_H }, { x: 0, y: 0, h: CPN_H }];
 const CPN_PERIODS = [{ value: '7d', label: '7 Days', days: 7 }, { value: '30d', label: '30 Days', days: 30 }];
 const CPN_RAILS = [
   { id: 'visa', name: 'VISA', logo: '<span class="visa">VISA</span>' },
@@ -268,22 +268,29 @@ function renderConnectedNetwork() {
           <svg class="connections" id="cpn-lines" viewBox="0 0 ${CPN_W} ${CPN_H}" aria-hidden="true"></svg>
           <div class="heading h1">01 / Gateway</div>
           ${dep >= 1 ? '<div class="heading h2">02 / Merchant</div>' : ''}${dep >= 2 ? '<div class="heading h3">03 / Connected Stores</div>' : ''}${dep >= 3 ? '<div class="heading h4">04 / Enabled Services &amp; Settlement</div>' : ''}
-          <div class="node island gateway clickable" id="cpn-gateway" data-action="cpn-open" data-value="1" tabindex="0" role="button" aria-expanded="${dep >= 1}" aria-label="${dep >= 1 ? 'Close' : 'Open'} the network">
-            <div class="eyebrow">Payment Gateway</div>
-            <div class="gateway-icon">${ic('server', 'w-10 h-10')}</div>
-            <h2>SSLCOMMERZ</h2>
-            <div class="cpn-gw-kpis"><div><span>Sales</span><b>${cpnMoney(d.total.sales)}</b></div><div><span>Success</span><b>${cpnPct(d.total.rate)}</b></div></div>
-            <div class="tiny-row"><span class="tiny">Gateway API</span><span class="tiny">Routing Engine</span>${cpnInfo('gateway')}</div>
+          <div class="node gateway clickable" id="cpn-gateway" data-action="cpn-open" data-value="1" tabindex="0" role="button" aria-expanded="${dep >= 1}" aria-label="${dep >= 1 ? 'Close' : 'Open'} the network">
+            <div class="cpn-card-top">
+              <div class="cpn-logo">${ic('server', 'w-6 h-6')}</div>
+              <div class="min-w-0"><div class="eyebrow">Gateway <span class="cpn-live"><i></i>Live</span></div><h2>SSLCOMMERZ</h2></div>
+            </div>
+            <div class="cpn-card-stats">
+              <div><span>Sales</span><b>${cpnMoney(d.total.sales)}</b></div>
+              <div><span>Success rate</span><b>${cpnPct(d.total.rate)}</b></div>
+            </div>
+            <div class="cpn-card-foot"><span>Secure routing</span>${cpnInfo('gateway')}</div>
             ${cpnExp(dep >= 1, dep === 0)}
           </div>
           ${dep >= 1 ? `
-          <div class="node island merchant clickable${cpnEnter(1)}" id="cpn-merchant" data-action="cpn-open" data-value="2" tabindex="0" role="button" aria-expanded="${dep >= 2}" aria-label="${dep >= 2 ? 'Close' : 'Open'} stores">
-            <div class="eyebrow" style="color:#5f91a2">Merchant Account</div>
-            <div class="merchant-header"><div class="merchant-logo">${ic('building-2', 'w-7 h-7')}</div><div><h2>${esc(MERCHANT_NAME)}</h2><span style="color:#7790a1;font-size:11px">${d.stores.length} stores · ${d.stores.filter(x => x.status === 'Active').length} active</span></div></div>
-            <div class="metric">Payments <b>${d.total.payments.toLocaleString()}</b></div>
-            <div class="metric">Average ticket <b>${cpnMoney(d.total.avg)}</b></div>
-            <div class="metric">Top store <b>${esc([...d.stores].sort((a, b) => b.sales - a.sales)[0].name)}</b></div>
-            <div class="cpn-node-foot">${cpnInfo('merchant')}</div>
+          <div class="node merchant clickable${cpnEnter(1)}" id="cpn-merchant" data-action="cpn-open" data-value="2" tabindex="0" role="button" aria-expanded="${dep >= 2}" aria-label="${dep >= 2 ? 'Close' : 'Open'} stores">
+            <div class="cpn-card-top">
+              <div class="cpn-logo">${ic('building-2', 'w-6 h-6')}</div>
+              <div class="min-w-0"><div class="eyebrow">Merchant</div><h2>${esc(MERCHANT_NAME)}</h2></div>
+            </div>
+            <div class="cpn-card-stats">
+              <div><span>Payments</span><b>${d.total.payments.toLocaleString()}</b></div>
+              <div><span>Avg. ticket</span><b>${cpnMoney(d.total.avg)}</b></div>
+            </div>
+            <div class="cpn-card-foot"><span>${d.stores.length} stores · top: ${esc([...d.stores].sort((a, b) => b.sales - a.sales)[0].name)}</span>${cpnInfo('merchant')}</div>
             ${cpnExp(dep >= 2, dep === 1)}
           </div>` : ''}
           ${dep >= 2 ? `<div id="cpn-stores">${d.stores.map(cpnStoreNode).join('')}</div>` : ''}
@@ -327,6 +334,16 @@ function cpnLayout() {
   const shell = document.getElementById('cpn-viewport'), board = document.getElementById('cpn-board');
   if (!shell || !board) return;
   if (innerWidth < 768) { board.style.transform = ''; shell.style.height = ''; return; }
+  // Gateway, merchant, their headings and the guide sit on one centre line (the middle store's).
+  const MID = 490, put = (el, top) => { if (el) el.style.top = `${Math.round(top)}px`; };
+  const gwEl = document.getElementById('cpn-gateway'), mEl = document.getElementById('cpn-merchant'), guide = board.querySelector('.cpn-guide');
+  put(gwEl, MID - gwEl.offsetHeight / 2); put(board.querySelector('.h1'), MID - gwEl.offsetHeight / 2 - 40);
+  if (mEl) { put(mEl, MID - mEl.offsetHeight / 2); put(board.querySelector('.h2'), MID - mEl.offsetHeight / 2 - 40); }
+  if (guide && cpn.depth < 2) {
+    const leftOf = cpn.depth === 0 ? gwEl : mEl;
+    guide.style.left = `${leftOf.offsetLeft + leftOf.offsetWidth + 56}px`;
+    put(guide, MID - guide.offsetHeight / 2);
+  }
   const scale = Math.min(1, shell.clientWidth / CPN_W);
   // Pan and grow from the previous view to this depth's view, like a camera following the click.
   const view = CPN_VIEWS[cpn.depth], from = cpn.view || view;
