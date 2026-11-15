@@ -358,6 +358,33 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
 .cpn .store.selected .store-card{border:2px solid #2a80c6;box-shadow:0 20px 44px #2a80c62e}
 .cpn .store.clickable:hover{transform:translateY(-3px)}
 .cpn .panel{border-radius:18px;box-shadow:0 14px 32px #275a6a17}
+/* Compact board: store cards share the card layout, panels are tighter */
+.cpn .store{width:290px}
+.cpn .store-card{padding:14px 16px}
+.cpn .store .cpn-logo{width:38px;height:38px;border-radius:11px;background:#eaf4ff;color:#286ac0}
+.cpn .store .cpn-card-top h2{font-size:15px;color:#132c47}
+.cpn .store .cpn-card-top .eyebrow{color:#6f8fa2}
+.cpn .cpn-status{display:inline-flex;align-items:center;gap:4px;margin-left:6px;color:#118f6e}
+.cpn .cpn-status i{width:6px;height:6px;border-radius:50%;background:#18ae80}
+.cpn .cpn-card-stats.three{grid-template-columns:1.35fr 1fr 1fr;margin-top:12px;background:#f4f9fa;border:1px solid #e2eef0}
+.cpn .cpn-card-stats.three div{padding:8px 10px}
+.cpn .cpn-card-stats.three div+div{border-color:#e2eef0}
+.cpn .store .cpn-card-stats span{color:#7d93a3;opacity:1;font-size:9px}
+.cpn .store .cpn-card-stats b{font-size:15px;color:#18324c}
+.cpn .store .cpn-card-foot{margin-top:11px;color:#6c8596;opacity:1}
+.cpn .store .cpn-exp{top:50%;margin-top:-17px}
+.cpn .panel{margin-bottom:12px}
+.cpn .panel-head{padding:10px 14px 9px}
+.cpn .panel-body{padding:10px 12px}
+.cpn .payment-grid{gap:7px}
+.cpn .method{min-height:62px;padding:7px 6px;gap:3px}
+.cpn .method-logo{height:20px;font-size:15px}
+.cpn .mastercard i{width:19px;height:19px}
+.cpn .modules{gap:7px}
+.cpn .mod{padding:8px 10px}
+.cpn .bank-card{padding:8px 10px}
+.cpn .bank-ico{width:40px;height:38px}
+.cpn .heading{font-size:10.5px}
 /* Phones: the columns stack, the lines are hidden and the inspector sits under the toolbar. */
 @media (max-width:767px){
   .cpn .intro{flex-direction:column;align-items:stretch}

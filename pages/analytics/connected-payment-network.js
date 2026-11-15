@@ -14,10 +14,10 @@ AN.network = '/analytics/connected-payment-network';
 // depth: how far the network is open — 0 gateway only, 1 + merchant, 2 + stores, 3 + the selected store's services.
 // enter: the level that just opened, so only its nodes and lines animate in.
 const cpn = { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: 0, enter: null };
-const CPN_W = 1600, CPN_H = 950;
+const CPN_W = 1600, CPN_H = 700;
 // What part of the board is on show at each depth (board units): x shifts the content to the
 // centre, y/h crop the height, so a half-open network has no empty space around it.
-const CPN_VIEWS = [{ x: 400, y: 315, h: 330 }, { x: 260, y: 315, h: 330 }, { x: 0, y: 0, h: CPN_H }, { x: 0, y: 0, h: CPN_H }];
+const CPN_VIEWS = [{ x: 400, y: 200, h: 330 }, { x: 260, y: 200, h: 330 }, { x: 0, y: 0, h: CPN_H }, { x: 0, y: 0, h: CPN_H }];
 const CPN_PERIODS = [{ value: '7d', label: '7 Days', days: 7 }, { value: '30d', label: '30 Days', days: 30 }];
 const CPN_RAILS = [
   { id: 'visa', name: 'VISA', logo: '<span class="visa">VISA</span>' },
@@ -104,18 +104,16 @@ function cpnStoreNode(s, i) {
   return `
     <div class="node store clickable ${on ? 'selected' : ''}${cpnEnter(2, i)}" data-store="${i}" data-share="${s.share.toFixed(2)}" id="cpn-store${i}" data-action="cpn-store" data-value="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="View ${esc(s.name)}">
       <div class="store-card">
-        <div class="store-top">
-          <div class="store-ico">${ic('store', 'w-[22px] h-[22px]')}</div>
-          <div><div class="store-title">${esc(s.name)}</div><div class="store-sub">${s.id} · ${esc(s.tag)}</div></div>
-          <span class="status">${s.status.toUpperCase()}</span>
+        <div class="cpn-card-top">
+          <div class="cpn-logo">${ic('store', 'w-5 h-5')}</div>
+          <div class="min-w-0"><div class="eyebrow">${esc(s.tag)} <span class="cpn-status"><i></i>${esc(s.status)}</span></div><h2>${esc(s.name)}</h2></div>
         </div>
-        <div class="cpn-kpis">
+        <div class="cpn-card-stats three">
           <div><span>Sales</span><b>${cpnMoney(s.sales)}</b></div>
           <div><span>Payments</span><b>${s.payments.toLocaleString()}</b></div>
           <div><span>Success</span><b>${cpnPct(s.rate)}</b></div>
         </div>
-        <div class="cpn-meter" title="${cpnPct(s.rate)} success rate"><i style="width:${s.rate}%"></i></div>
-        <div class="store-foot"><span>${count} rails · ${s.onHold ? 'settlement on hold' : '1 settlement bank'}</span>${cpnInfo('store')}</div>
+        <div class="cpn-card-foot"><span>${count} rails · ${s.onHold ? 'settlement on hold' : '1 bank'}</span>${cpnInfo('store')}</div>
       </div>
       ${cpnExp(on && cpn.depth >= 3, cpn.depth === 2 && i === cpn.sel)}
     </div>`;
@@ -295,8 +293,7 @@ function renderConnectedNetwork() {
           </div>` : ''}
           ${dep >= 2 ? `<div id="cpn-stores">${d.stores.map(cpnStoreNode).join('')}</div>` : ''}
           ${dep >= 3 ? `<div class="service-rail${cpnEnter(3)}" id="cpn-rail" aria-live="polite">${cpnRail(s)}</div>` : ''}
-          <div class="cpn-guide g${dep}">${ic(dep === 3 ? 'mouse-pointer-click' : 'arrow-left', 'w-5 h-5')}<span><strong>${CPN_GUIDE[dep][0]}</strong>${CPN_GUIDE[dep][1]}</span></div>
-          ${dep >= 3 ? `<div class="info-bar"><span><b>${esc(s.name)}</b> · ${esc(s.mid)} · ${cpnMoney(s.sales)} sales from ${s.payments.toLocaleString()} payments in the last ${CPN_PERIODS.find(p => p.value === cpn.period).label.toLowerCase()}</span><span>SSLCOMMERZ • Merchant → Store → Services</span></div>` : ''}
+          ${dep < 3 ? `<div class="cpn-guide g${dep}">${ic(dep === 3 ? 'mouse-pointer-click' : 'arrow-left', 'w-5 h-5')}<span><strong>${CPN_GUIDE[dep][0]}</strong>${CPN_GUIDE[dep][1]}</span></div>` : ''}
         </div>
         ${cpnInspector(d)}
       </div>
@@ -335,7 +332,16 @@ function cpnLayout() {
   if (!shell || !board) return;
   if (innerWidth < 768) { board.style.transform = ''; shell.style.height = ''; return; }
   // Gateway, merchant, their headings and the guide sit on one centre line (the middle store's).
-  const MID = 490, put = (el, top) => { if (el) el.style.top = `${Math.round(top)}px`; };
+  const MID = 365, put = (el, top) => { if (el) el.style.top = `${Math.round(top)}px`; };
+  const storeEls = [...board.querySelectorAll('.store')], rail = document.getElementById('cpn-rail');
+  let colTop = Infinity;
+  if (storeEls.length) {
+    const h = Math.max(...storeEls.map(el => el.offsetHeight)), gap = 26, top0 = MID - (storeEls.length * h + (storeEls.length - 1) * gap) / 2;
+    storeEls.forEach((el, i) => put(el, top0 + i * (h + gap)));
+    colTop = top0;
+  }
+  if (rail) { put(rail, MID - rail.offsetHeight / 2); colTop = Math.min(colTop, MID - rail.offsetHeight / 2); }
+  if (colTop < Infinity) { put(board.querySelector('.h3'), colTop - 34); put(board.querySelector('.h4'), colTop - 34); }
   const gwEl = document.getElementById('cpn-gateway'), mEl = document.getElementById('cpn-merchant'), guide = board.querySelector('.cpn-guide');
   put(gwEl, MID - gwEl.offsetHeight / 2); put(board.querySelector('.h1'), MID - gwEl.offsetHeight / 2 - 40);
   if (mEl) { put(mEl, MID - mEl.offsetHeight / 2); put(board.querySelector('.h2'), MID - mEl.offsetHeight / 2 - 40); }
