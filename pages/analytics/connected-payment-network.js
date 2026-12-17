@@ -13,11 +13,19 @@
 AN.network = '/analytics/connected-payment-network';
 // depth: how far the network is open — 0 gateway only, 1 + merchant, 2 + stores, 3 + the selected store's services.
 // enter: the level that just opened, so only its nodes and lines animate in.
-const cpn = { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: 0, enter: null };
+const cpn = { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: 0, enter: null, filter: 'all', limit: 10, scroll: 0 };
+// Up to this many stores fit the board as cards; a merchant with more gets one scrollable store list instead.
+const CPN_MAX_CARDS = 3;
+const CPN_PAGE = 10; // stores shown at a time on phones, where the list grows instead of scrolling
+const CPN_ROW_H = 52, CPN_LIST_HEAD = 92, CPN_LIST_FOOT = 40;
+const CPN_LIST_ROWS = 18.5; // the half row at the bottom hints that the list goes on
 const CPN_W = 1600, CPN_H = 700;
 // What part of the board is on show at each depth (board units): x shifts the content to the
 // centre, y/h crop the height, so a half-open network has no empty space around it.
 const CPN_VIEWS = [{ x: 400, y: 200, h: 330 }, { x: 260, y: 200, h: 330 }, { x: 0, y: 0, h: CPN_H }, { x: 0, y: 0, h: CPN_H }];
+// The same for the store list, which needs a taller board.
+const CPN_H_LIST = 1180, CPN_MID_LIST = 605;
+const CPN_VIEWS_LIST = [{ x: 400, y: CPN_MID_LIST - 165, h: 330 }, { x: 260, y: CPN_MID_LIST - 165, h: 330 }, { x: 0, y: 0, h: CPN_H_LIST }, { x: 0, y: 0, h: CPN_H_LIST }];
 const CPN_PERIODS = [{ value: '7d', label: '7 Days', days: 7 }, { value: '30d', label: '30 Days', days: 30 }];
 const CPN_RAILS = [
   { id: 'visa', name: 'VISA', logo: '<span class="visa">VISA</span>' },
@@ -58,12 +66,24 @@ function cpnDaily(list) {
   return out;
 }
 
+// Preview only: open the portal with ?stores=120 to see this page for a merchant with that many stores.
+// The mock payments are spread over them unevenly, so most have no sales, as on a real large account.
+const CPN_DEMO = Math.min(500, Number(new URLSearchParams(location.search).get('stores')) || 0);
+const CPN_DEMO_STORES = CPN_DEMO > STORES.length ? Array.from({ length: CPN_DEMO }, (_, i) => {
+  const areas = ['Banani', 'Uttara', 'Mirpur', 'Dhanmondi', 'Gulshan', 'Motijheel', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi', 'Barishal', 'Cumilla', 'Bogura'];
+  const kinds = ['Outlet', 'Online Shop', 'Express', 'Booking Desk', 'Hosted Checkout', 'App', 'Counter', 'Warehouse', 'Service Point', 'Demo', 'Kiosk'];
+  return { id: `demo_${i + 1}`, name: `${areas[i % areas.length]} ${kinds[i % kinds.length]}${i >= 143 ? ` ${i + 1}` : ''}`, base: STORES[i % STORES.length].id };
+}) : null;
+const cpnStoreList = () => CPN_DEMO_STORES || STORES;
+const cpnTxnStore = (t, i) => CPN_DEMO_STORES ? CPN_DEMO_STORES[Math.floor((((i * 7919) % 1000) / 1000) ** 2.4 * CPN_DEMO_STORES.length * 0.3)].id : t.store;
+
 function cpnData() {
   const from = cpnFrom();
-  const txns = TXNS.filter(t => t.date >= from);
-  const stores = STORES.map(s => {
-    const acc = ACCOUNT_STORES.find(a => a.id === s.id);
-    const profile = TXN_PROFILES[s.id];
+  const txns = TXNS.map((t, i) => CPN_DEMO_STORES ? { ...t, store: cpnTxnStore(t, i) } : t).filter(t => t.date >= from);
+  const stores = cpnStoreList().map(s => {
+    const base = s.base || s.id;
+    const acc = ACCOUNT_STORES.find(a => a.id === base);
+    const profile = TXN_PROFILES[base];
     const list = txns.filter(t => t.store === s.id);
     const rails = CPN_RAILS.map(r => {
       const state = (CPN_PENDING[s.id] || []).includes(r.name) ? 'pending' : profile.channels.includes(r.name) ? 'enabled' : 'disabled';
@@ -79,7 +99,7 @@ function cpnData() {
     const ongoing = [...PARTNER_CAMPAIGNS, ...MERCHANT_CAMPAIGNS].filter(c => c.status !== 'Canceled' && NOW >= c.start && NOW <= c.end && joinedStores(c).includes(s.id)).length;
     return {
       id: s.id, name: s.name, tag: CPN_STORE_TAG[acc.type] || acc.type, status: acc.status, mid: profile.mid, list, rails, ...cpnFigures(list),
-      bank: STORE_BANK[s.id], onHold: SETTLEMENT_DISABLED.has(s.id), escrow: profile.caps.Escrow,
+      base, bank: STORE_BANK[base], onHold: SETTLEMENT_DISABLED.has(base), escrow: profile.caps.Escrow,
       settle: { lastPaid, next, held, inPeriod: settles.filter(x => x.date >= from).length, recent: [...settles].sort((a, b) => b.date - a.date).slice(0, 4) }, ongoing,
       holds: TXNS.filter(t => t.escrow && !t.delivered && t.store === s.id).sort((a, b) => a.date - b.date),
       campaigns: [...PARTNER_CAMPAIGNS.map(c => ({ c, kind: 'partner' })), ...MERCHANT_CAMPAIGNS.map(c => ({ c, kind: 'merchant' }))]
@@ -88,8 +108,13 @@ function cpnData() {
   });
   const total = cpnFigures(txns);
   stores.forEach(s => { s.share = total.sales ? s.sales / total.sales * 100 : 0; });
-  return { stores, total, txns };
+  const many = stores.length > CPN_MAX_CARDS;
+  if (many) stores.sort((a, b) => b.sales - a.sales || b.payments - a.payments || a.name.localeCompare(b.name));
+  return { stores, total, txns, many };
 }
+
+const CPN_FILTERS = [['all', 'All', () => true], ['sales', 'With sales', s => s.sales > 0], ['none', 'No sales', s => !s.sales]];
+const cpnMatches = (s, v) => s.name.toLowerCase().includes(v) || s.id.includes(v);
 
 // ---------------------------------------------------------------- Board pieces
 
@@ -121,6 +146,38 @@ function cpnStoreNode(s, i) {
         <div class="cpn-card-foot"><span>${count} rails · ${s.onHold ? 'settlement on hold' : '1 bank'}</span>${cpnInfo('store')}</div>
       </div>
       ${cpnExp(on && cpn.depth >= 3, cpn.depth === 2 && i === cpn.sel)}
+    </div>`;
+}
+
+// Many stores: one compact row each, top sellers first, inside a list that scrolls on its own.
+function cpnStoreListHtml(d, rail, phone) {
+  const v = cpn.q.trim().toLowerCase();
+  const found = d.stores.map((s, i) => ({ s, i })).filter(({ s }) => !v || cpnMatches(s, v));
+  const keep = CPN_FILTERS.find(f => f[0] === cpn.filter)[2];
+  const rows = found.filter(({ s }) => keep(s));
+  const at = rows.findIndex(({ i }) => i === cpn.sel);
+  const shown = phone ? rows.slice(0, Math.max(cpn.limit, cpn.depth >= 3 ? at + 1 : 0)) : rows;
+  const long = d.stores.length > CPN_LIST_ROWS;
+  const height = CPN_LIST_HEAD + (long ? CPN_LIST_ROWS * CPN_ROW_H + CPN_LIST_FOOT : d.stores.length * CPN_ROW_H + 2);
+  return `
+    <div class="cpn-list${cpnEnter(2)}" id="cpn-list"${phone ? '' : ` data-h="${height}"`}>
+      <div class="cpn-list-head">
+        <div class="cpn-list-title"><strong>${v ? `${found.length} of ${d.stores.length}` : d.stores.length} stores</strong><span>Highest sales first</span></div>
+        <div class="cpn-chips" role="group" aria-label="Filter stores">${CPN_FILTERS.map(([id, label, fn]) => `<button type="button" id="cpn-filter-${id}" data-action="cpn-filter" data-value="${id}" aria-pressed="${cpn.filter === id}" class="${cpn.filter === id ? 'on' : ''}">${label} <b>${found.filter(({ s }) => fn(s)).length}</b></button>`).join('')}</div>
+      </div>
+      <div class="cpn-list-body" id="cpn-list-body">
+        ${shown.map(({ s, i }) => {
+          const on = i === cpn.sel && cpn.depth >= 3;
+          return `
+          <div class="cpn-srow ${on ? 'selected' : ''} ${s.sales ? '' : 'idle'}" id="cpn-store${i}" data-store="${i}" data-share="${s.share.toFixed(2)}" data-action="cpn-store" data-value="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="View ${esc(s.name)}">
+            <div class="cpn-srow-main"><b title="${esc(s.name)}">${esc(s.name)}</b><small>${s.onHold ? '<em>On hold</em>' : esc(s.tag)} · ${s.attempts ? `${s.payments.toLocaleString()} paid · ${cpnPct(s.rate)}` : 'no payments'}</small></div>
+            <div class="cpn-srow-sales"><b>${cpnMoney(s.sales)}</b><small>${cpnPct(s.share)} of sales</small></div>
+            <button type="button" class="cpn-srow-info" data-action="cpn-store-info" data-value="${i}" aria-label="Details for ${esc(s.name)}" title="Details">${ic('chart-no-axes-column', 'w-4 h-4')}</button>
+          </div>${on && phone ? rail : ''}`;
+        }).join('') || '<p class="cpn-list-empty">No store matches. Try another name or filter.</p>'}
+        ${shown.length < rows.length ? `<button type="button" class="cpn-more" id="cpn-more" data-action="cpn-more">Show ${Math.min(CPN_PAGE, rows.length - shown.length)} more · ${rows.length - shown.length} left</button>` : ''}
+      </div>
+      ${long && !phone ? `<button type="button" class="cpn-list-foot" id="cpn-list-foot" data-action="cpn-scroll"><span></span>${ic('chevron-down', 'w-4 h-4')}</button>` : ''}
     </div>`;
 }
 
@@ -169,6 +226,14 @@ function cpnSpark(daily) {
 
 const cpnStat = (label, value) => `<div class="cpn-stat"><span>${label}</span><b>${value}</b></div>`;
 const cpnBars = (rows) => `<div class="cpn-bars">${rows.map(r => `<div class="cpn-bar"><span class="cpn-bar-label">${esc(r.label)}</span><span class="cpn-bar-track"><i style="width:${r.pct}%;background:${r.color || '#37a9a2'}"></i></span><b>${cpnPct(r.pct)}</b></div>`).join('')}</div>`;
+
+// Share of sales per store; on large accounts the top ones, with the rest added up in one row.
+function cpnTopShares(stores) {
+  const rows = stores.map(x => ({ label: x.name, pct: x.share }));
+  if (rows.length <= 9) return rows;
+  const rest = rows.slice(8);
+  return [...rows.slice(0, 8), { label: `${rest.length} other stores`, pct: rest.reduce((n, x) => n + x.pct, 0), color: '#9aa9b3' }];
+}
 
 // A clickable row in an inspector list; opens the portal's own details drawer for the record.
 const cpnRow = (action, value, main, sub, right, rightSub = '') => `
@@ -241,7 +306,7 @@ function cpnInspector(d) {
     body = `
       <div class="cpn-stats">${cpnStat('Sales', cpnMoney(t.sales))}${cpnStat('Payments', t.payments.toLocaleString())}${cpnStat('Success rate', cpnPct(t.rate))}${cpnStat('Avg. ticket', cpnMoney(t.avg))}</div>
       <p class="cpn-sub">Share of sales by store · last ${period}</p>
-      ${cpnBars(d.stores.map(x => ({ label: x.name, pct: x.share })))}
+      ${cpnBars(cpnTopShares(d.stores))}
       <p class="cpn-sub">Daily sales</p>${cpnSpark(cpnDaily(d.txns))}
       <div class="cpn-actions"><button type="button" class="btn primary" data-action="cpn-txns" data-value="all">View all transactions</button></div>`;
   } else if (ins.kind === 'store') {
@@ -320,7 +385,8 @@ function renderConnectedNetwork() {
   const dep = cpn.depth;
   // On phones the columns stack, so the selected store's services open right under that store.
   const phone = innerWidth < 768;
-  const rail = `<div class="service-rail${cpnEnter(3)}" id="cpn-rail" aria-live="polite">${phone ? `<p class="cpn-rail-label">${ic('corner-down-right', 'w-4 h-4')}${esc(s.name)} · channels, bank &amp; operations</p>` : ''}${cpnRail(s)}</div>`;
+  // A long list can scroll or filter the selected store out of sight, so its services carry its name.
+  const rail = `<div class="service-rail${cpnEnter(3)}" id="cpn-rail" aria-live="polite">${phone ? `<p class="cpn-rail-label">${ic('corner-down-right', 'w-4 h-4')}${esc(s.name)} · channels, bank &amp; operations</p>` : d.many ? `<p class="cpn-rail-name">${ic('store', 'w-4 h-4')}${esc(s.name)}</p>` : ''}${cpnRail(s)}</div>`;
   const period = CPN_PERIODS.map(p => `<button type="button" data-action="cpn-period" data-value="${p.value}" aria-pressed="${cpn.period === p.value}" class="${cpn.period === p.value ? 'on' : ''}">${p.label}</button>`).join('');
   return `
     <div class="cpn" data-print-root>
@@ -346,8 +412,8 @@ function renderConnectedNetwork() {
       </div>
 
       <div class="board-shell" id="cpn-viewport">
-        <div class="board" id="cpn-board">
-          <svg class="connections" id="cpn-lines" viewBox="0 0 ${CPN_W} ${CPN_H}" aria-hidden="true"></svg>
+        <div class="board${d.many ? ' tall' : ''}" id="cpn-board">
+          <svg class="connections" id="cpn-lines" viewBox="0 0 ${CPN_W} ${d.many ? CPN_H_LIST : CPN_H}" aria-hidden="true"></svg>
           <div class="heading h1">01 / Gateway</div>
           ${dep >= 1 ? '<div class="heading h2">02 / Merchant</div>' : ''}${dep >= 2 ? '<div class="heading h3">03 / Connected Stores</div>' : ''}${dep >= 3 ? '<div class="heading h4">04 / Enabled Services &amp; Settlement</div>' : ''}
           <div class="node gateway clickable" id="cpn-gateway" data-action="cpn-open" data-value="1" tabindex="0" role="button" aria-expanded="${dep >= 1}" aria-label="${dep >= 1 ? 'Close' : 'Open'} the network">
@@ -375,7 +441,7 @@ function renderConnectedNetwork() {
             <div class="cpn-card-foot"><span>${d.stores.length} stores · top: ${esc([...d.stores].sort((a, b) => b.sales - a.sales)[0].name)}</span>${cpnInfo('merchant')}</div>
             ${cpnExp(dep >= 2, dep === 1)}
           </div>` : ''}
-          ${dep >= 2 ? `<div id="cpn-stores">${d.stores.map((st, i) => cpnStoreNode(st, i) + (phone && dep >= 3 && i === cpn.sel ? rail : '')).join('')}</div>` : ''}
+          ${dep >= 2 ? `<div id="cpn-stores">${d.many ? cpnStoreListHtml(d, rail, phone) : d.stores.map((st, i) => cpnStoreNode(st, i) + (phone && dep >= 3 && i === cpn.sel ? rail : '')).join('')}</div>` : ''}
           ${dep >= 3 && !phone ? rail : ''}
           ${dep < 3 ? `<div class="cpn-guide g${dep}">${ic(phone ? 'arrow-down' : 'arrow-left', 'w-5 h-5')}<span><strong>${CPN_GUIDE[dep][0]}</strong>${phone ? CPN_GUIDE_PHONE[dep] : CPN_GUIDE[dep][1]}</span></div>` : ''}
         </div>
@@ -410,6 +476,11 @@ function mountConnectedNetwork() {
   cpnObserver.observe(shell);
   const opened = cpn.enter;
   cpnLayout();
+  const body = document.getElementById('cpn-list-body');
+  if (body && innerWidth >= 768) {
+    let frame = 0;
+    body.addEventListener('scroll', () => { cpn.scroll = body.scrollTop; cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { cpnLines(); cpnListFoot(); }); }, { passive: true });
+  }
   // Phones: bring what just opened into view, since it may be below the fold.
   if (innerWidth < 768 && opened) {
     const target = opened === 3 ? document.getElementById(`cpn-store${cpn.sel}`) : opened === 2 ? document.getElementById('cpn-stores') : document.getElementById('cpn-merchant');
@@ -422,7 +493,8 @@ function cpnLayout() {
   if (!shell || !board) return;
   if (innerWidth < 768) { board.style.transform = ''; shell.style.height = ''; cpn.enter = null; return; }
   // Gateway, merchant, their headings and the guide sit on one centre line (the middle store's).
-  const MID = 365, put = (el, top) => { if (el) el.style.top = `${Math.round(top)}px`; };
+  const many = cpnStoreList().length > CPN_MAX_CARDS;
+  const MID = many ? CPN_MID_LIST : 365, put = (el, top) => { if (el) el.style.top = `${Math.round(top)}px`; };
   const storeEls = [...board.querySelectorAll('.store')], rail = document.getElementById('cpn-rail');
   let colTop = Infinity;
   if (storeEls.length) {
@@ -430,6 +502,20 @@ function cpnLayout() {
     storeEls.forEach((el, i) => put(el, top0 + i * (h + gap)));
     colTop = top0;
   }
+  const list = document.getElementById('cpn-list');
+  if (list) {
+    const h = Number(list.dataset.h), body = document.getElementById('cpn-list-body');
+    list.style.height = `${h}px`;
+    colTop = MID - h / 2;
+    put(list, colTop);
+    body.scrollTop = cpn.scroll;
+    // Previous / next can select a store outside the visible rows.
+    const row = cpn.reveal && document.getElementById(`cpn-store${cpn.sel}`);
+    if (row && (row.offsetTop < body.scrollTop || row.offsetTop + row.offsetHeight > body.scrollTop + body.clientHeight)) body.scrollTop = row.offsetTop - (body.clientHeight - row.offsetHeight) / 2;
+    cpn.scroll = body.scrollTop;
+    cpnListFoot();
+  }
+  cpn.reveal = false;
   if (rail) { put(rail, MID - rail.offsetHeight / 2); colTop = Math.min(colTop, MID - rail.offsetHeight / 2); }
   if (colTop < Infinity) { put(board.querySelector('.h3'), colTop - 34); put(board.querySelector('.h4'), colTop - 34); }
   const gwEl = document.getElementById('cpn-gateway'), mEl = document.getElementById('cpn-merchant'), guide = board.querySelector('.cpn-guide');
@@ -440,9 +526,15 @@ function cpnLayout() {
     guide.style.left = `${leftOf.offsetLeft + leftOf.offsetWidth + 56}px`;
     put(guide, MID - guide.offsetHeight / 2);
   }
+  if (guide && many && cpn.depth === 2) put(guide, MID - guide.offsetHeight / 2);
   const scale = Math.min(1, shell.clientWidth / CPN_W);
   // Pan and grow from the previous view to this depth's view, like a camera following the click.
-  const view = CPN_VIEWS[cpn.depth], from = cpn.view || view;
+  let view = (many ? CPN_VIEWS_LIST : CPN_VIEWS)[cpn.depth];
+  if (list) { // a short list needs less of the tall board
+    const h = Math.max(CPN_H, Number(list.dataset.h) + 88);
+    view = { x: 0, y: MID - h / 2, h };
+  }
+  const from = cpn.view || view;
   const apply = (v) => { board.style.transform = `translate(${v.x * scale}px, ${-v.y * scale}px) scale(${scale})`; shell.style.height = `${Math.ceil(v.h * scale)}px`; };
   if (from !== view) {
     board.style.transition = shell.style.transition = 'none';
@@ -452,7 +544,26 @@ function cpnLayout() {
   }
   apply(view);
   cpn.view = view;
+  cpnLines();
+  cpn.enter = null; // animate a level only once, when it opens
+}
 
+// Bottom bar of the store list: how many stores are still below, or the way back up at the end.
+function cpnListFoot() {
+  const foot = document.getElementById('cpn-list-foot'), body = document.getElementById('cpn-list-body');
+  if (!foot) return;
+  const rows = body.querySelectorAll('.cpn-srow').length;
+  const left = Math.max(0, rows - Math.floor((body.scrollTop + body.clientHeight + 2) / CPN_ROW_H));
+  foot.hidden = body.scrollHeight <= body.clientHeight + 2;
+  foot.classList.toggle('end', !left);
+  foot.firstElementChild.textContent = left ? `Scroll for ${left} more store${left === 1 ? '' : 's'}` : `All ${rows} shown · Back to top`;
+}
+
+// Draws the connections; runs again while a long store list scrolls, so lines follow its visible rows.
+function cpnLines() {
+  const board = document.getElementById('cpn-board');
+  if (!board) return;
+  const list = document.getElementById('cpn-list'), body = document.getElementById('cpn-list-body');
   const at = (id, side) => { const p = cpnPos(document.getElementById(id), board); return { x: side === 'right' ? p.x + p.w : p.x, y: p.y + p.h / 2 }; };
   const curve = (a, b) => { const mid = a.x + (b.x - a.x) * 0.47; return `M ${a.x} ${a.y} C ${mid} ${a.y}, ${mid} ${b.y}, ${b.x} ${b.y}`; };
   const dots = (d, n, dur) => Array.from({ length: n }, (_, k) => `<circle r="4.5" class="cpn-dot"><animateMotion dur="${dur}s" begin="${-k * dur / n}s" repeatCount="indefinite" path="${d}"/></circle>`).join('');
@@ -466,29 +577,47 @@ function cpnLayout() {
   }
   if (dep >= 2) {
     const merchantR = at('cpn-merchant', 'right');
-    board.querySelectorAll('.store').forEach((el, i) => {
+    if (list) {
+      // Shares are small with many stores, so thickness is relative to the top seller.
+      const most = Math.max(...[...body.querySelectorAll('.cpn-srow')].map(el => Number(el.dataset.share)), 1);
+      const x = list.offsetLeft, top = cpnPos(body, board).y;
+      body.querySelectorAll('.cpn-srow').forEach((el) => {
+        const y = el.offsetTop + el.offsetHeight / 2 - body.scrollTop;
+        if (y < 4 || y > body.clientHeight - 4) return;
+        const i = Number(el.dataset.store), share = Number(el.dataset.share), d = curve(merchantR, { x, y: top + y });
+        const cls = i === cpn.sel && dep >= 3 ? 'active' : share && (cpn.all || dep === 2) ? 'main' : 'inactive';
+        const width = cls === 'inactive' ? 1.5 : 1.5 + share / most * 8;
+        out += `<path id="cpn-edge${i}" class="edge ${cls}${cpn.enter === 2 ? ' cpn-draw' : ''}" d="${d}" style="stroke-width:${width.toFixed(1)}px"/>`;
+        if (cls !== 'inactive') out += dots(d, 2, 2.2);
+      });
+    } else board.querySelectorAll('.store').forEach((el, i) => {
       const b = at(el.id, 'left'), d = curve(merchantR, b);
       const share = Number(el.dataset.share);
       const width = (2 + share / 100 * 10).toFixed(1);
       const cls = i === cpn.sel && dep >= 3 ? 'active' : cpn.all || dep === 2 ? 'main' : 'inactive';
-      out += `<path id="cpn-edge${i}" class="edge ${cls}${fresh(2, i)}" d="${d}" style="stroke-width:${cls === 'inactive' ? Math.max(2, width / 2) : width}px"/>`;
+      out += `<path id="cpn-edge${i}" class="edge ${cls}${cpn.enter === 2 ? ' cpn-draw' : ''}" d="${d}" style="animation-delay:${i * 90}ms;stroke-width:${cls === 'inactive' ? Math.max(2, width / 2) : width}px"/>`;
       const mx = (merchantR.x + b.x) / 2, my = (merchantR.y + b.y) / 2;
       out += `<g class="cpn-edge-label${fresh(2, i)}"><rect x="${mx - 24}" y="${my - 12}" width="48" height="24" rx="12"/><text x="${mx}" y="${my + 4}" text-anchor="middle">${cpnPct(share)}</text></g>`;
       if ((i === cpn.sel && dep >= 3) || cpn.all || dep === 2) out += dots(d, 2, 2.2);
     });
   }
   if (dep >= 3) {
-    const start = at(`cpn-store${cpn.sel}`, 'right');
+    const row = document.getElementById(`cpn-store${cpn.sel}`);
+    let start;
+    if (list) {
+      // Scrolled out of view: leave from the edge it went past. Filtered out: from the middle.
+      const y = row ? row.offsetTop + row.offsetHeight / 2 - body.scrollTop : body.clientHeight / 2;
+      start = { x: list.offsetLeft + list.offsetWidth, y: cpnPos(body, board).y + Math.max(14, Math.min(body.clientHeight - 14, y)) };
+    } else start = at(row.id, 'right');
     ['cpn-payments', 'cpn-banks', 'cpn-modules'].forEach((id, k) => { const d = curve(start, at(id, 'left')); out += `<path class="edge active${fresh(3, k)}" d="${d}"/>${dots(d, 2, 1.8)}`; });
     out += `<circle class="junction" cx="${start.x}" cy="${start.y}" r="7"/>`;
   }
   document.getElementById('cpn-lines').innerHTML = out;
-  cpn.enter = null; // animate a level only once, when it opens
 }
 
 // Hovering a store previews its route.
 document.addEventListener('mouseover', (e) => {
-  const st = e.target.closest?.('.cpn .store');
+  const st = e.target.closest?.('.cpn [data-store]');
   document.querySelectorAll('.cpn .edge.preview').forEach(p => { if (!st || p.id !== `cpn-edge${st.dataset.store}`) p.classList.remove('preview'); });
   if (st) document.getElementById(`cpn-edge${st.dataset.store}`)?.classList.add('preview');
 });
@@ -496,15 +625,21 @@ document.addEventListener('mouseover', (e) => {
 function cpnSearch(q) {
   cpn.q = q;
   const v = q.trim().toLowerCase();
+  if (cpnStoreList().length > CPN_MAX_CARDS) { // long list: narrow it down rather than jump to the first match
+    if (cpn.depth < 2) { cpn.enter = 2; cpn.depth = 2; }
+    cpn.filter = 'all'; cpn.limit = CPN_PAGE; cpn.scroll = 0;
+    render();
+    return;
+  }
   if (!v) return;
-  const i = STORES.findIndex(s => s.name.toLowerCase().includes(v) || s.id.includes(v));
+  const i = STORES.findIndex(s => cpnMatches(s, v));
   if (i >= 0 && (i !== cpn.sel || cpn.depth < 3)) { cpn.enter = cpn.depth < 3 ? (cpn.depth < 2 ? 2 : 3) : null; cpn.sel = i; cpn.all = false; cpn.depth = 3; if (cpn.inspect && ['rail', 'bank', 'store'].includes(cpn.inspect.kind)) cpn.inspect = { kind: 'store' }; render(); }
 }
 
 // Open the transaction list filtered to this store (and channel) for the same period.
 function cpnOpenTxns(method) {
   const s = txnState('all');
-  const store = STORES[cpn.sel].id;
+  const store = cpnData().stores[cpn.sel].base;
   setStores(method === 'all' ? [] : [store]);
   Object.assign(s, { method: method && method !== 'all' ? method : 'all', range: makeRange(cpn.period), page: 1 });
   s.applied = snapshotFilters(s);

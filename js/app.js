@@ -832,15 +832,36 @@ const actions = {
     render();
   },
   'cpn-step': (el) => {
-    const n = STORES.length;
+    const n = cpnStoreList().length;
     cpn.enter = cpn.depth < 2 ? 2 : 3;
     cpn.sel = (cpn.sel + Number(el.dataset.value) + n) % n; cpn.all = false; cpn.depth = 3;
+    cpn.reveal = true; cpn.q = ''; cpn.filter = 'all';
     if (cpn.inspect?.kind === 'rail' || cpn.inspect?.kind === 'bank') cpn.inspect = { kind: 'store' };
     render();
   },
   'cpn-all': () => { cpn.all = !cpn.all; if (cpn.all && cpn.depth < 2) { cpn.enter = cpn.depth + 1; cpn.depth = 2; } render(); },
-  'cpn-reset': () => { Object.assign(cpn, { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: 0, enter: null }); render(); },
-  'cpn-period': (el) => { cpn.period = el.dataset.value; render(); },
+  'cpn-reset': () => { Object.assign(cpn, { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: 0, enter: null, filter: 'all', limit: CPN_PAGE, scroll: 0 }); render(); },
+  'cpn-period': (el) => {
+    const id = cpnData().stores[cpn.sel].id;
+    cpn.period = el.dataset.value;
+    cpn.sel = cpnData().stores.findIndex(s => s.id === id); // long lists are sorted by the period's sales
+    cpn.reveal = true;
+    render();
+  },
+  'cpn-filter': (el) => { cpn.filter = el.dataset.value; cpn.limit = CPN_PAGE; cpn.scroll = 0; render(); },
+  'cpn-scroll': (el) => {
+    const body = $('#cpn-list-body');
+    body.scrollTo({ top: el.classList.contains('end') ? 0 : body.scrollTop + body.clientHeight - CPN_ROW_H, behavior: 'smooth' });
+  },
+  'cpn-more': () => { cpn.limit += CPN_PAGE; render(); },
+  'cpn-store-info': (el) => {
+    const i = Number(el.dataset.value);
+    const same = cpn.inspect?.kind === 'store' && i === cpn.sel;
+    if (cpn.depth < 3 || i !== cpn.sel) cpn.enter = 3;
+    cpn.sel = i; cpn.depth = 3; cpn.all = false;
+    cpn.inspect = same ? null : { kind: 'store' };
+    render();
+  },
   'cpn-inspect': (el) => {
     const { kind, value } = el.dataset;
     const same = cpn.inspect && cpn.inspect.kind === kind && cpn.inspect.value === value;

@@ -580,3 +580,50 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
   .cpn .toolbar .cpn-seg button{padding:0 8px;font-size:12.5px}
   .cpn .cpn-brand img{height:20px}
 }
+/* Connected Payment Network: merchants with many stores get one scrollable list instead of a card each */
+@media (min-width:768px){ .cpn .board.tall{height:1180px} }
+.cpn .cpn-list{position:absolute;left:742px;width:310px;z-index:3;display:flex;flex-direction:column;background:#fff;border:1px solid #d3e6e8;border-radius:20px;box-shadow:0 18px 40px #275a6a1f;overflow:hidden}
+.cpn .cpn-list-head{flex:none;padding:13px 14px 11px;border-bottom:1px solid #edf3f2}
+.cpn .cpn-list-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.cpn .cpn-list-title strong{font-size:15px;color:#132c47}
+.cpn .cpn-list-title span{font-size:12px;color:#69829b}
+.cpn .cpn-chips{display:flex;gap:6px;margin-top:9px}
+.cpn .cpn-chips button{border:1px solid #dce8ec;background:#fff;color:#4f6b80;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.cpn .cpn-chips button:hover{background:#f4f9fa}
+.cpn .cpn-chips button.on{background:#e9f2ff;border-color:#a9c8ec;color:#245fa9}
+.cpn .cpn-list-body{position:relative;flex:1;min-height:0;overflow-y:auto}
+/* Styled so it stays visible: macOS hides the default scrollbar until you scroll. */
+.cpn .cpn-list-body::-webkit-scrollbar{width:12px}
+.cpn .cpn-list-body::-webkit-scrollbar-track{background:#f1f6f8}
+.cpn .cpn-list-body::-webkit-scrollbar-thumb{background:#9fb9c4;border:3px solid #f1f6f8;border-radius:12px;min-height:44px}
+.cpn .cpn-list-body::-webkit-scrollbar-thumb:hover{background:#6f93a3}
+.cpn .cpn-list-foot{flex:none;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border:0;border-top:1px solid #dfeaee;background:#f4f9fd;color:#245fa9;font-size:13px;font-weight:600}
+.cpn .cpn-list-foot[hidden]{display:none}
+.cpn .cpn-list-foot:hover{background:#e7f2fb}
+.cpn .cpn-list-foot::before{content:'';position:absolute;left:0;right:12px;bottom:100%;height:34px;background:linear-gradient(to top,#fff,#ffffff00);pointer-events:none}
+.cpn .cpn-list-foot.end::before{display:none}
+.cpn .cpn-list-foot.end svg{transform:rotate(180deg)}
+.cpn .cpn-srow{display:flex;align-items:center;gap:6px;height:52px;padding:0 4px 0 14px;border-bottom:1px solid #f0f5f6;cursor:pointer;outline:0;transition:background .15s}
+.cpn .cpn-srow:hover{background:#f4f9fa}
+.cpn .cpn-srow.selected{background:#eaf3fd}
+.cpn .cpn-srow:focus-visible{box-shadow:inset 0 0 0 2px #2e83db}
+.cpn .cpn-srow-main{flex:1;min-width:0}
+.cpn .cpn-srow b{display:block;font-size:14px;font-weight:700;color:#132c47;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpn .cpn-srow small{display:block;margin-top:2px;font-size:12px;color:#69829b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpn .cpn-srow small em{font-style:normal;color:#a8691a}
+.cpn .cpn-srow-sales{flex:none;text-align:right}
+.cpn .cpn-srow.idle .cpn-srow-main b,.cpn .cpn-srow.idle .cpn-srow-sales b{font-weight:600;color:#5c7689}
+.cpn .cpn-srow-info{flex:none;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#7e8b9b}
+.cpn .cpn-srow-info:hover{background:#e2edf6;color:#245fa9}
+.cpn .cpn-list-empty{margin:0;padding:28px 18px;text-align:center;font-size:13px;color:#69829b}
+.cpn .cpn-more{display:block;width:100%;border:0;background:#f7fbfb;color:#245fa9;font-size:13px;font-weight:600;padding:13px}
+.cpn .cpn-rail-name{display:flex;align-items:center;gap:7px;margin:0 0 9px 2px;font-size:14px;font-weight:700;color:#245fa9}
+@media (max-width:767px){
+  .cpn .cpn-list{position:static;width:auto;border-radius:16px}
+  .cpn .cpn-list-body{overflow:visible}
+  .cpn .cpn-list .cpn-srow{height:58px;padding-right:10px}
+  .cpn .cpn-chips button{padding:7px 11px;font-size:12px}
+  .cpn .cpn-srow{scroll-margin-top:76px}
+  .cpn .cpn-srow-info{width:40px;height:40px}
+  .cpn .cpn-list .service-rail{padding:12px 10px 2px;background:#f7fbfb;border-bottom:1px solid #edf3f2}
+}
