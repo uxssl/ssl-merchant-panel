@@ -100,7 +100,8 @@ function cpnData() {
     const ongoing = [...PARTNER_CAMPAIGNS, ...MERCHANT_CAMPAIGNS].filter(c => c.status !== 'Canceled' && NOW >= c.start && NOW <= c.end && joinedStores(c).includes(s.id)).length;
     return {
       id: s.id, name: s.name, tag: CPN_STORE_TAG[acc.type] || acc.type, status: acc.status, mid: profile.mid, list, rails, ...cpnFigures(list),
-      base, bank: STORE_BANK[base], onHold: SETTLEMENT_DISABLED.has(base), escrow: profile.caps.Escrow,
+      // The 120 demo stores copy three real ones; only Gulshan's copies are on hold, so most of the list stays normal.
+      base, bank: STORE_BANK[base], onHold: s.base ? base === 'abc_gulshan' : SETTLEMENT_DISABLED.has(base), escrow: profile.caps.Escrow,
       settle: { lastPaid, next, held, inPeriod: settles.filter(x => x.date >= from).length, recent: [...settles].sort((a, b) => b.date - a.date).slice(0, 4) }, ongoing,
       holds: TXNS.filter(t => t.escrow && !t.delivered && t.store === s.id).sort((a, b) => a.date - b.date),
       campaigns: [...PARTNER_CAMPAIGNS.map(c => ({ c, kind: 'partner' })), ...MERCHANT_CAMPAIGNS.map(c => ({ c, kind: 'merchant' }))]

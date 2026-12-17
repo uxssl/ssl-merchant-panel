@@ -198,25 +198,24 @@ function renderHeader() {
 const settlementOffStores = () => ACCOUNT_STORES.filter(st => st.status === 'Active' && SETTLEMENT_DISABLED.has(st.id));
 
 // Portal-wide alert: some stores still take payments but SSL has switched their settlement off.
-// It says how many; "View stores" lists them in a side panel.
+// One store is named in the title, more are counted; "View stores" lists them in a side panel.
 // `stacked` (Settlement Report and Settlements) leaves the spacing to the banner group it sits in.
 // Closing it hides it for 2 minutes on every page.
 function settlementBanner(stacked = false) {
   const off = settlementOffStores();
   if (!off.length || alertSnoozed('settlement-disabled')) return '';
-  const total = ACCOUNT_STORES.filter(st => st.status === 'Active').length;
-  const others = total - off.length;
-  const title = others ? `Settlement is off for ${off.length} of your ${total} stores`
-    : total === 1 ? 'Settlement is off for your store' : `Settlement is off for all ${total} of your stores`;
-  // One or two stores are named here; more than that would bury the message, so the panel names them.
-  const names = off.length > 2 ? 'These stores' : off.map(st => `<span class="font-medium">${esc(st.name)}</span>`).join(' and ');
+  const one = off.length === 1;
+  const all = off.length === ACCOUNT_STORES.filter(st => st.status === 'Active').length;
+  const title = `Settlement is off for ${all ? (one ? 'your store' : 'all your stores') : one ? esc(off[0].name) : `${off.length} stores`}`;
+  // Two stores are named under the title; more than that would bury the message, so the panel names them.
+  const names = one ? 'This store' : off.length > 2 ? 'These stores' : off.map(st => `<span class="font-medium">${esc(st.name)}</span>`).join(' and ');
   const btn = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded shadow-sm hover:bg-slate-50';
   return `
     <div role="alert" class="${stacked ? '' : 'mb-3 '}flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
       ${ic('circle-alert', 'w-4 h-4 shrink-0 text-rose-600')}
       <p class="flex-1 min-w-[220px] text-xs text-rose-800">
         <span class="block text-sm font-semibold text-rose-900">${title}</span>
-        ${names} still accept${off.length === 1 ? 's' : ''} payments, but they won't be paid out until your KAM turns settlement on again.${others ? ` Your other ${others === 1 ? 'store is' : `${others} stores are`} not affected.` : ''}
+        ${names} still ${one ? 'takes' : 'take'} payments, but the money won't be paid out until your KAM turns settlement on.${all ? '' : ' Your other stores are not affected.'}
       </p>
       <div class="flex flex-wrap gap-2">
         <button data-action="settlement-off" aria-haspopup="dialog" class="${btn}">${ic('store', 'w-3.5 h-3.5')}View store${off.length > 1 ? 's' : ''}</button>
@@ -226,35 +225,26 @@ function settlementBanner(stacked = false) {
     </div>`;
 }
 
-// Side panel behind "View stores": which stores are off, since when, and what is waiting to be paid out.
+// Side panel behind "View stores", laid out like Key Contact Details: one numbered section per store
+// with since when it is off and what is waiting to be paid out.
 function settlementOffDrawer() {
-  const off = settlementOffStores();
-  const total = ACCOUNT_STORES.filter(st => st.status === 'Active').length;
-  const row = (st) => {
+  const store = (st, i) => {
     const since = SETTLEMENT_DISABLED.get(st.id);
     const txns = TXNS.filter(t => t.store === st.id && ['success', 'refunded'].includes(t.status) && t.date >= since);
-    const waiting = txns.reduce((n, t) => n + t.amount - t.fee, 0);
-    return `
-      <li class="flex items-start justify-between gap-4 px-4 py-3">
-        <div class="min-w-0">
-          <p class="text-sm font-medium text-slate-900">${esc(st.name)}</p>
-          <p class="font-mono text-[11px] text-slate-500">${st.id}</p>
-          <p class="mt-1 text-xs text-slate-600">Off since ${fmtDate(since)}</p>
-        </div>
-        <div class="shrink-0 text-right">
-          <p class="text-sm font-semibold text-slate-900 tabular-nums">${st.currency === 'BDT' ? fmtBDT(waiting) : `${st.currency} ${fmtAmt(waiting)}`}</p>
-          <p class="text-xs text-slate-500">${txns.length ? `${plural(txns.length, 'payment')} waiting` : 'No payments waiting'}</p>
-        </div>
-      </li>`;
+    const held = txns.reduce((n, t) => n + t.amount - t.fee, 0);
+    return section(`${i + 1}. ${esc(st.name)}`, `
+      <p class="text-sm text-slate-500 -mt-1 mb-3 flex items-start gap-2">${ic(storeTypeIcon(st.type), 'w-5 h-5 mt-0.5 shrink-0 portal-icon-muted')}Off since ${fmtDate(since)}. Customers can still pay.</p>
+      ${kvGrid([
+        kv('Money held', st.currency === 'BDT' ? fmtBDT(held) : `${st.currency} ${fmtAmt(held)}`),
+        kv('Payments waiting', txns.length.toLocaleString()),
+        kv('Store ID', st.id),
+      ])}`);
   };
   return drawerShell({
-    fit: true,
     title: 'Stores with settlement off',
-    sub: `<span>${off.length} of your ${plural(total, 'store')}</span>`,
-    body: `
-      <p class="text-sm text-slate-600">Customers can still pay at ${off.length === 1 ? 'this store' : 'these stores'}. The money is held and paid out after your KAM turns settlement on again.</p>
-      <ul class="rounded-lg border border-slate-200 divide-y divide-slate-100">${off.map(row).join('')}</ul>
-      <p class="text-xs text-slate-500">Amounts are after gateway fees, before refunds and chargebacks.</p>`,
+    sub: '<span>Money is held until your KAM turns settlement on</span>',
+    body: `${settlementOffStores().map(store).join('')}
+      <p class="text-xs text-slate-500">Money held is after gateway fees, before refunds and chargebacks.</p>`,
     footer: `<button data-action="close-drawer" class="${BTN_SECONDARY}">Close</button><button data-action="open-contacts" class="${BTN_PRIMARY}">${ic('headset', 'w-4 h-4')}Contact KAM</button>`,
   });
 }
