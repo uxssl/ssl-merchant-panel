@@ -627,3 +627,4 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
   .cpn .cpn-srow-info{width:40px;height:40px}
   .cpn .cpn-list .service-rail{padding:12px 10px 2px;background:#f7fbfb;border-bottom:1px solid #edf3f2}
 }
+@media (min-width:768px){ .cpn .cpn-inspector{bottom:auto;max-height:calc(100% - 28px)} }

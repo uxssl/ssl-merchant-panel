@@ -66,9 +66,9 @@ function cpnDaily(list) {
   return out;
 }
 
-// Preview only: open the portal with ?stores=120 to see this page for a merchant with that many stores.
+// Demo data: this page shows a merchant with 120 stores; ?stores=3 shows the portal's own three as cards.
 // The mock payments are spread over them unevenly, so most have no sales, as on a real large account.
-const CPN_DEMO = Math.min(500, Number(new URLSearchParams(location.search).get('stores')) || 0);
+const CPN_DEMO = Math.min(500, Number(new URLSearchParams(location.search).get('stores') ?? 120) || 0);
 const CPN_DEMO_STORES = CPN_DEMO > STORES.length ? Array.from({ length: CPN_DEMO }, (_, i) => {
   const areas = ['Banani', 'Uttara', 'Mirpur', 'Dhanmondi', 'Gulshan', 'Motijheel', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi', 'Barishal', 'Cumilla', 'Bogura'];
   const kinds = ['Outlet', 'Online Shop', 'Express', 'Booking Desk', 'Hosted Checkout', 'App', 'Counter', 'Warehouse', 'Service Point', 'Demo', 'Kiosk'];
@@ -214,6 +214,7 @@ function cpnRail(s) {
 
 // Daily sales as small bars, with the busiest day called out.
 function cpnSpark(daily) {
+  if (!daily.some(Boolean)) return '<p class="cpn-note">No sales in this period.</p>';
   const max = Math.max(...daily, 1);
   const best = daily.indexOf(Math.max(...daily));
   const w = 100 / daily.length;
@@ -491,7 +492,7 @@ function mountConnectedNetwork() {
 function cpnLayout() {
   const shell = document.getElementById('cpn-viewport'), board = document.getElementById('cpn-board');
   if (!shell || !board) return;
-  if (innerWidth < 768) { board.style.transform = ''; shell.style.height = ''; cpn.enter = null; return; }
+  if (innerWidth < 768) { board.style.transform = ''; shell.style.height = ''; shell.querySelector('.cpn-inspector')?.style.removeProperty('top'); cpn.enter = null; return; }
   // Gateway, merchant, their headings and the guide sit on one centre line (the middle store's).
   const many = cpnStoreList().length > CPN_MAX_CARDS;
   const MID = many ? CPN_MID_LIST : 365, put = (el, top) => { if (el) el.style.top = `${Math.round(top)}px`; };
@@ -534,6 +535,12 @@ function cpnLayout() {
     const h = Math.max(CPN_H, Number(list.dataset.h) + 88);
     view = { x: 0, y: MID - h / 2, h };
   }
+  const ins = shell.querySelector('.cpn-inspector');
+  if (ins && rail) {
+    // Slide the board left so the inspector opens beside the services instead of on top of them.
+    const room = ins.offsetLeft - 14, left = (list || storeEls[0]).offsetLeft, right = rail.offsetLeft + rail.offsetWidth;
+    if ((right - left) * scale <= room) view = { ...view, x: Math.min(0, room / scale - right) };
+  }
   const from = cpn.view || view;
   const apply = (v) => { board.style.transform = `translate(${v.x * scale}px, ${-v.y * scale}px) scale(${scale})`; shell.style.height = `${Math.ceil(v.h * scale)}px`; };
   if (from !== view) {
@@ -543,6 +550,10 @@ function cpnLayout() {
     board.style.transition = shell.style.transition = '';
   }
   apply(view);
+  if (ins) { // level with what it describes, but always inside the board
+    const top = ((rail ? rail.offsetTop : MID - ins.offsetHeight / scale / 2) - view.y) * scale;
+    ins.style.top = `${Math.round(Math.max(14, Math.min(top, view.h * scale - ins.offsetHeight - 14)))}px`;
+  }
   cpn.view = view;
   cpnLines();
   cpn.enter = null; // animate a level only once, when it opens
