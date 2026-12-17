@@ -681,7 +681,8 @@ const STORE_SETTINGS = Object.fromEntries(ACCOUNT_STORES.map(st => [st.id, {
 
 // Settlement switched off by SSL while the store still takes payments. Drives the
 // portal-wide banner and the Transaction Profile; only the KAM can turn it back on.
-const SETTLEMENT_DISABLED = new Set(['abc_gulshan']);
+// Store id -> the day it was switched off. Today, so payouts already shown as Paid stay true.
+const SETTLEMENT_DISABLED = new Map([['abc_gulshan', startOfDay(NOW)]]);
 
 // Transaction Profile (mock, read-only): what SSL has configured for each store.
 // Limits and channels are illustrative; the real profile comes from onboarding / KAM setup.

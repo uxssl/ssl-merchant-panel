@@ -999,7 +999,9 @@ const actions = {
     location.hash = '#' + el.dataset.path;
   },
   'dash-preset': (el) => { dash.preset = el.dataset.value; render(); },
-  'open-contacts': () => { drawer = { kind: 'contacts', item: null }; renderDrawer(); },
+  'settlement-off': () => { drawer = { kind: 'settlement-off', item: null }; renderDrawer(); },
+  // Also opens from inside another panel, so move focus into the new one.
+  'open-contacts': () => { drawer = { kind: 'contacts', item: null }; renderDrawer(); $('#drawer-panel [data-drawer-close]').focus(); },
   'open-app-qr': () => { drawer = { kind: 'app-qr', item: null }; renderDrawer(); },
   // Dashboard quick action: open Payment QR with the generator's amount field ready.
   'quick-qr': () => { pendingFocus = '#qr-amount'; location.hash = '#/products/payment-qr'; },
