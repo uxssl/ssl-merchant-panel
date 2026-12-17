@@ -716,6 +716,9 @@ const FX_RATES = [
   ['USD', 121.95, 0], ['SGD', 94.25, 0], ['INR', 1.4513, 1], ['AED', 33.2002, 1], ['EUR', 132.3259, 0], ['MYR', 28.3272, 1], ['QAR', 33.4948, 1],
   ['GBP', 155.5169, 0], ['SAR', 32.5093, 1], ['AUD', 80.0584, 1], ['CAD', 88.3886, 1], ['THB', 3.4718, 1], ['JPY', 0.8059, 1], ['NGN', 0.0795, 1],
   ['SEK', 11.4484, 1], ['IDR', 0.0074, 1], ['NPR', 0.9040, 1], ['LKR', 0.4029, 1], ['OMR', 316.7602, 1], ['MVR', 7.9200, 1],
+  // Demo values, so the list runs to a second page.
+  ['CNY', 16.8291, 1], ['KWD', 396.3375, 1], ['BHD', 323.4748, 1], ['CHF', 137.8035, 0], ['HKD', 15.6748, 1], ['NZD', 73.1700, 1], ['KRW', 0.0878, 1],
+  ['DKK', 17.7381, 1], ['NOK', 11.4023, 1], ['TRY', 3.4756, 1],
 ].map(([code, rate, fresh], i) => ({
   code, rate,
   updated: new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() - (fresh ? 0 : 2), fresh ? 8 : 14, fresh ? 1 : 16),
