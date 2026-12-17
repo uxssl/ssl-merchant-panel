@@ -961,6 +961,8 @@ const actions = {
   'cmp-metric': (el) => { cmp.metric = el.dataset.value; render(); },
   'report-print': () => window.print(),
   'fy-export': () => exportFinancialYear(),
+  'fy-request': () => { drawer = { kind: 'fy-request', item: null }; renderDrawer(); },
+  'fy-request-submit': () => submitFyRequest(),
   'cpn-export': () => exportConnectedNetwork(),
   'an-export': () => { if (anExport) downloadCsv(anExport.name, anExport.header, anExport.rows); },
   'emi-tab': (el) => { emiTab = el.dataset.value; openDD = null; render(); },

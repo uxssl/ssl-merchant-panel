@@ -42,13 +42,13 @@ function pickServiceOffer(key) {
 }
 
 // Centered dialog; reuses the drawer root, so Escape, focus trap and focus return behave the same.
-function svcModalShell({ title, sub, body, footer }) {
+function svcModalShell({ title, sub, body, footer, width = 'sm:max-w-2xl' }) {
   // Animate only on open; moving between steps redraws in place without flashing.
   const opening = !$('#drawer-root').firstElementChild;
   return `
     <div class="fixed inset-0 z-[150] flex items-end sm:items-center justify-center sm:p-4">
       <div data-action="close-drawer" data-backdrop aria-hidden="true" class="fixed inset-0 bg-slate-900/30 backdrop-blur-sm ${opening ? 'anim-fade' : ''}"></div>
-      <div id="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="relative w-full sm:max-w-2xl max-h-[92vh] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col ${opening ? 'anim-pop' : ''}">
+      <div id="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="relative w-full ${width} max-h-[92vh] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col ${opening ? 'anim-pop' : ''}">
         <div class="px-5 sm:px-6 pt-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3">
           <div class="min-w-0">
             <h2 id="drawer-title" class="text-lg font-semibold text-slate-900">${title}</h2>

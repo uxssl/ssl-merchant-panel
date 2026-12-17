@@ -59,10 +59,11 @@ const BTN_SECONDARY = 'flex items-center gap-2 px-4 py-2 text-sm font-medium tex
 const BTN_PRIMARY = 'flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded shadow-sm hover:bg-primary-700';
 // Every page that exports carries the same pair at the top right of its header (Store Comparison look),
 // lists and reports alike; the page's own main action (Create…) follows it. Hidden when printing.
+// One primary button per header: Export CSV is primary only when the page has no primary action of its own.
 const reportActions = (exportAction, extra = '') => `
-  <div data-print-hide class="flex flex-wrap items-center justify-end gap-2 shrink-0 ml-auto">
+  <div data-print-hide class="flex flex-wrap items-center justify-end gap-2 shrink-0 max-w-full ml-auto">
     <button data-action="report-print" class="${BTN_SECONDARY}">${ic('printer', 'w-4 h-4')}Print / PDF</button>
-    <button data-action="${exportAction}" data-tour="export" class="${BTN_PRIMARY}">${ic('download', 'w-4 h-4')}Export CSV</button>
+    <button data-action="${exportAction}" data-tour="export" class="${extra.includes(BTN_PRIMARY) ? BTN_SECONDARY : BTN_PRIMARY}">${ic('download', 'w-4 h-4')}Export CSV</button>
     ${extra}
   </div>`;
 const PCI_NOTE = `<p class="flex items-center gap-1.5 text-[11px] text-slate-400">${ic('shield-check', 'w-3.5 h-3.5')}Card and account numbers are masked (PCI-DSS). Full card numbers are never shown in the merchant portal.</p>`;
@@ -283,7 +284,7 @@ function renderDrawer() {
   const key = wasOpen ? focusKey(document.activeElement) : null;
   if (!wasOpen) drawerReturnFocus = document.activeElement;
   document.body.style.overflow = 'hidden';
-  const render = { txn: txnDrawer, contacts: contactsDrawer, 'app-qr': appQrDrawer, refund: refundDrawer, cb: cbDrawer, settlement: settlementDrawer, fy: fyDrawer, link: linkDrawer, 'link-new': linkFormDrawer, invoice: invoiceDrawer, 'invoice-new': invoiceFormDrawer, 'refund-new': refundFormDrawer, emi: emiDrawer, partner: partnerDrawer, 'partner-edit': partnerFormDrawer, mc: mcDrawer, 'mc-new': mcFormDrawer, tt: ttDrawer, 'tt-new': ttFormDrawer, gt: gtDrawer, 'gt-new': gtFormDrawer, 'delivery-upload': deliveryUploadDrawer, store: storeDrawer, 'store-charge': storeChargeDrawer, 'store-bank': storeBankDrawer, 'store-settings': storeSettingsDrawer, 'store-status': storeStatusDrawer, group: groupDrawer, 'group-new': groupFormDrawer, user: userDrawer, 'user-new': userFormDrawer, 'user-reset': userResetDrawer, 'referral-new': referralFormDrawer, 'sms-buy': smsBuyDrawer, svc: svcFlowModal, video: videoDrawer, feedback: feedbackSurveyModal, 'feedback-view': feedbackViewModal }[drawer.kind];
+  const render = { txn: txnDrawer, contacts: contactsDrawer, 'app-qr': appQrDrawer, refund: refundDrawer, cb: cbDrawer, settlement: settlementDrawer, fy: fyDrawer, 'fy-request': fyRequestModal, link: linkDrawer, 'link-new': linkFormDrawer, invoice: invoiceDrawer, 'invoice-new': invoiceFormDrawer, 'refund-new': refundFormDrawer, emi: emiDrawer, partner: partnerDrawer, 'partner-edit': partnerFormDrawer, mc: mcDrawer, 'mc-new': mcFormDrawer, tt: ttDrawer, 'tt-new': ttFormDrawer, gt: gtDrawer, 'gt-new': gtFormDrawer, 'delivery-upload': deliveryUploadDrawer, store: storeDrawer, 'store-charge': storeChargeDrawer, 'store-bank': storeBankDrawer, 'store-settings': storeSettingsDrawer, 'store-status': storeStatusDrawer, group: groupDrawer, 'group-new': groupFormDrawer, user: userDrawer, 'user-new': userFormDrawer, 'user-reset': userResetDrawer, 'referral-new': referralFormDrawer, 'sms-buy': smsBuyDrawer, svc: svcFlowModal, video: videoDrawer, feedback: feedbackSurveyModal, 'feedback-view': feedbackViewModal }[drawer.kind];
   root.innerHTML = render(drawer.item);
   lucide.createIcons();
   fitTables(root);

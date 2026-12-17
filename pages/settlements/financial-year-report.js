@@ -17,12 +17,65 @@ function fyTotals(y, storeId = 'all') {
   return { months, txns: t('txns'), gross: t('gross'), fees: t('fees'), refunds: t('refunds'), net: t('net') };
 }
 
+// Reports asked for with "Request Financial Report". Kept in memory, like the other requests in this prototype.
+const fyRequested = new Set();
+const fyAllStatus = (y) => y === CURRENT_FY ? 'In Progress' : fyRequested.has(y) || fyStores(y).some(st => fyStatus(y, st.id) === 'Processing') ? 'Processing' : 'Generated';
+const fyProcessingText = 'Your report is being generated and will be available tomorrow.';
+// Every closed financial year with sales, newest first. A year without a report yet has an empty status.
+const fyRequestYears = () => {
+  const first = Math.min(...Object.values(FY_STORE_SINCE).map(d => d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1));
+  return Array.from({ length: CURRENT_FY - first }, (_, i) => CURRENT_FY - 1 - i)
+    .map(y => ({ y, status: FY_YEARS.includes(y) || fyRequested.has(y) ? fyAllStatus(y) : '' }));
+};
+
+function fyRequestModal() {
+  const years = fyRequestYears();
+  const next = years.find(r => !r.status);
+  return svcModalShell({
+    width: 'sm:max-w-md',
+    title: 'Request Financial Report',
+    sub: 'One report for all your stores, 1 July – 30 June.',
+    body: next
+      ? `${field('Financial Year', `<select id="fy-request-year" class="${INPUT}">${years.map(r => `<option value="${r.y}" ${r.status ? 'disabled' : ''} ${r === next ? 'selected' : ''}>${fyLabel(r.y)}${r.status ? ` (${r.status})` : ''}</option>`).join('')}</select>`)}
+        <p class="flex items-start gap-1.5 text-xs text-slate-500">${ic('info', 'w-3.5 h-3.5 mt-px shrink-0')}The report will be available tomorrow. The current year can be requested after 30 June ${CURRENT_FY + 1}.</p>`
+      : '<p class="text-sm text-slate-600">Every closed financial year already has a report or is being generated.</p>',
+    footer: next
+      ? `<button data-action="close-drawer" class="${BTN_SECONDARY}">Cancel</button><button data-action="fy-request-submit" class="${BTN_PRIMARY}">Submit</button>`
+      : `<button data-action="close-drawer" class="${BTN_SECONDARY}">Close</button>`,
+  });
+}
+
+function submitFyRequest() {
+  const y = Number($('#fy-request-year')?.value);
+  if (!fyRequestYears().some(r => r.y === y && !r.status)) return;
+  fyRequested.add(y);
+  closeDrawer();
+  render();
+  toast(`Report for FY ${fyLabel(y)} requested`, 'success');
+  const card = $(`#fy-card-${y}`);
+  card.scrollIntoView({ block: 'center' });
+  card.focus({ preventScroll: true });
+}
+
+// A requested year has no figures or downloads until its report is ready.
+const fyRequestedCard = (y) => `
+    <div id="fy-card-${y}" tabindex="-1" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+      <div class="flex items-center gap-4 min-w-0">
+        <span class="p-1.5 rounded-md bg-amber-50">${ic('loader', 'w-4 h-4 text-amber-600')}</span>
+        <div class="min-w-0">
+          <h3 class="text-lg font-medium text-slate-900 flex flex-wrap items-center gap-2">FY ${fyLabel(y)} ${fyBadge('Processing')}</h3>
+          <p class="text-xs text-slate-500 font-medium mt-0.5">01 Jul ${y} – 30 Jun ${y + 1}</p>
+        </div>
+      </div>
+      <p class="text-sm font-medium text-amber-700">${fyProcessingText}</p>
+    </div>`;
+
 // One row per financial year for all stores together, then one per store.
 function exportFinancialYear() {
   const row = (y, name, t, status) => [`FY ${fyLabel(y)}`, name, t.txns, t.gross.toFixed(2), t.fees.toFixed(2), t.refunds.toFixed(2), t.net.toFixed(2), status];
   downloadCsv('financial-year-report', ['Financial Year', 'Store', 'Transactions', 'Gross Sales (BDT)', 'Fees (BDT)', 'Refunds (BDT)', 'Net Settled (BDT)', 'Status'],
     FY_YEARS.flatMap(y => [
-      row(y, 'All stores (consolidated)', fyTotals(y), y === CURRENT_FY ? 'In Progress' : fyStores(y).some(st => fyStatus(y, st.id) === 'Processing') ? 'Processing' : 'Generated'),
+      row(y, 'All stores (consolidated)', fyTotals(y), fyAllStatus(y)),
       ...fyStores(y).map(st => row(y, st.name, fyTotals(y, st.id), fyStatus(y, st.id))),
     ]));
 }
@@ -35,7 +88,7 @@ function fyCard(y) {
   const max = Math.max(...tot.months.map(m => m.gross), 1);
   const monthLabels = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
   const downloadCell = (status, storeId) => status === 'Processing'
-    ? `<span class="inline-flex items-center gap-1.5 text-xs text-amber-600 font-medium">${ic('loader', 'w-3.5 h-3.5')}Generating…</span>`
+    ? `<span class="inline-flex items-center gap-1.5 text-xs text-amber-600 font-medium">${ic('loader', 'w-3.5 h-3.5')}Available tomorrow</span>`
     : `<div class="inline-flex flex-wrap justify-end gap-1.5">
         ${rowAction('toast', '', 'file-down', status === 'In Progress' ? 'Provisional PDF' : 'PDF', { title: `${status === 'In Progress' ? 'Provisional PDF' : 'PDF'} statement for ${storeId === 'all' ? 'all stores' : storeId}, FY ${fyLabel(y)}`, message: `${status === 'In Progress' ? 'Provisional PDF' : 'PDF'} statement download will be available soon.` })}
         ${status === 'Generated' ? rowAction('toast', '', 'sheet', 'Excel', { title: `Excel statement for ${storeId === 'all' ? 'all stores' : storeId}, FY ${fyLabel(y)}`, message: 'Excel statement will be available soon.' }) : ''}
@@ -51,7 +104,7 @@ function fyCard(y) {
       <td class="hidden sm:table-cell px-5 py-3 text-center">${viewBtn(storeId)}</td>
       <td class="px-3 sm:px-5 py-3 text-right">${downloadCell(status, storeId)}</td>
     </tr>`;
-  const allStatus = current ? 'In Progress' : stores.some(st => fyStatus(y, st.id) === 'Processing') ? 'Processing' : 'Generated';
+  const allStatus = fyAllStatus(y);
 
   return `
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -59,7 +112,7 @@ function fyCard(y) {
         <div class="flex items-center gap-4 min-w-0">
           <span class="p-1.5 rounded-md ${open ? 'bg-slate-100' : 'bg-slate-50'}">${ic(open ? 'chevron-down' : 'chevron-right', 'w-4 h-4 text-slate-500')}</span>
           <div class="min-w-0">
-            <h3 class="text-lg font-medium text-slate-900 flex items-center gap-2">FY ${fyLabel(y)} ${current ? fyBadge('In Progress') : ''}</h3>
+            <h3 class="text-lg font-medium text-slate-900 flex flex-wrap items-center gap-2">FY ${fyLabel(y)} ${fyBadge(allStatus)}</h3>
             <p class="text-xs text-slate-500 font-medium mt-0.5">01 Jul ${y} – 30 Jun ${y + 1}${current ? ` · to date (${fmtShort(NOW)})` : ''} · Reports for ${stores.length} store${stores.length > 1 ? 's' : ''}</p>
           </div>
         </div>
@@ -111,7 +164,7 @@ function renderFinancialYear() {
     <div class="space-y-6" data-print-root>
       <div class="flex items-start justify-between gap-4 flex-wrap">
         <div class="flex-1 min-w-0 basis-60">${reportTitle('Financial Year Report', 'Year-wise statement of your sales, fees and settlements for the Bangladesh financial year (1 July – 30 June).')}</div>
-        ${reportActions('fy-export')}
+        ${reportActions('fy-export', `<button data-action="fy-request" data-tour="create" class="${BTN_PRIMARY}">${ic('circle-plus', 'w-4 h-4')}Request Financial Report</button>`)}
       </div>
 
       <div class="rounded-xl border border-indigo-100 bg-indigo-50/60 p-5 flex items-center justify-between gap-4">
@@ -128,9 +181,9 @@ function renderFinancialYear() {
         </div>
       </div>
 
-      <div class="space-y-4">${FY_YEARS.map(fyCard).join('')}</div>
+      <div class="space-y-4">${[...FY_YEARS, ...fyRequested].sort((a, b) => b - a).map(y => fyRequested.has(y) ? fyRequestedCard(y) : fyCard(y)).join('')}</div>
 
-      <p class="flex items-start gap-1.5 text-[11px] text-slate-500">${ic('info', 'w-3.5 h-3.5 mt-px shrink-0')}Statements are generated after the financial year closes on 30 June and can be used for VAT / income tax filing with NBR. The current year's statement is provisional.</p>
+      <p class="flex items-start gap-1.5 text-[11px] text-slate-500">${ic('info', 'w-3.5 h-3.5 mt-px shrink-0')}Statements are generated after the financial year closes on 30 June and can be used for VAT / income tax filing with NBR. The current year's statement is provisional. To get a year that is not listed, use Request Financial Report.</p>
     </div>`;
 }
 
@@ -138,7 +191,7 @@ function fyDrawer({ y, storeId }) {
   const tot = fyTotals(y, storeId);
   const name = storeId === 'all' ? 'All stores (consolidated)' : STORES.find(s => s.id === storeId).name;
   const status = storeId === 'all'
-    ? (y === CURRENT_FY ? 'In Progress' : fyStores(y).some(st => fyStatus(y, st.id) === 'Processing') ? 'Processing' : 'Generated')
+    ? fyAllStatus(y)
     : fyStatus(y, storeId);
   const fmtMonth = (d) => `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
   return drawerShell({
