@@ -1059,7 +1059,7 @@ document.addEventListener('input', (e) => {
   }
   if (t.dataset.track) tracking[t.dataset.track] = t.value;
   if (t.id === 'cpn-search') cpnSearch(t.value);
-  if (t.id === 'fx-search') { fxQuery = t.value; $('#fx-table').innerHTML = fxTable(); }
+  if (t.id === 'fx-search') { fxQuery = t.value; pageState().page = 1; $('#fx-table').innerHTML = fxTable(); }
   if (t.id === 'unsettled-search') { unsettledQ = t.value; $('#unsettled-table').innerHTML = unsettledTable(); fitTables($('#unsettled-table')); }
   if (t.id === 'qr-amount') qrGen.amount = t.value;
   if (t.dataset.link && linkDraft && t.type !== 'checkbox' && t.tagName !== 'SELECT') {

@@ -73,9 +73,13 @@ let fxQuery = '';
 const fxRows = () => FX_RATES.filter(x => !fxQuery.trim() || x.code.toLowerCase().includes(fxQuery.trim().toLowerCase())).sort((a, b) => b.requests - a.requests);
 function fxTable() {
   const rows = fxRows();
-  return rows.length ? miniTable(['#', 'Currency', 'Convert Rate', 'Last Updated', 'Convert Request'],
-    rows.map((x, i) => [`<span class="text-slate-400">${i + 1}</span>`, `<span class="font-semibold">${x.code}</span>`, x.rate.toFixed(4), `${toDateInput(x.updated).split('-').reverse().join('-')} ${pad(x.updated.getHours())}:${pad(x.updated.getMinutes())}`, x.requests.toLocaleString()]),
-    { right: [2, 4] }) : '<p class="text-sm text-slate-500 py-6 text-center">No currency matches your search.</p>';
+  if (!rows.length) return '<p class="text-sm text-slate-500 py-6 text-center">No currency matches your search.</p>';
+  const s = pageState();
+  const { totalPages, start, pageRows } = paginate(s, rows);
+  return `${miniTable(['#', 'Currency', 'Convert Rate', 'Last Updated', 'Convert Request'],
+    pageRows.map((x, i) => [`<span class="text-slate-400">${start + i + 1}</span>`, `<span class="font-semibold">${x.code}</span>`, x.rate.toFixed(4), `${toDateInput(x.updated).split('-').reverse().join('-')} ${pad(x.updated.getHours())}:${pad(x.updated.getMinutes())}`, x.requests.toLocaleString()]),
+    { right: [2, 4] })}
+    <div class="mt-4">${pager(s, rows.length, start, pageRows.length, totalPages)}</div>`;
 }
 function renderCurrencyRates() {
   return `
