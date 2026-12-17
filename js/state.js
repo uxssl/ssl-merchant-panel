@@ -37,10 +37,12 @@ const defaultListState = (preset) => {
 const txnState = (key) => (listStates[key] ||= (() => { const s = defaultListState('7d'); Object.assign(s, { status: 'success', defaultStatus: 'success' }); s.applied = snapshotFilters(s); return s; })());
 // Links and invoices live longer than a month, so their lists open on All Time.
 const LIST_DEFAULT_PRESET = { '/products/payment-links': 'all', '/products/digital-invoices': 'all', '/campaigns/partnership-campaigns': 'all', '/campaigns/merchant-campaigns': 'all', '/support/tickets-queries': 'all', '/escrow/service-delivery': 'all', '/escrow/hold-transactions': 'all' };
+// Rows per page for lists that don't open with the usual 20.
+const LIST_DEFAULT_PAGE_SIZE = { '/others/currency-conversion-rates': 15 };
 // Filter state of whichever list page is open (transactions, refunds or chargebacks).
 const pageState = () => {
   const path = currentPath();
-  return TXN_VIEWS[path] ? txnState(TXN_VIEWS[path].key) : (listStates[path] ||= defaultListState(LIST_DEFAULT_PRESET[path] || '30d'));
+  return TXN_VIEWS[path] ? txnState(TXN_VIEWS[path].key) : (listStates[path] ||= Object.assign(defaultListState(LIST_DEFAULT_PRESET[path] || '30d'), { pageSize: LIST_DEFAULT_PAGE_SIZE[path] || 20 }));
 };
 const tracking = { merchant: '', bkash: '', nagad: '', results: null };
 

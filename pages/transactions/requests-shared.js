@@ -93,13 +93,13 @@ function dataTable({ cols, rows, rowAttrs, emptyTitle, emptyHint, menus = false,
     </div>`;
 }
 
-function pager(s, total, start, shown, totalPages) {
+function pager(s, total, start, shown, totalPages, sizes = [10, 20, 50, 100]) {
   return `
     <div class="flex flex-wrap items-center justify-between gap-3 px-2">
       <div class="flex items-center gap-3 text-sm text-slate-500">
         <span>Showing ${total ? start + 1 : 0}–${start + shown} of ${total.toLocaleString()}</span>
         <select data-change="page-size" class="px-2 py-1 bg-white border border-slate-200 rounded text-sm text-slate-600 focus:outline-none focus:border-primary-500">
-          ${[10, 20, 50, 100].map(n => `<option value="${n}" ${n === s.pageSize ? 'selected' : ''}>${n} / page</option>`).join('')}
+          ${sizes.map(n => `<option value="${n}" ${n === s.pageSize ? 'selected' : ''}>${n} / page</option>`).join('')}
         </select>
       </div>
       <div class="flex items-center space-x-2">

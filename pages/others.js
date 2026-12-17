@@ -79,7 +79,7 @@ function fxTable() {
   return `${miniTable(['#', 'Currency', 'Convert Rate', 'Last Updated', 'Convert Request'],
     pageRows.map((x, i) => [`<span class="text-slate-400">${start + i + 1}</span>`, `<span class="font-semibold">${x.code}</span>`, x.rate.toFixed(4), `${toDateInput(x.updated).split('-').reverse().join('-')} ${pad(x.updated.getHours())}:${pad(x.updated.getMinutes())}`, x.requests.toLocaleString()]),
     { right: [2, 4] })}
-    <div class="mt-4">${pager(s, rows.length, start, pageRows.length, totalPages)}</div>`;
+    <div class="mt-4">${pager(s, rows.length, start, pageRows.length, totalPages, [10, 15, 20, 50, 100])}</div>`;
 }
 function renderCurrencyRates() {
   return `
