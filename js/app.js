@@ -813,21 +813,19 @@ const actions = {
     const level = Number(el.dataset.value);
     if (cpn.depth >= level) { cpn.depth = level - 1; cpn.enter = null; }
     else { cpn.depth = level; cpn.enter = level; }
-    if (cpn.depth < 3 && ['rail', 'bank', 'store'].includes(cpn.inspect?.kind)) cpn.inspect = null;
     render();
   },
   'cpn-openall': () => {
-    if (cpn.depth >= 3) { cpn.depth = 0; cpn.inspect = null; cpn.enter = null; }
+    if (cpn.depth >= 3) { cpn.depth = 0; cpn.enter = null; }
     else { cpn.enter = cpn.depth + 1; cpn.depth = 3; }
     render();
   },
   'cpn-store': (el) => {
     const i = Number(el.dataset.value);
-    if (i === cpn.sel && cpn.depth >= 3) { cpn.depth = 2; cpn.enter = null; if (['rail', 'bank', 'store'].includes(cpn.inspect?.kind)) cpn.inspect = null; }
+    if (i === cpn.sel && cpn.depth >= 3) { cpn.depth = 2; cpn.enter = null; }
     else {
       cpn.enter = cpn.depth < 3 || i !== cpn.sel ? 3 : null;
       cpn.sel = i; cpn.depth = 3; cpn.all = false;
-      if (cpn.inspect && cpn.inspect.kind !== 'gateway' && cpn.inspect.kind !== 'merchant') cpn.inspect = { kind: 'store' };
     }
     render();
   },
@@ -836,7 +834,6 @@ const actions = {
     cpn.enter = cpn.depth < 2 ? 2 : 3;
     cpn.sel = (cpn.sel + Number(el.dataset.value) + n) % n; cpn.all = false; cpn.depth = 3;
     cpn.reveal = true; cpn.q = ''; cpn.filter = 'all';
-    if (cpn.inspect?.kind === 'rail' || cpn.inspect?.kind === 'bank') cpn.inspect = { kind: 'store' };
     render();
   },
   'cpn-all': () => { cpn.all = !cpn.all; if (cpn.all && cpn.depth < 2) { cpn.enter = cpn.depth + 1; cpn.depth = 2; } render(); },
@@ -1015,6 +1012,11 @@ const actions = {
 
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-action]');
+  // Clicking away from open details closes them; on the store they belong to, that is all the click does.
+  if (cpn.inspect && cpnClickedAway(e.target)) {
+    cpnDismiss();
+    if (el?.dataset.action === 'cpn-store' && Number(el.dataset.value) === cpn.sel) return;
+  }
   if (el && actions[el.dataset.action]) actions[el.dataset.action](el, e);
 });
 

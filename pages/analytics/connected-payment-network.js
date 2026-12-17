@@ -482,6 +482,14 @@ function cpnDetailsFocus() {
   }
 }
 
+// Away = anywhere on the page except the details, what opens other details, and the period (same item, other dates).
+const cpnClickedAway = (t) => !!t.closest('#page') && !t.closest('.cpn-inspector, .cpn-dim, [data-action="cpn-inspect"], [data-action="cpn-store-info"], [data-action="cpn-period"]');
+function cpnDismiss() {
+  cpn.inspect = cpnOpened = null;
+  document.querySelectorAll('.cpn-inspector, .cpn-dim').forEach(el => el.remove());
+  document.querySelectorAll('.cpn .picked').forEach(el => el.classList.remove('picked'));
+}
+
 let cpnObserver = null;
 function mountConnectedNetwork() {
   const shell = document.getElementById('cpn-viewport');
@@ -504,7 +512,7 @@ function mountConnectedNetwork() {
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   // Larger screens: once the board has grown, line it up with the screen so the whole store list shows.
-  if (body && innerWidth >= 768 && opened >= 2) setTimeout(() => {
+  if (body && innerWidth >= 768 && opened <= 2 && opened && cpn.depth >= 2) setTimeout(() => {
     const box = shell.getBoundingClientRect();
     if (shell.isConnected && box.bottom > innerHeight) window.scrollBy({ top: box.top - CPN_TOP, behavior: 'smooth' });
   }, 600);
@@ -574,10 +582,11 @@ function cpnLayout() {
   }
   apply(view);
   const ins = shell.querySelector('.cpn-inspector');
-  if (ins) { // top right of the part of the board that is on screen
-    const boardPx = view.h * scale, top = Math.max(14, CPN_TOP - shell.getBoundingClientRect().top);
+  if (ins) { // right side, halfway down the part of the board that is on screen
+    const boardPx = view.h * scale, shellTop = shell.getBoundingClientRect().top, top = Math.max(14, CPN_TOP - shellTop);
+    const middle = (Math.max(shellTop, CPN_TOP) + Math.min(shellTop + boardPx, innerHeight)) / 2 - shellTop;
     ins.style.maxHeight = `${Math.min(boardPx - 28, innerHeight - CPN_TOP - CPN_BOTTOM, Math.max(360, boardPx - top - 14))}px`;
-    ins.style.top = `${Math.max(14, Math.min(top, boardPx - ins.offsetHeight - 14))}px`;
+    ins.style.top = `${Math.max(top, Math.min(middle - ins.offsetHeight / 2, boardPx - ins.offsetHeight - 14))}px`;
   }
   cpn.view = view;
   cpnLines();
@@ -662,6 +671,7 @@ document.addEventListener('mouseover', (e) => {
 
 function cpnSearch(q) {
   cpn.q = q;
+  cpnDismiss();
   const v = q.trim().toLowerCase();
   if (cpnStoreList().length > CPN_MAX_CARDS) { // long list: narrow it down rather than jump to the first match
     if (cpn.depth < 2) { cpn.enter = 2; cpn.depth = 2; }
@@ -671,7 +681,7 @@ function cpnSearch(q) {
   }
   if (!v) return;
   const i = STORES.findIndex(s => cpnMatches(s, v));
-  if (i >= 0 && (i !== cpn.sel || cpn.depth < 3)) { cpn.enter = cpn.depth < 3 ? (cpn.depth < 2 ? 2 : 3) : null; cpn.sel = i; cpn.all = false; cpn.depth = 3; if (cpn.inspect && ['rail', 'bank', 'store'].includes(cpn.inspect.kind)) cpn.inspect = { kind: 'store' }; render(); }
+  if (i >= 0 && (i !== cpn.sel || cpn.depth < 3)) { cpn.enter = cpn.depth < 3 ? (cpn.depth < 2 ? 2 : 3) : null; cpn.sel = i; cpn.all = false; cpn.depth = 3; render(); }
 }
 
 // Open the transaction list filtered to this store (and channel) for the same period.
