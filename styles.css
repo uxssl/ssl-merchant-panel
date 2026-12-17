@@ -581,7 +581,6 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
   .cpn .cpn-brand img{height:20px}
 }
 /* Connected Payment Network: merchants with many stores get one scrollable list instead of a card each */
-@media (min-width:768px){ .cpn .board.tall{height:1180px} }
 .cpn .cpn-list{position:absolute;left:742px;width:310px;z-index:3;display:flex;flex-direction:column;background:#fff;border:1px solid #d3e6e8;border-radius:20px;box-shadow:0 18px 40px #275a6a1f;overflow:hidden}
 .cpn .cpn-list-head{flex:none;padding:13px 14px 11px;border-bottom:1px solid #edf3f2}
 .cpn .cpn-list-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -627,4 +626,13 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
   .cpn .cpn-srow-info{width:40px;height:40px}
   .cpn .cpn-list .service-rail{padding:12px 10px 2px;background:#f7fbfb;border-bottom:1px solid #edf3f2}
 }
-@media (min-width:768px){ .cpn .cpn-inspector{bottom:auto;max-height:calc(100% - 28px)} }
+/* Details open as a modal over the page: below the portal's drawers (150), above its sidebar (100). */
+.cpn .cpn-dim{position:fixed;inset:0;z-index:110;background:#0f172a66;animation:cpn-fade .18s ease-out}
+.cpn .cpn-inspector{z-index:111}
+.cpn .cpn-ins-body{min-height:0;overscroll-behavior:contain}
+@media (min-width:768px){
+  .cpn .cpn-inspector{position:fixed;inset:0;margin:auto;width:440px;height:fit-content;max-height:calc(100vh - 48px);border-color:#e2e8f0;box-shadow:0 24px 60px #0f172a40;animation:cpn-modal .2s ease-out}
+  @keyframes cpn-modal{from{opacity:0;transform:translateY(10px) scale(.98)}}
+}
+@media (max-width:767px){ .cpn .cpn-inspector{box-shadow:0 -10px 30px #0b2a4130} }
+@media (prefers-reduced-motion:reduce){ .cpn .cpn-dim,.cpn .cpn-inspector{animation:none} }

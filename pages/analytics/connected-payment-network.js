@@ -18,14 +18,11 @@ const cpn = { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: 0,
 const CPN_MAX_CARDS = 3;
 const CPN_PAGE = 10; // stores shown at a time on phones, where the list grows instead of scrolling
 const CPN_ROW_H = 52, CPN_LIST_HEAD = 92, CPN_LIST_FOOT = 40;
-const CPN_LIST_ROWS = 18.5; // the half row at the bottom hints that the list goes on
+const CPN_TOP = 64 + 12, CPN_BOTTOM = 12; // kept free above (sticky header) and below the board when it fills the screen
 const CPN_W = 1600, CPN_H = 700;
 // What part of the board is on show at each depth (board units): x shifts the content to the
 // centre, y/h crop the height, so a half-open network has no empty space around it.
 const CPN_VIEWS = [{ x: 400, y: 200, h: 330 }, { x: 260, y: 200, h: 330 }, { x: 0, y: 0, h: CPN_H }, { x: 0, y: 0, h: CPN_H }];
-// The same for the store list, which needs a taller board.
-const CPN_H_LIST = 1180, CPN_MID_LIST = 605;
-const CPN_VIEWS_LIST = [{ x: 400, y: CPN_MID_LIST - 165, h: 330 }, { x: 260, y: CPN_MID_LIST - 165, h: 330 }, { x: 0, y: 0, h: CPN_H_LIST }, { x: 0, y: 0, h: CPN_H_LIST }];
 const CPN_PERIODS = [{ value: '7d', label: '7 Days', days: 7 }, { value: '30d', label: '30 Days', days: 30 }];
 const CPN_RAILS = [
   { id: 'visa', name: 'VISA', logo: '<span class="visa">VISA</span>' },
@@ -75,6 +72,10 @@ const CPN_DEMO_STORES = CPN_DEMO > STORES.length ? Array.from({ length: CPN_DEMO
   return { id: `demo_${i + 1}`, name: `${areas[i % areas.length]} ${kinds[i % kinds.length]}${i >= 143 ? ` ${i + 1}` : ''}`, base: STORES[i % STORES.length].id };
 }) : null;
 const cpnStoreList = () => CPN_DEMO_STORES || STORES;
+// With many stores the page opens on the store list straight away; with a few it opens step by step.
+// On phones the services sit between the stores, so there it starts on the plain list.
+const cpnStart = () => cpnStoreList().length <= CPN_MAX_CARDS ? 0 : innerWidth < 768 ? 2 : 3;
+cpn.depth = cpnStart();
 const cpnTxnStore = (t, i) => CPN_DEMO_STORES ? CPN_DEMO_STORES[Math.floor((((i * 7919) % 1000) / 1000) ** 2.4 * CPN_DEMO_STORES.length * 0.3)].id : t.store;
 
 function cpnData() {
@@ -157,10 +158,8 @@ function cpnStoreListHtml(d, rail, phone) {
   const rows = found.filter(({ s }) => keep(s));
   const at = rows.findIndex(({ i }) => i === cpn.sel);
   const shown = phone ? rows.slice(0, Math.max(cpn.limit, cpn.depth >= 3 ? at + 1 : 0)) : rows;
-  const long = d.stores.length > CPN_LIST_ROWS;
-  const height = CPN_LIST_HEAD + (long ? CPN_LIST_ROWS * CPN_ROW_H + CPN_LIST_FOOT : d.stores.length * CPN_ROW_H + 2);
   return `
-    <div class="cpn-list${cpnEnter(2)}" id="cpn-list"${phone ? '' : ` data-h="${height}"`}>
+    <div class="cpn-list${cpnEnter(2)}" id="cpn-list">
       <div class="cpn-list-head">
         <div class="cpn-list-title"><strong>${v ? `${found.length} of ${d.stores.length}` : d.stores.length} stores</strong><span>Highest sales first</span></div>
         <div class="cpn-chips" role="group" aria-label="Filter stores">${CPN_FILTERS.map(([id, label, fn]) => `<button type="button" id="cpn-filter-${id}" data-action="cpn-filter" data-value="${id}" aria-pressed="${cpn.filter === id}" class="${cpn.filter === id ? 'on' : ''}">${label} <b>${found.filter(({ s }) => fn(s)).length}</b></button>`).join('')}</div>
@@ -177,7 +176,7 @@ function cpnStoreListHtml(d, rail, phone) {
         }).join('') || '<p class="cpn-list-empty">No store matches. Try another name or filter.</p>'}
         ${shown.length < rows.length ? `<button type="button" class="cpn-more" id="cpn-more" data-action="cpn-more">Show ${Math.min(CPN_PAGE, rows.length - shown.length)} more · ${rows.length - shown.length} left</button>` : ''}
       </div>
-      ${long && !phone ? `<button type="button" class="cpn-list-foot" id="cpn-list-foot" data-action="cpn-scroll"><span></span>${ic('chevron-down', 'w-4 h-4')}</button>` : ''}
+      ${!phone ? `<button type="button" class="cpn-list-foot" id="cpn-list-foot" data-action="cpn-scroll"><span></span>${ic('chevron-down', 'w-4 h-4')}</button>` : ''}
     </div>`;
 }
 
@@ -358,7 +357,8 @@ function cpnInspector(d) {
       <div class="cpn-actions"><button type="button" class="btn primary" data-action="go" data-value="/settlements">View settlements</button></div>`;
   }
   return `
-    <aside class="cpn-inspector" role="dialog" aria-labelledby="cpn-ins-title">
+    <div class="cpn-dim" data-action="cpn-close" aria-hidden="true"></div>
+    <aside class="cpn-inspector" role="dialog" aria-modal="true" aria-labelledby="cpn-ins-title">
       <div class="cpn-ins-head">
         <div class="min-w-0"><div class="eyebrow">${esc(eyebrow)}</div><h3 id="cpn-ins-title">${esc(title)}</h3></div>
         <button type="button" class="cpn-ins-close" data-action="cpn-close" aria-label="Close">${ic('x', 'w-4 h-4')}</button>
@@ -395,7 +395,7 @@ function renderConnectedNetwork() {
         <div class="intro !mb-0 flex-1 min-w-0 basis-60">
           <div>
             <h1>Connected Payment Network</h1>
-            <p>Open your network step by step: click SSLCOMMERZ, then your merchant account, then a store to see where its sales come from and where its money goes.</p>
+            <p>${d.many ? `All ${d.stores.length} stores under your merchant account, highest sales first. Pick a store` : 'Open your network step by step: click SSLCOMMERZ, then your merchant account, then a store'} to see where its sales come from and where its money goes.</p>
           </div>
         </div>
         ${reportActions('cpn-export')}
@@ -413,8 +413,8 @@ function renderConnectedNetwork() {
       </div>
 
       <div class="board-shell" id="cpn-viewport">
-        <div class="board${d.many ? ' tall' : ''}" id="cpn-board">
-          <svg class="connections" id="cpn-lines" viewBox="0 0 ${CPN_W} ${d.many ? CPN_H_LIST : CPN_H}" aria-hidden="true"></svg>
+        <div class="board" id="cpn-board">
+          <svg class="connections" id="cpn-lines" viewBox="0 0 ${CPN_W} ${CPN_H}" aria-hidden="true"></svg>
           <div class="heading h1">01 / Gateway</div>
           ${dep >= 1 ? '<div class="heading h2">02 / Merchant</div>' : ''}${dep >= 2 ? '<div class="heading h3">03 / Connected Stores</div>' : ''}${dep >= 3 ? '<div class="heading h4">04 / Enabled Services &amp; Settlement</div>' : ''}
           <div class="node gateway clickable" id="cpn-gateway" data-action="cpn-open" data-value="1" tabindex="0" role="button" aria-expanded="${dep >= 1}" aria-label="${dep >= 1 ? 'Close' : 'Open'} the network">
@@ -467,6 +467,21 @@ function cpnPos(el, board) {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
+// Details open as a modal: focus moves into it, and back to what opened it when it closes.
+let cpnOpened = null;
+function cpnModalFocus() {
+  const ins = cpn.inspect;
+  if (ins) {
+    if (!cpnOpened) document.querySelector('.cpn-ins-close')?.focus({ preventScroll: true });
+    cpnOpened = ins;
+  } else if (cpnOpened) {
+    const value = cpnOpened.value ? `[data-value="${cpnOpened.value}"]` : '';
+    const scope = cpnOpened.kind === 'store' ? `#cpn-store${cpn.sel} ` : '';
+    (document.querySelector(`.cpn ${scope}[data-action="cpn-inspect"][data-kind="${cpnOpened.kind}"]${value}`) || document.querySelector(`${scope || '.cpn '}.cpn-srow-info`))?.focus({ preventScroll: true });
+    cpnOpened = null;
+  }
+}
+
 let cpnObserver = null;
 function mountConnectedNetwork() {
   const shell = document.getElementById('cpn-viewport');
@@ -477,6 +492,7 @@ function mountConnectedNetwork() {
   cpnObserver.observe(shell);
   const opened = cpn.enter;
   cpnLayout();
+  cpnModalFocus();
   const body = document.getElementById('cpn-list-body');
   if (body && innerWidth >= 768) {
     let frame = 0;
@@ -487,15 +503,32 @@ function mountConnectedNetwork() {
     const target = opened === 3 ? document.getElementById(`cpn-store${cpn.sel}`) : opened === 2 ? document.getElementById('cpn-stores') : document.getElementById('cpn-merchant');
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  // Larger screens: once the board has grown, line it up with the screen so the whole store list shows.
+  if (body && innerWidth >= 768 && opened >= 2) setTimeout(() => {
+    const box = shell.getBoundingClientRect();
+    if (shell.isConnected && box.bottom > innerHeight) window.scrollBy({ top: box.top - CPN_TOP, behavior: 'smooth' });
+  }, 600);
 }
 
 function cpnLayout() {
   const shell = document.getElementById('cpn-viewport'), board = document.getElementById('cpn-board');
   if (!shell || !board) return;
-  if (innerWidth < 768) { board.style.transform = ''; shell.style.height = ''; shell.querySelector('.cpn-inspector')?.style.removeProperty('top'); cpn.enter = null; return; }
+  if (innerWidth < 768) { board.style.transform = board.style.height = shell.style.height = ''; cpn.enter = null; return; }
   // Gateway, merchant, their headings and the guide sit on one centre line (the middle store's).
   const many = cpnStoreList().length > CPN_MAX_CARDS;
-  const MID = many ? CPN_MID_LIST : 365, put = (el, top) => { if (el) el.style.top = `${Math.round(top)}px`; };
+  const scale = Math.min(1, shell.clientWidth / CPN_W);
+  // The store list takes as many rows as one screen can show; the rest scroll inside it.
+  const total = cpnStoreList().length;
+  let listH = CPN_LIST_HEAD + total * CPN_ROW_H + 2;
+  const maxH = Math.max(CPN_H, (innerHeight - CPN_TOP - CPN_BOTTOM) / scale) - 88;
+  // Ends on a half row, a hint that the list goes on.
+  if (listH > maxH) listH = CPN_LIST_HEAD + CPN_LIST_FOOT + (Math.floor((maxH - CPN_LIST_HEAD - CPN_LIST_FOOT) / CPN_ROW_H - 0.5) + 0.5) * CPN_ROW_H;
+  const boardH = many ? Math.max(CPN_H, listH + 88) : CPN_H;
+  if (many) {
+    board.style.height = `${boardH}px`;
+    document.getElementById('cpn-lines').setAttribute('viewBox', `0 0 ${CPN_W} ${boardH}`);
+  }
+  const MID = many ? boardH / 2 + 15 : 365, put = (el, top) => { if (el) el.style.top = `${Math.round(top)}px`; };
   const storeEls = [...board.querySelectorAll('.store')], rail = document.getElementById('cpn-rail');
   let colTop = Infinity;
   if (storeEls.length) {
@@ -505,7 +538,7 @@ function cpnLayout() {
   }
   const list = document.getElementById('cpn-list');
   if (list) {
-    const h = Number(list.dataset.h), body = document.getElementById('cpn-list-body');
+    const h = listH, body = document.getElementById('cpn-list-body');
     list.style.height = `${h}px`;
     colTop = MID - h / 2;
     put(list, colTop);
@@ -528,19 +561,9 @@ function cpnLayout() {
     put(guide, MID - guide.offsetHeight / 2);
   }
   if (guide && many && cpn.depth === 2) put(guide, MID - guide.offsetHeight / 2);
-  const scale = Math.min(1, shell.clientWidth / CPN_W);
   // Pan and grow from the previous view to this depth's view, like a camera following the click.
-  let view = (many ? CPN_VIEWS_LIST : CPN_VIEWS)[cpn.depth];
-  if (list) { // a short list needs less of the tall board
-    const h = Math.max(CPN_H, Number(list.dataset.h) + 88);
-    view = { x: 0, y: MID - h / 2, h };
-  }
-  const ins = shell.querySelector('.cpn-inspector');
-  if (ins && rail) {
-    // Slide the board left so the inspector opens beside the services instead of on top of them.
-    const room = ins.offsetLeft - 14, left = (list || storeEls[0]).offsetLeft, right = rail.offsetLeft + rail.offsetWidth;
-    if ((right - left) * scale <= room) view = { ...view, x: Math.min(0, room / scale - right) };
-  }
+  let view = CPN_VIEWS[cpn.depth];
+  if (many) view = cpn.depth < 2 ? { ...view, y: MID - view.h / 2 } : { x: 0, y: 0, h: boardH };
   const from = cpn.view || view;
   const apply = (v) => { board.style.transform = `translate(${v.x * scale}px, ${-v.y * scale}px) scale(${scale})`; shell.style.height = `${Math.ceil(v.h * scale)}px`; };
   if (from !== view) {
@@ -550,10 +573,6 @@ function cpnLayout() {
     board.style.transition = shell.style.transition = '';
   }
   apply(view);
-  if (ins) { // level with what it describes, but always inside the board
-    const top = ((rail ? rail.offsetTop : MID - ins.offsetHeight / scale / 2) - view.y) * scale;
-    ins.style.top = `${Math.round(Math.max(14, Math.min(top, view.h * scale - ins.offsetHeight - 14)))}px`;
-  }
   cpn.view = view;
   cpnLines();
   cpn.enter = null; // animate a level only once, when it opens
@@ -565,7 +584,7 @@ function cpnListFoot() {
   if (!foot) return;
   const rows = body.querySelectorAll('.cpn-srow').length;
   const left = Math.max(0, rows - Math.floor((body.scrollTop + body.clientHeight + 2) / CPN_ROW_H));
-  foot.hidden = body.scrollHeight <= body.clientHeight + 2;
+  foot.hidden = body.offsetTop + rows * CPN_ROW_H <= foot.parentElement.clientHeight;
   foot.classList.toggle('end', !left);
   foot.firstElementChild.textContent = left ? `Scroll for ${left} more store${left === 1 ? '' : 's'}` : `All ${rows} shown · Back to top`;
 }
@@ -625,6 +644,8 @@ function cpnLines() {
   }
   document.getElementById('cpn-lines').innerHTML = out;
 }
+
+window.addEventListener('resize', () => { if (document.getElementById('cpn-list')) cpnLayout(); });
 
 // Hovering a store previews its route.
 document.addEventListener('mouseover', (e) => {

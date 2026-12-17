@@ -840,7 +840,7 @@ const actions = {
     render();
   },
   'cpn-all': () => { cpn.all = !cpn.all; if (cpn.all && cpn.depth < 2) { cpn.enter = cpn.depth + 1; cpn.depth = 2; } render(); },
-  'cpn-reset': () => { Object.assign(cpn, { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: 0, enter: null, filter: 'all', limit: CPN_PAGE, scroll: 0 }); render(); },
+  'cpn-reset': () => { Object.assign(cpn, { sel: 0, all: false, q: '', period: '30d', inspect: null, depth: cpnStart(), enter: null, filter: 'all', limit: CPN_PAGE, scroll: 0 }); render(); },
   'cpn-period': (el) => {
     const id = cpnData().stores[cpn.sel].id;
     cpn.period = el.dataset.value;
@@ -1183,8 +1183,16 @@ document.addEventListener('keydown', (e) => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     return;
   }
+  if (e.key === 'Tab' && cpn.inspect && currentPath() === AN.network) {
+    // Keep focus inside the open details modal.
+    const items = [...document.querySelectorAll('.cpn-inspector button')], last = items[items.length - 1];
+    if (!items.includes(document.activeElement)) { e.preventDefault(); items[0].focus(); }
+    else if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); items[0].focus(); }
+    return;
+  }
   if (e.key !== 'Escape') return;
-  if (cpn.inspect && currentPath() === AN.network) { cpn.inspect = null; render(); return; }
+  if (cpn.inspect && !drawer && currentPath() === AN.network) { cpn.inspect = null; render(); return; }
   if (drawer) closeDrawer();
   else if (headerMenu) { const menu = headerMenu; openHeaderMenu(null); (menu === 'search' ? $('#global-search') : $('[data-action="header-menu"][data-value="notifications"]'))?.focus(); }
   else if (openDD) { const key = openDD; openDD = null; dtDraft = null; render(); document.querySelector(`[data-key="${key}"]`)?.focus(); }
@@ -1195,6 +1203,8 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('hashchange', () => {
   if (AUTH_SCREENS[currentPath()]) resetAuthFlow();
   openDD = null; dtDraft = null; userMenuOpen = false; headerMenu = null; mobileNav = false;
+  cpn.inspect = null;
+  cpn.depth = Math.max(cpn.depth, cpnStart());
   if (drawer) { drawerReturnFocus = null; closeDrawer(); }
   expanded = activeParent(currentPath());
   render();
