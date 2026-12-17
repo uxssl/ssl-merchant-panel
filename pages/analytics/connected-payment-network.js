@@ -358,7 +358,7 @@ function cpnInspector(d) {
   }
   return `
     <div class="cpn-dim" data-action="cpn-close" aria-hidden="true"></div>
-    <aside class="cpn-inspector" role="dialog" aria-modal="true" aria-labelledby="cpn-ins-title">
+    <aside class="cpn-inspector" role="dialog"${innerWidth < 768 ? ' aria-modal="true"' : ''} aria-labelledby="cpn-ins-title">
       <div class="cpn-ins-head">
         <div class="min-w-0"><div class="eyebrow">${esc(eyebrow)}</div><h3 id="cpn-ins-title">${esc(title)}</h3></div>
         <button type="button" class="cpn-ins-close" data-action="cpn-close" aria-label="Close">${ic('x', 'w-4 h-4')}</button>
@@ -467,9 +467,9 @@ function cpnPos(el, board) {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
-// Details open as a modal: focus moves into it, and back to what opened it when it closes.
+// Focus moves into the details when they open, and back to what opened them when they close.
 let cpnOpened = null;
-function cpnModalFocus() {
+function cpnDetailsFocus() {
   const ins = cpn.inspect;
   if (ins) {
     if (!cpnOpened) document.querySelector('.cpn-ins-close')?.focus({ preventScroll: true });
@@ -492,7 +492,7 @@ function mountConnectedNetwork() {
   cpnObserver.observe(shell);
   const opened = cpn.enter;
   cpnLayout();
-  cpnModalFocus();
+  cpnDetailsFocus();
   const body = document.getElementById('cpn-list-body');
   if (body && innerWidth >= 768) {
     let frame = 0;
@@ -513,7 +513,7 @@ function mountConnectedNetwork() {
 function cpnLayout() {
   const shell = document.getElementById('cpn-viewport'), board = document.getElementById('cpn-board');
   if (!shell || !board) return;
-  if (innerWidth < 768) { board.style.transform = board.style.height = shell.style.height = ''; cpn.enter = null; return; }
+  if (innerWidth < 768) { board.style.transform = board.style.height = shell.style.height = ''; shell.querySelector('.cpn-inspector')?.removeAttribute('style'); cpn.enter = null; return; }
   // Gateway, merchant, their headings and the guide sit on one centre line (the middle store's).
   const many = cpnStoreList().length > CPN_MAX_CARDS;
   const scale = Math.min(1, shell.clientWidth / CPN_W);
@@ -573,6 +573,12 @@ function cpnLayout() {
     board.style.transition = shell.style.transition = '';
   }
   apply(view);
+  const ins = shell.querySelector('.cpn-inspector');
+  if (ins) { // top right of the part of the board that is on screen
+    const boardPx = view.h * scale, top = Math.max(14, CPN_TOP - shell.getBoundingClientRect().top);
+    ins.style.maxHeight = `${Math.min(boardPx - 28, innerHeight - CPN_TOP - CPN_BOTTOM, Math.max(360, boardPx - top - 14))}px`;
+    ins.style.top = `${Math.max(14, Math.min(top, boardPx - ins.offsetHeight - 14))}px`;
+  }
   cpn.view = view;
   cpnLines();
   cpn.enter = null; // animate a level only once, when it opens

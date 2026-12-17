@@ -626,13 +626,12 @@ table.is-stacked td > input:not([type="checkbox"]), table.is-stacked td > select
   .cpn .cpn-srow-info{width:40px;height:40px}
   .cpn .cpn-list .service-rail{padding:12px 10px 2px;background:#f7fbfb;border-bottom:1px solid #edf3f2}
 }
-/* Details open as a modal over the page: below the portal's drawers (150), above its sidebar (100). */
-.cpn .cpn-dim{position:fixed;inset:0;z-index:110;background:#0f172a66;animation:cpn-fade .18s ease-out}
-.cpn .cpn-inspector{z-index:111}
+/* Details: a panel over the right side of the board, as tall as its content; on phones a sheet over the page. */
+.cpn .cpn-dim{display:none}
 .cpn .cpn-ins-body{min-height:0;overscroll-behavior:contain}
-@media (min-width:768px){
-  .cpn .cpn-inspector{position:fixed;inset:0;margin:auto;width:440px;height:fit-content;max-height:calc(100vh - 48px);border-color:#e2e8f0;box-shadow:0 24px 60px #0f172a40;animation:cpn-modal .2s ease-out}
-  @keyframes cpn-modal{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@media (min-width:768px){ .cpn .cpn-inspector{bottom:auto} }
+@media (max-width:767px){
+  .cpn .cpn-dim{display:block;position:fixed;inset:0;z-index:110;background:#0f172a66;animation:cpn-fade .18s ease-out}
+  .cpn .cpn-inspector{z-index:111;box-shadow:0 -10px 30px #0b2a4130}
 }
-@media (max-width:767px){ .cpn .cpn-inspector{box-shadow:0 -10px 30px #0b2a4130} }
 @media (prefers-reduced-motion:reduce){ .cpn .cpn-dim,.cpn .cpn-inspector{animation:none} }

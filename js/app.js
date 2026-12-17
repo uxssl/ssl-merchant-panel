@@ -1183,8 +1183,8 @@ document.addEventListener('keydown', (e) => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     return;
   }
-  if (e.key === 'Tab' && cpn.inspect && currentPath() === AN.network) {
-    // Keep focus inside the open details modal.
+  if (e.key === 'Tab' && cpn.inspect && innerWidth < 768 && currentPath() === AN.network) {
+    // On phones the details are a sheet over the page: keep focus inside it.
     const items = [...document.querySelectorAll('.cpn-inspector button')], last = items[items.length - 1];
     if (!items.includes(document.activeElement)) { e.preventDefault(); items[0].focus(); }
     else if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); last.focus(); }
