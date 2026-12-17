@@ -83,6 +83,18 @@ body { font-size: 14px; }
 tr[data-action]:focus-visible { outline-offset: -2px; }
 /* First paint: no slide-in of the sidebar or padding animation */
 .no-anim, .no-anim * { transition: none !important; }
+/* Browsers pin their own select arrow to the edge and ignore the padding, so draw the portal's chevron
+   (Lucide chevron-down) with the same 12px inset as the text on the left. */
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647184' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .75rem center;
+  background-size: 1rem;
+}
+/* Table cells and page-size pickers are tighter (px-2). */
+select.px-2 { padding-right: 1.625rem; background-position: right .5rem center; background-size: .875rem; }
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator { opacity: .5; cursor: pointer; }
 /* Same small-screen table sizing as the KAM panel (index.css, max-width: 1200px) */
