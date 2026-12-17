@@ -1,5 +1,12 @@
 body { font-size: 14px; }
 
+/* Tailwind v4 leaves buttons on the arrow cursor. Links and buttons, including buttons styled as links,
+   show the hand. Kept in Tailwind's base layer so its cursor-* classes still win. */
+@layer theme, base, components, utilities;
+@layer base {
+  a[href], button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary { cursor: pointer; }
+}
+
 /* Shared Lucide styling. Scope to UI icons so logos and payment QR SVGs stay intact. */
 :root {
   --icon-stroke-width: 1.65;
