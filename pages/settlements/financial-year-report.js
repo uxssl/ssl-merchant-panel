@@ -70,16 +70,6 @@ const fyRequestedCard = (y) => `
       <p class="text-sm font-medium text-amber-700">${fyProcessingText}</p>
     </div>`;
 
-// One row per financial year for all stores together, then one per store.
-function exportFinancialYear() {
-  const row = (y, name, t, status) => [`FY ${fyLabel(y)}`, name, t.txns, t.gross.toFixed(2), t.fees.toFixed(2), t.refunds.toFixed(2), t.net.toFixed(2), status];
-  downloadCsv('financial-year-report', ['Financial Year', 'Store', 'Transactions', 'Gross Sales (BDT)', 'Fees (BDT)', 'Refunds (BDT)', 'Net Settled (BDT)', 'Status'],
-    FY_YEARS.flatMap(y => [
-      row(y, 'All stores (consolidated)', fyTotals(y), fyAllStatus(y)),
-      ...fyStores(y).map(st => row(y, st.name, fyTotals(y, st.id), fyStatus(y, st.id))),
-    ]));
-}
-
 function fyCard(y) {
   const open = fyOpen.has(y);
   const tot = fyTotals(y);
@@ -89,10 +79,7 @@ function fyCard(y) {
   const monthLabels = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
   const downloadCell = (status, storeId) => status === 'Processing'
     ? `<span class="inline-flex items-center gap-1.5 text-xs text-amber-600 font-medium">${ic('loader', 'w-3.5 h-3.5')}Available tomorrow</span>`
-    : `<div class="inline-flex flex-wrap justify-end gap-1.5">
-        ${rowAction('toast', '', 'file-down', status === 'In Progress' ? 'Provisional PDF' : 'PDF', { title: `${status === 'In Progress' ? 'Provisional PDF' : 'PDF'} statement for ${storeId === 'all' ? 'all stores' : storeId}, FY ${fyLabel(y)}`, message: `${status === 'In Progress' ? 'Provisional PDF' : 'PDF'} statement download will be available soon.` })}
-        ${status === 'Generated' ? rowAction('toast', '', 'sheet', 'Excel', { title: `Excel statement for ${storeId === 'all' ? 'all stores' : storeId}, FY ${fyLabel(y)}`, message: 'Excel statement will be available soon.' }) : ''}
-      </div>`;
+    : fyPdfButton(y, storeId, status, 'row-action', `${ic('file-down', 'row-action-icon')}<span class="row-action-label">${status === 'In Progress' ? 'Provisional PDF' : 'PDF'}</span>`);
   // Same outline action as rowAction(); the drawer needs both the year and the store.
   const viewBtn = (storeId) => `<button type="button" data-action="open-fy" data-year="${y}" data-store="${storeId}" title="Details of FY ${fyLabel(y)} for ${storeId === 'all' ? 'all stores' : storeId}" aria-label="Details of FY ${fyLabel(y)} for ${storeId === 'all' ? 'all stores' : storeId}" class="row-action">
       ${ic('eye', 'row-action-icon')}<span class="row-action-label">Details</span>
@@ -164,7 +151,7 @@ function renderFinancialYear() {
     <div class="space-y-6" data-print-root>
       <div class="flex items-start justify-between gap-4 flex-wrap">
         <div class="flex-1 min-w-0 basis-60">${reportTitle('Financial Year Report', 'Year-wise statement of your sales, fees and settlements for the Bangladesh financial year (1 July – 30 June).')}</div>
-        ${reportActions('fy-export', `<button data-action="fy-request" data-tour="create" class="${BTN_PRIMARY}">${ic('circle-plus', 'w-4 h-4')}Request Financial Report</button>`)}
+        <button data-action="fy-request" data-tour="create" class="${BTN_PRIMARY} shrink-0">${ic('circle-plus', 'w-4 h-4')}Request Financial Report</button>
       </div>
 
       <div class="rounded-xl border border-indigo-100 bg-indigo-50/60 p-5 flex items-center justify-between gap-4">
@@ -187,31 +174,165 @@ function renderFinancialYear() {
     </div>`;
 }
 
-function fyDrawer({ y, storeId }) {
+// ----- Financial report certificate ------------------------------------------------------------
+// The report is a "To Whom it May Concern" letter from Software Shop Limited with the year's
+// statement. The same figures are shown in the details panel and written to the PDF.
+// Opening balance is the previous year's closing balance; closing balance is what was still waiting
+// for settlement on the last day (about three days of sales); Paid Amount is what was paid out.
+const FY_COMPANY = {
+  name: 'Software Shop Limited',
+  lines: [
+    'Head Office: 93 B, New Eskaton Road, Dhaka-1000, Bangladesh.',
+    'Branch Office: Standard Center, Level 4, 5 & 9, 27/1, New Eskaton Road, Dhaka - 1000',
+    'Chattogram Office: 318 B.M Height, Level 2, Sheikh Mujib Road, Agrabad, Badamtoli, Chattogram',
+    'Tel: +880 961 222 1000, +880 2 4831 6009, +880 2 4831 5056',
+    'Email: info@sslwireless.com | Website: www.sslwireless.com',
+  ],
+  signatory: { name: 'Mohammad Omar Faruque', title: 'Manager, Finance & Accounts' },
+};
+const FY_LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const fyLongDate = (d) => `${pad(d.getDate())} ${FY_LONG_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+const fyAmt = (n) => (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const r2 = (n) => Math.round(n * 100) / 100;
+
+function fyClosing(y, storeId) {
+  const months = fyTotals(y, storeId).months;
+  return months.length ? r2(months[months.length - 1].net * 3 / 30) : 0;
+}
+
+function fyStatement(y, storeId) {
   const tot = fyTotals(y, storeId);
-  const name = storeId === 'all' ? 'All stores (consolidated)' : STORES.find(s => s.id === storeId).name;
-  const status = storeId === 'all'
-    ? fyAllStatus(y)
-    : fyStatus(y, storeId);
-  const fmtMonth = (d) => `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-  return drawerShell({
-    wide: true,
-    title: `FY ${fyLabel(y)}`,
-    sub: `<span>${esc(name)}</span>${fyBadge(status)}`,
-    body: `
-      <div class="grid grid-cols-3 gap-3">
-        ${statBox('Gross Sales', fmtBDTShort(tot.gross))}
-        ${statBox('Fees + Refunds', fmtBDTShort(tot.fees + tot.refunds), 'text-rose-600')}
-        ${statBox('Net Settled', fmtBDTShort(tot.net), 'text-emerald-600')}
+  const store = storeId === 'all' ? null : ACCOUNT_STORES.find(s => s.id === storeId);
+  const opening = fyClosing(y - 1, storeId);
+  const txns = r2(tot.gross), tdr = r2(tot.fees), refunds = r2(tot.refunds);
+  const payable = r2(txns - tdr), netPayable = r2(payable - refunds);
+  const closing = fyClosing(y, storeId);
+  const paid = r2(opening + netPayable - closing);
+  const to = y === CURRENT_FY ? NOW : new Date(y + 1, 5, 30);
+  return {
+    y, storeId, provisional: y === CURRENT_FY,
+    merchantId: store ? store.id : MERCHANT_ID,
+    merchantName: store ? store.name : MERCHANT_NAME,
+    holder: store ? `${MERCHANT_NAME} (${store.name})` : MERCHANT_NAME,
+    address: store ? store.address : MERCHANT_ADDRESS,
+    period: `${fyLongDate(new Date(y, 6, 1))} to ${fyLongDate(to)}`,
+    rows: [
+      ['Opening Balance', opening], ['Transactions', txns], ['Less: TDR', tdr], ['Payable Amount', payable],
+      ['Less: Refund and Chargeback', refunds], ['Net Payable', netPayable], ['Paid Amount', -paid], ['Closing Balance', closing],
+    ],
+  };
+}
+
+function fyCertificate(st) {
+  const cellL = 'border border-slate-800 px-3 py-2.5 font-semibold text-slate-800';
+  const cellR = 'border border-slate-800 px-3 py-2.5 text-slate-700';
+  return `
+    <article class="fy-cert text-slate-800 text-[13px] leading-relaxed">
+      <header class="flex items-start justify-between gap-6">
+        <div class="min-w-0">
+          <h3 class="text-2xl font-bold text-[#0d1f5c]">${FY_COMPANY.name}</h3>
+          <div class="mt-1.5 space-y-0.5 text-[11px] font-medium text-slate-700">${FY_COMPANY.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>
+        </div>
+        <p class="shrink-0 text-lg font-extrabold tracking-wide text-[#0d1f5c]">SSL WIRELESS</p>
+      </header>
+      <p class="mt-6">${fyLongDate(NOW)}</p>
+      <p class="mt-5 text-center"><span class="font-semibold underline underline-offset-4">To Whom it May Concern</span></p>
+      <p class="mt-4 text-justify">This is to inform that, <span class="font-semibold">${esc(st.holder)}</span>, Address: ${esc(st.address)} has been maintaining an online merchant account with us.<br>
+        The Transactions Summary Report for the period ${st.period} is shown below.</p>
+      ${st.provisional ? `<p class="mt-2 text-xs font-medium text-amber-700">Provisional: the financial year is still running. Figures will change until 30 June ${st.y + 1}.</p>` : ''}
+      <table class="mt-5 w-full max-w-xl border-collapse text-[13px]">
+        <tbody>
+          <tr><td colspan="2" class="border border-slate-800 bg-slate-100 px-3 py-2.5 text-center font-semibold">Period: ${st.period}</td></tr>
+          <tr><td class="${cellL}">Merchant Id</td><td class="${cellR}">${esc(st.merchantId)}</td></tr>
+          <tr><td class="${cellL}">Merchant Name</td><td class="${cellR}">${esc(st.merchantName)}</td></tr>
+          <tr class="bg-[#0d1f5c] text-white"><th class="border border-slate-800 px-3 py-2.5 text-left font-semibold">Particulars</th><th class="border border-slate-800 px-3 py-2.5 text-center font-semibold">Amount</th></tr>
+          ${st.rows.map(([k, v]) => `<tr><td class="${cellL}">${k}</td><td class="${cellR} text-right tabular-nums">${fyAmt(v)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <p class="mt-5 text-justify">This certificate is produced upon the request of the merchant, and the liability of this certificate is limited to the information mentioned above.</p>
+      <div class="mt-8">
+        <p class="text-base">Authorized Signatory</p>
+        <p class="text-lg font-semibold">${FY_COMPANY.signatory.name}</p>
+        <p class="text-slate-600">${FY_COMPANY.signatory.title}</p>
       </div>
-      ${section('Monthly Breakdown', miniTable(
-        ['Month', 'Transactions', 'Gross Sales', 'Gateway Fees', 'Refunds', 'Net Settled'],
-        tot.months.map(m => [fmtMonth(m.start), m.txns.toLocaleString(), fmtBDT0(m.gross), fmtBDT0(m.fees), fmtBDT0(m.refunds), fmtBDT0(m.net)]),
-        { right: [1, 2, 3, 4, 5], total: ['Total', tot.txns.toLocaleString(), fmtBDT0(tot.gross), fmtBDT0(tot.fees), fmtBDT0(tot.refunds), fmtBDT0(tot.net)] }))}
-      ${y === CURRENT_FY ? `<p class="text-xs text-slate-500">Months after ${fmtMonth(NOW)} will appear as the year progresses. This statement is provisional until 30 Jun ${y + 1}.</p>` : ''}`,
+      <p class="mt-10 text-center text-xs text-slate-500">System generated document. No signature required.</p>
+    </article>`;
+}
+
+// PDF button used in the year table and in the details panel; the file is built in the browser.
+const fyPdfButton = (y, storeId, status, cls, inner) => {
+  const what = `${status === 'In Progress' ? 'Provisional PDF' : 'PDF'} financial report for ${storeId === 'all' ? 'all stores' : storeId}, FY ${fyLabel(y)}`;
+  return `<button type="button" data-action="fy-pdf" data-year="${y}" data-store="${storeId}" title="Download ${what}" aria-label="Download ${what}" class="${cls}">${inner}</button>`;
+};
+
+function fyDrawer({ y, storeId }) {
+  const name = storeId === 'all' ? 'All stores (consolidated)' : STORES.find(s => s.id === storeId).name;
+  const status = storeId === 'all' ? fyAllStatus(y) : fyStatus(y, storeId);
+  return drawerShell({
+    wide: 'xl',
+    title: 'Financial Report',
+    sub: `<span>FY ${fyLabel(y)} · ${esc(name)}</span>${fyBadge(status)}`,
+    body: status === 'Processing'
+      ? `<div class="rounded-lg border border-amber-200 bg-amber-50 p-4 flex items-start gap-3 text-sm text-amber-800">${ic('loader', 'w-4 h-4 mt-0.5 shrink-0')}${fyProcessingText}</div>`
+      : fyCertificate(fyStatement(y, storeId)),
     footer: status === 'Processing'
-      ? `<span class="inline-flex items-center gap-2 text-sm text-amber-600 font-medium">${ic('loader', 'w-4 h-4')}Statement is being generated</span>`
-      : `<button data-action="toast" data-msg="Excel statement will be available soon." class="${BTN_SECONDARY}">${ic('sheet', 'w-4 h-4')}Download Excel</button>
-         <button data-action="toast" data-msg="PDF statement will be available soon." class="${BTN_PRIMARY}">${ic('file-down', 'w-4 h-4')}Download ${status === 'In Progress' ? 'Provisional ' : ''}PDF</button>`,
+      ? `<button data-action="close-drawer" class="${BTN_SECONDARY}">Close</button>`
+      : fyPdfButton(y, storeId, status, BTN_PRIMARY, `${ic('file-down', 'w-4 h-4')}Download ${status === 'In Progress' ? 'Provisional ' : ''}PDF`),
   });
+}
+
+// A4 PDF of the certificate, drawn with jsPDF so the text stays sharp and selectable.
+function downloadFyPdf(y, storeId) {
+  if (!window.jspdf) { toast('The PDF tool could not load. Check your connection and try again.', 'error'); return; }
+  const st = fyStatement(y, storeId);
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, M = 18, navy = [13, 31, 92], ink = [30, 41, 59];
+  let yy = 24;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(...navy);
+  doc.text(FY_COMPANY.name, M, yy);
+  doc.setFontSize(13); doc.text('SSL WIRELESS', W - M, yy - 2, { align: 'right' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...ink);
+  FY_COMPANY.lines.forEach((l, i) => doc.text(l, M, yy + 6 + i * 4.2));
+  yy += 6 + FY_COMPANY.lines.length * 4.2 + 8;
+  doc.setFontSize(11); doc.text(fyLongDate(NOW), M, yy);
+  yy += 11;
+  doc.setFont('helvetica', 'bold');
+  const head = 'To Whom it May Concern', hw = doc.getTextWidth(head);
+  doc.text(head, W / 2, yy, { align: 'center' }); doc.setLineWidth(0.4); doc.line(W / 2 - hw / 2, yy + 1.2, W / 2 + hw / 2, yy + 1.2);
+  yy += 9;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+  const para = doc.splitTextToSize(`This is to inform that, ${st.holder}, Address: ${st.address} has been maintaining an online merchant account with us.`, W - 2 * M);
+  doc.text(para, M, yy); yy += para.length * 5;
+  const para2 = doc.splitTextToSize(`The Transactions Summary Report for the period ${st.period} is shown below.`, W - 2 * M);
+  doc.text(para2, M, yy); yy += para2.length * 5;
+  if (st.provisional) { doc.setFontSize(9); doc.setTextColor(180, 83, 9); doc.text(`Provisional: the financial year is still running. Figures will change until 30 June ${y + 1}.`, M, yy); doc.setTextColor(...ink); doc.setFontSize(10.5); yy += 5; }
+  yy += 4;
+  // Table
+  const tw = 136, c1 = 82, rh = 9.5;
+  // Long text wraps; pass the row height h when a row has to grow.
+  const cell = (x, w, top, text, { bold = false, align = 'left', fill = null, color = ink, h = rh } = {}) => {
+    if (fill) { doc.setFillColor(...fill); doc.rect(x, top, w, h, 'F'); }
+    doc.setDrawColor(30, 41, 59); doc.setLineWidth(0.3); doc.rect(x, top, w, h);
+    doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setTextColor(...color);
+    const lines = doc.splitTextToSize(String(text), w - 7);
+    const tx = align === 'right' ? x + w - 4 : align === 'center' ? x + w / 2 : x + 3;
+    doc.text(lines, tx, top + h / 2 + 1.4 - (lines.length - 1) * 2.25, { align });
+  };
+  const rowH = (text, w) => { doc.setFontSize(10.5); return Math.max(rh, doc.splitTextToSize(String(text), w - 7).length * 4.5 + 5); };
+  cell(M, tw, yy, `Period: ${st.period}`, { bold: true, align: 'center', fill: [241, 245, 249] }); yy += rh;
+  cell(M, c1, yy, 'Merchant Id', { bold: true }); cell(M + c1, tw - c1, yy, st.merchantId); yy += rh;
+  const nh = rowH(st.merchantName, tw - c1);
+  cell(M, c1, yy, 'Merchant Name', { bold: true, h: nh }); cell(M + c1, tw - c1, yy, st.merchantName, { h: nh }); yy += nh;
+  cell(M, c1, yy, 'Particulars', { bold: true, fill: navy, color: [255, 255, 255] }); cell(M + c1, tw - c1, yy, 'Amount', { bold: true, align: 'center', fill: navy, color: [255, 255, 255] }); yy += rh;
+  st.rows.forEach(([k, v]) => { cell(M, c1, yy, k, { bold: true }); cell(M + c1, tw - c1, yy, fyAmt(v), { align: 'right' }); yy += rh; });
+  yy += 9;
+  doc.setFont('helvetica', 'normal'); doc.setTextColor(...ink); doc.setFontSize(10.5);
+  const note = doc.splitTextToSize('This certificate is produced upon the request of the merchant, and the liability of this certificate is limited to the information mentioned above.', W - 2 * M);
+  doc.text(note, M, yy); yy += note.length * 5 + 12;
+  doc.setFontSize(12); doc.text('Authorized Signatory', M, yy);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(FY_COMPANY.signatory.name, M, yy + 7);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.text(FY_COMPANY.signatory.title, M, yy + 13);
+  doc.setFontSize(9); doc.setTextColor(100, 116, 139); doc.text('System generated document. No signature required.', W / 2, 282, { align: 'center' });
+  doc.save(`financial-report-FY${y}-${y + 1}-${storeId === 'all' ? 'all-stores' : storeId}${st.provisional ? '-provisional' : ''}.pdf`);
+  toast('PDF downloaded', 'success');
 }

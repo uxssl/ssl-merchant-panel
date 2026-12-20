@@ -470,6 +470,7 @@ const actions = {
   'open-refund': (el) => { drawer = { kind: 'refund', item: REFUNDS.find(r => r.ref === el.dataset.value) }; renderDrawer(); },
   'open-cb': (el) => { cbDecision = null; formErrors = {}; drawer = { kind: 'cb', item: CHARGEBACKS.find(c => c.ref === el.dataset.value) }; renderDrawer(); },
   'open-settlement': (el) => { drawer = { kind: 'settlement', item: SETTLEMENTS.find(x => x.ref === el.dataset.value) }; renderDrawer(); },
+  'fy-pdf': (el) => downloadFyPdf(Number(el.dataset.year), el.dataset.store),
   'open-fy': (el) => { drawer = { kind: 'fy', item: { y: Number(el.dataset.year), storeId: el.dataset.store } }; renderDrawer(); },
   'fy-toggle': (el) => { const y = Number(el.dataset.value); fyOpen.has(y) ? fyOpen.delete(y) : fyOpen.add(y); render(); },
   'settlement-txns': (el) => {
@@ -982,7 +983,6 @@ const actions = {
   'cmp-all': () => { cmp.selected = CMP_STORES.slice(0, CMP_MAX).map(s => s.id); openDD = null; render(); },
   'cmp-metric': (el) => { cmp.metric = el.dataset.value; render(); },
   'report-print': () => window.print(),
-  'fy-export': () => exportFinancialYear(),
   'fy-request': () => { drawer = { kind: 'fy-request', item: null }; renderDrawer(); },
   'fy-request-submit': () => submitFyRequest(),
   'cpn-export': () => exportConnectedNetwork(),

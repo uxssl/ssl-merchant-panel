@@ -485,6 +485,8 @@ const DISCOUNT_REMARKS = ['Puja Special campaign', 'Card Holder Weekend', 'Bank 
 // Old panel refund / chargeback fields: request vs approval status, merchant reference code,
 // approval remarks, who approved and when. Chargebacks get the merchant's own decision ("My Status").
 const MERCHANT_NAME = 'ABC Trading Ltd.';
+const MERCHANT_ID = 'abctradinglive'; // demo merchant account, used on the financial report
+const MERCHANT_ADDRESS = 'House 12, Road 5, Dhanmondi, Dhaka 1209';
 {
   const r = mulberry32(5151);
   const rd = (n) => Array.from({ length: n }, () => Math.floor(r() * 10)).join('');
