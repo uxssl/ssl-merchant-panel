@@ -37,7 +37,7 @@ function ssSettleBody() {
   const m = ssSettle.mail;
   return `
     <div class="space-y-6">
-      ${disabled.length ? ssNote('circle-pause', `<p class="font-semibold">Settlement is disabled for ${disabled.map(s => esc(s.name)).join(', ')}.</p><p>Payments still go through, but payouts wait. <button data-action="ss-req-open" data-value="settle" data-store="${disabled[0].id}" class="font-semibold underline">Submit updated documents</button> to re-enable it.</p>`, 'amber') : ''}
+      ${disabled.length ? ssNote('circle-pause', `<p class="font-semibold">Settlement is disabled for ${disabled.map(s => esc(s.name)).join(', ')}.</p><p>Payments still go through, but payouts wait. <button data-action="ss-req-open" data-value="settle" data-store="${disabled[0].id}" class="font-semibold underline">Turn it back on</button> — upload your documents and it switches on right away.</p>`, 'amber') : ''}
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         ${metricCard({ title: 'Next Payout', value: fmtBDT(upcoming.reduce((n, x) => n + x.settle, 0)), sub: upcoming.length ? `${upcoming.length} payout${upcoming.length > 1 ? 's' : ''} · ${fmtShort(upcoming[upcoming.length - 1].date)}, 11:00 AM` : 'Nothing scheduled' })}
         ${metricCard({ title: 'Credited · 7 Days', value: fmtBDT(week.reduce((n, x) => n + x.paid, 0)), sub: `${week.length} payouts` })}

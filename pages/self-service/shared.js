@@ -81,7 +81,7 @@ function ssTaskList() {
       <span class="flex-1 text-sm text-slate-800">${t.q}</span>${ic('chevron-right', 'w-4 h-4 portal-icon-muted shrink-0')}
     </button></li>`).join('')}</ul>` : `<p class="px-4 py-4 text-sm text-slate-500">No match. <a href="#/support/tickets-queries" class="font-semibold text-primary-600 hover:underline">Ask our support team</a> instead.</p>`}</div>`;
 }
-const SS_POPULAR = [0, 1, 5, 7, 10];
+const SS_POPULAR = [0, 1, 5, 7, 10]; // indexes into SS_TASKS
 let ssShowAllReq = false;
 
 function renderSelfService() {
@@ -123,7 +123,7 @@ function renderSelfService() {
 
       ${SS_REQUESTS.length ? `
         <section class="space-y-3">
-          <h2 class="text-sm font-semibold text-slate-900">Your requests</h2>
+          <h2 class="text-sm font-semibold text-slate-900">Recent changes</h2>
           ${ssBox(`<ul class="divide-y divide-slate-100">${reqs.map(r => `
             <li><button data-action="ss-req-view" data-value="${r.no}" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-50">
               ${ic(SS_REQ_TYPES[r.type].icon, 'w-4 h-4 portal-icon-muted shrink-0')}
