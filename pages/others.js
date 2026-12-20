@@ -22,7 +22,7 @@ function renderReferEarn() {
   const opts = [{ label: 'All Disbursement Status', value: 'all' }, ...DISBURSEMENT_STATUSES.map(v => ({ label: v, value: v }))];
   return `
     <div class="space-y-6">
-      ${pageHeader('Refer & Earn', `Refer other businesses to SSLCOMMERZ with your code <span class="font-mono font-semibold text-slate-700">${REFERRAL_CODE}</span> and earn when they are onboarded.`, `<button data-action="new-referral" class="${BTN_PRIMARY} shrink-0">${ic('circle-plus', 'w-4 h-4')}Create Merchant Referral</button>`)}
+      ${pageHeader('Refer & Earn', `Refer other businesses to SSLCOMMERZ with your code <span class="font-mono font-semibold text-slate-700">${REFERRAL_CODE}</span> and earn when they are onboarded.`, `<div class="flex flex-wrap items-center gap-2 shrink-0"><button data-action="refer-terms" aria-haspopup="dialog" class="${BTN_SECONDARY}">${ic('file-text', 'w-4 h-4')}Terms &amp; Conditions</button><button data-action="new-referral" class="${BTN_PRIMARY}">${ic('circle-plus', 'w-4 h-4')}Create Merchant Referral</button></div>`)}
       <div class="flex flex-col">
         <div data-tour="filters" class="filter-bar-container flex items-center gap-3 flex-wrap">
           ${dtPill(s.range, s.defaultPreset)}
@@ -50,7 +50,7 @@ function renderReferEarn() {
           })}
         </div>
       </div>
-      ${mockNote('The bonus is paid once the referred merchant goes live. Contacts are masked.')}
+      ${mockNote('The reward is paid once the referred merchant receives their first settlement. Contacts are masked.')}
     </div>`;
 }
 function referralFormDrawer() {
@@ -63,8 +63,54 @@ function referralFormDrawer() {
       ${field('Referral Code', `<input value="${REFERRAL_CODE}" disabled class="${INPUT} bg-slate-50 font-mono text-slate-500">`)}
       ${field('Email of the person you want to refer', `<input data-other="email" type="email" value="${esc(d.email)}" class="${INPUT}">`, { required: true, error: formErrors.email })}
       ${field('Phone number of the person you want to refer', `<input data-other="phone" value="${esc(d.phone)}" inputmode="numeric" placeholder="01XXXXXXXXX" class="${INPUT}">`, { required: true, error: formErrors.phone })}
-      <p class="text-xs text-slate-500">By clicking submit, you agree to our <button data-action="toast" data-msg="The Refer & Earn terms will be available soon." class="font-semibold text-primary-600 hover:underline">terms &amp; conditions</button>. Only refer people who agreed to be contacted.</p>`,
+      <p class="text-xs text-slate-500">By clicking submit, you agree to our <button data-action="refer-terms" data-value="form" aria-haspopup="dialog" class="font-semibold text-primary-600 hover:underline">terms &amp; conditions</button>. Only refer people who agreed to be contacted.</p>`,
     footer: `<button data-action="close-drawer" class="${BTN_SECONDARY}">Cancel</button><button data-action="save-referral" class="${BTN_PRIMARY}">Submit</button>`,
+  });
+}
+
+// Refer & Earn terms, opened from the page header or from the link in the referral form.
+// From the form, "Back to referral" returns to it with what was typed still filled in.
+function referTermsDrawer(item) {
+  const list = (items, tag = 'ul') => `<${tag} class="${tag === 'ol' ? 'list-decimal' : 'list-disc'} pl-5 space-y-1.5 text-sm text-slate-600">${items.map(x => `<li>${x}</li>`).join('')}</${tag}>`;
+  const para = (t) => `<p class="text-sm text-slate-600">${t}</p>`;
+  const reward = `BDT ${REFERRAL_BONUS.toLocaleString()}`;
+  return drawerShell({
+    title: 'Terms &amp; Conditions',
+    sub: '<span>Refer &amp; Earn campaign</span>',
+    body: `
+      ${section('Campaign Overview', `<div class="space-y-2">
+        ${para('SSLCOMMERZ, a brand of Software Shop Limited, hereby announces the initiation of a referral campaign with respect to its payment gateway as per the terms and conditions provided herein.')}
+        ${para('Merchants availing the SSLCOMMERZ payment gateway service are invited to refer acquaintances, including friends, family, and known business entities, for them to avail the payment gateway services from SSLCOMMERZ.')}
+        ${para('There is no restriction on the number of referrals a merchant can make.')}</div>`)}
+      ${section('Eligibility for Referral Rewards', `<div class="space-y-2">
+        ${para(`The referring merchant shall be entitled to receive a reward amounting to <span class="font-semibold text-slate-800">${reward}</span> from SSLCOMMERZ solely for successful referrals.`)}
+        ${para('A referral shall be deemed successful if the referred merchant:')}
+        ${list(['Completes the sign-up process.', 'Submits all requisite documentation.', 'Commences transaction processing.', 'Receives at least one settlement from SSLCOMMERZ.'], 'ol')}
+        ${para('The referral reward amount, inclusive of VAT and Tax, shall be adjusted in accordance with prevailing government policies.')}
+        ${para('Only SSLCOMMERZ onboarded existing merchants shall be eligible for the referral program.')}</div>`)}
+      ${section('Modification and Cancellation', list([
+        'SSLCOMMERZ reserves the exclusive right to modify these terms and conditions, including the campaign modality and referral reward amount, at its discretion, without prior notice.',
+        'SSLCOMMERZ reserves the right to terminate the entire referral campaign at any time without prior notice.',
+        'SSLCOMMERZ reserves the right to add or remove participating merchants and alter the modality of participating merchants at any time during the campaign period.',
+      ]))}
+      ${section('Suspicion of Abuse', para("SSLCOMMERZ reserves the right to terminate any merchant's participation in the campaign if any transaction or client behavior raises reasonable suspicion of abuse of the campaign benefits."))}
+      ${section('Disbursement of Referral Rewards', para('Referral rewards shall be disbursed on a monthly basis during the campaign period in the registered bank account of the referrer merchant.'))}
+      ${section('Campaign Validity', list(['The campaign shall be valid from July 1, 2024, to September 30, 2024.', 'The first phase of the campaign shall include 500 merchants.']))}
+      ${section('Additional Clauses', list([
+        '<span class="font-medium text-slate-800">Non-Transferability:</span> Referral rewards are non-transferable and can only be received by the referring merchant following the terms and conditions provided herein.',
+        "<span class=\"font-medium text-slate-800\">Confidentiality:</span> Merchants must maintain confidentiality regarding all campaign-related information and must not disclose such information to any third party without SSLCOMMERZ's prior written consent.",
+        "<span class=\"font-medium text-slate-800\">Compliance:</span> All participating merchants must comply with SSLCOMMERZ's terms of service and any applicable laws and regulations.",
+        '<span class="font-medium text-slate-800">Governing Law:</span> These terms and conditions shall be governed by and construed in accordance with the laws of Bangladesh.',
+      ]))}
+      ${section('Contact Information', `<div class="space-y-2">
+        ${para("For any queries or issues related to the campaign, merchants may contact SSLCOMMERZ's support team:")}
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+          ${kv('Email', '<a href="mailto:operation@sslcommerz.com" class="text-primary-600 hover:underline">operation@sslcommerz.com</a>')}
+          ${kv('Phone', '<a href="tel:+8809612225222" class="text-primary-600 hover:underline whitespace-nowrap">+880 961222 5222</a>')}
+        </dl></div>`)}`,
+    footer: item && item.fromForm
+      ? `<button data-action="refer-terms-back" class="${BTN_PRIMARY}">${ic('arrow-left', 'w-4 h-4')}Back to referral</button>`
+      : `<button data-action="close-drawer" class="${BTN_SECONDARY}">Close</button>`,
   });
 }
 

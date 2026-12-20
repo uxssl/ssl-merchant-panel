@@ -478,6 +478,9 @@ const actions = {
   },
   'close-drawer': () => closeDrawer(),
   'new-referral': () => { otherDraft = { store: '', email: '', phone: '' }; formErrors = {}; drawer = { kind: 'referral-new', item: null }; renderDrawer(); },
+  // Opens from the page header, or from the form (data-value="form"), whose draft is kept for "Back to referral".
+  'refer-terms': (el) => { drawer = { kind: 'refer-terms', item: { fromForm: el.dataset.value === 'form' } }; renderDrawer(); $('#drawer-panel [data-drawer-close]').focus(); },
+  'refer-terms-back': () => { drawer = { kind: 'referral-new', item: null }; renderDrawer(); $('#drawer-panel [data-drawer-close]').focus(); },
   'save-referral': () => {
     const d = otherDraft;
     formErrors = {};

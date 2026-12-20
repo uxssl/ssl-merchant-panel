@@ -702,7 +702,7 @@ const TXN_PROFILES = Object.fromEntries(ACCOUNT_STORES.map((st, i) => {
 
 // Others: referrals, FX rates, value added services, SMS credits, FAQ and learning material.
 const REFERRAL_CODE = 'ABC-MRC-7Q4K';
-const REFERRAL_BONUS = 1000; // mock bonus per referred merchant that goes live
+const REFERRAL_BONUS = 500; // reward per successful referral, as in the Refer & Earn terms
 // Old panel "Refer & Earn": who you referred (contacts masked), from which store, and the disbursement.
 const DISBURSEMENT_STATUSES = ['Disbursed', 'Pending', 'Not Eligible'];
 const REFERRALS = [
