@@ -61,10 +61,10 @@ const NAV = [
   },
   {
     key: 'support', label: 'Support & Tickets', icon: 'message-square', children: [
-      // Self-Service first: merchants fix it themselves before raising a ticket.
-      { label: 'Self-Service', to: '/support/self-service' },
       { label: 'Transaction Tickets', to: '/support/transaction-tickets' },
       { label: 'Tickets & Queries', to: '/support/tickets-queries' },
+      // Processes merchants finish on their own instead of raising a ticket.
+      { label: 'Self-Service', to: '/support/self-service' },
     ]
   },
   // Account & Settings sits in the bottom group, above Others.
