@@ -47,21 +47,21 @@ function ssWebBody() {
 
 // ----- Change requests ---------------------------------------------------
 const SS_REQ_TYPES = {
-  bank: { name: 'Bank account change', icon: 'landmark', approver: 'KAM + Operations (two approvals)', sla: '2 working days', otp: true,
+  bank: { name: 'Change bank account', icon: 'landmark', approver: 'KAM + Operations (two approvals)', sla: '2 working days', otp: true,
     fields: [['accName', 'Account name', 'Must match the business name on the trade licence'], ['bank', 'Bank name'], ['branch', 'Branch'], ['accNo', 'Account number'], ['routing', 'Routing number']],
     docs: [['cert', 'Bank certificate or cheque leaf']],
     notes: ['Two people approve every bank change.', 'The first payout to the new account is held for a verification check.', 'Every registered contact gets an SMS and email about this change.'] },
-  settle: { name: 'Re-enable settlement / update KYC', icon: 'circle-pause', approver: 'Operations', sla: '2 working days', otp: false,
+  settle: { name: 'Turn settlement back on', icon: 'circle-pause', approver: 'Operations', sla: '2 working days', otp: false,
     fields: [], docs: [['licence', 'Trade licence (valid)'], ['tin', 'e-TIN certificate'], ['nid', 'Owner or director NID']], notes: ['Held payouts are released with the next settlement once approved.'] },
-  url: { name: 'Store website URL change', icon: 'link', approver: 'Your KAM', sla: '1 working day', otp: false,
-    fields: [['url', 'New website URL', 'https://…']], docs: [], notes: ['We run the Website Compliance Check on the new URL automatically.'] },
-  spoc: { name: 'Contact person (SPOC) change', icon: 'user-round-cog', approver: 'Your KAM', sla: '1 working day', otp: true,
+  url: { name: 'Change website address', icon: 'link', approver: 'Your KAM', sla: '1 working day', otp: false,
+    fields: [['url', 'New website address', 'https://…']], docs: [], notes: ['We run the Website Compliance Check on the new URL automatically.'] },
+  spoc: { name: 'Change contact person', icon: 'user-round-cog', approver: 'Your KAM', sla: '1 working day', otp: true,
     fields: [['name', 'Full name'], ['designation', 'Designation'], ['mobile', 'Mobile number', '01XXXXXXXXX'], ['email', 'Email']], docs: [['letter', 'Authorisation letter on company letterhead']], notes: ['The current contact is notified.'] },
-  logo: { name: 'Store logo update', icon: 'image', approver: 'Operations', sla: 'Same day', otp: false,
+  logo: { name: 'Change store logo', icon: 'image', approver: 'Operations', sla: 'Same day', otp: false,
     fields: [], docs: [['logo', 'Logo (PNG)']], notes: ['We resize it to 100 × 100 px for the payment page.'] },
-  cred: { name: 'Regenerate store password (API)', icon: 'key-round', approver: 'Instant — no approval', sla: 'Instant', otp: true,
-    fields: [], docs: [], notes: ['Your live integration stops working until you put the new password in your code.', 'The new password is shown once. Copy it to a secure place.'] },
-  channel: { name: 'Payment channel activation', icon: 'zap', approver: 'Your KAM', sla: '2 working days', otp: false, hidden: true,
+  cred: { name: 'Reset store password', icon: 'key-round', approver: 'Instant — no approval', sla: 'Instant', otp: true,
+    fields: [], docs: [], notes: ['This is the password your website code uses to connect to SSLCOMMERZ — not your login password.', 'Payments on your website stop until your developer puts the new password in the code.', 'The new password is shown once. Copy it to a secure place.'] },
+  channel: { name: 'Activate payment method', icon: 'zap', approver: 'Your KAM', sla: '2 working days', otp: false, hidden: true,
     fields: [], docs: [], notes: ['Your website passed the compliance check.'] },
 };
 const SS_CHANNELS = ['VISA / Mastercard', 'AMEX', 'bKash', 'Nagad', 'Rocket', 'Internet banking', 'Bangla QR'];
@@ -84,7 +84,7 @@ const ssMaskEnd = (v) => v ? `•••• ${String(v).slice(-4)}` : '';
 ssDrawers['ss-req-new'] = () => {
   const d = ssDraft, t = SS_REQ_TYPES[d.type];
   if (d.step === 'type') return drawerShell({
-    title: 'New change request', sub: 'What do you want to change?',
+    title: 'Update my details', sub: 'What do you want to change?',
     body: `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${Object.entries(SS_REQ_TYPES).filter(([, x]) => !x.hidden).map(([k, x]) => `
       <button data-action="ss-req-type" data-value="${k}" class="flex items-start gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-primary-300">
         ${ic(x.icon, 'w-5 h-5 text-primary-600 shrink-0')}
