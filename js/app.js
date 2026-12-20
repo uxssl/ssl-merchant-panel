@@ -116,6 +116,8 @@ function renderPage() {
     page.innerHTML = renderGeneralTickets();
   } else if (path === SUP.service) {
     page.innerHTML = renderServiceDelivery();
+  } else if (path === SS_PATH) {
+    page.innerHTML = renderSelfService();
   } else if (path === ESCROW_HOLD_PATH) {
     page.innerHTML = renderEscrowHolds();
   } else if (path === ACC.storeList) {
@@ -1034,6 +1036,7 @@ const actions = {
     location.hash = '#/transactions/all';
   },
   ...authActions,
+  ...ssActions,
 };
 
 document.addEventListener('click', (e) => {
