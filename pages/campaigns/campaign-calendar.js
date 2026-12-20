@@ -8,7 +8,7 @@
 // Clicking a tab or a bar selects that campaign.
 // =====================================================================
 const cal = { month: new Date(NOW.getFullYear(), NOW.getMonth(), 1), group: null, sel: null };
-const CAL_KIND = { partner: 'Partnership', merchant: 'My campaign' };
+const CAL_KIND = { partner: 'Partnership', bank: 'Bank', merchant: 'My campaign' };
 const CAL_STATUSES = ['Ongoing', 'Upcoming', 'Completed'];
 const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -20,6 +20,7 @@ const calRange = (i) => `${fmtShort(i.start)} – ${fmtDate(i.end)}`;
 function calendarItems() {
   const items = [
     ...PARTNER_CAMPAIGNS.map(c => ({ kind: 'partner', c, id: c.id, name: c.name, start: c.start, end: c.end, deadline: partnerEditable(c) ? c.last : null })),
+    ...BANK_CAMPAIGNS.filter(c => c.status !== 'Pending').map(c => ({ kind: 'bank', c, id: c.id, name: c.name, start: c.start, end: c.end, deadline: bankEditable(c) ? c.last : null })),
     ...MERCHANT_CAMPAIGNS.filter(c => c.status !== 'Canceled').map(c => ({ kind: 'merchant', c, id: c.id, name: c.name, start: c.start, end: c.end, deadline: null })),
   ].map(i => ({ ...i, status: calStatus(i) }));
   // Soonest first; finished campaigns most recent first.
@@ -62,7 +63,7 @@ function calFacts(i) {
         <h2 class="text-lg font-semibold text-slate-900 leading-snug">${esc(i.name)}</h2>
         <p class="mt-0.5 text-sm text-slate-500">${CAL_KIND[i.kind]} · ${i.status} · ${calWhen(i)}</p>
       </div>
-      <button data-action="${i.kind === 'partner' ? 'open-partner' : 'open-mc'}" data-value="${i.id}" class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700">View full details${ic('arrow-right', 'w-4 h-4')}</button>
+      <button data-action="${{ partner: 'open-partner', bank: 'open-bc', merchant: 'open-mc' }[i.kind]}" data-value="${i.id}" class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700">View full details${ic('arrow-right', 'w-4 h-4')}</button>
     </div>
     <dl class="mt-3 grid grid-cols-2 md:grid-cols-4 border-y border-slate-100 divide-x divide-slate-100">
       ${fact('Start date', fmtDate(i.start))}

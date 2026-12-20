@@ -106,6 +106,8 @@ function renderPage() {
     page.innerHTML = renderPartnerCampaigns();
   } else if (path === CMP.merchant) {
     page.innerHTML = renderMerchantCampaigns();
+  } else if (path === CMP.bank) {
+    page.innerHTML = renderBankCampaigns();
   } else if (path === CMP.calendar) {
     page.innerHTML = renderCampaignCalendar();
   } else if (path === SUP.txn) {
@@ -358,6 +360,10 @@ const actions = {
       return downloadCsv('partnership-campaigns', ['Tracking Id', 'Campaign Name', 'Bank Name', 'Start Date', 'End Date', 'Merchant Last Participation Date', 'Status', 'Stores Joined'],
         campaignRows(PARTNER_CAMPAIGNS, applied(pageState())).map(c => [c.tracking, c.name, c.bank, fmtDate(c.start), fmtDate(c.end), fmtDate(c.last), c.status, joinedStores(c).map(storeName).join('; ')]));
     }
+    if (path === CMP.bank) {
+      return downloadCsv('bank-campaigns', ['Tracking Id', 'Campaign Name', 'Bank Name', 'Bank Offer', 'Start Date', 'End Date', 'Merchant Last Participation Date', 'Status', 'Stores Joined'],
+        campaignRows(BANK_CAMPAIGNS, applied(pageState())).map(c => [c.tracking, c.name, c.bank, bankOfferText(c.offer), fmtDate(c.start), fmtDate(c.end), fmtDate(c.last), c.status, joinedStores(c).map(storeName).join('; ')]));
+    }
     if (path === CMP.merchant) {
       return downloadCsv('merchant-campaigns', ['Tracking Id', 'Campaign Name', 'Start Date', 'End Date', 'Bank Communicator', 'Card BIN / Banks', 'Status', 'Stores'],
         campaignRows(MERCHANT_CAMPAIGNS, applied(pageState())).map(c => [c.tracking, c.name, fmtDate(c.start), fmtDate(c.end), c.communicator, (c.communicator === 'SSL' ? [...c.banks, ...c.mfs, ...c.ib] : c.bins).join('; '), c.status, joinedStores(c).map(storeName).join('; ')]));
@@ -478,8 +484,8 @@ const actions = {
   },
   'close-drawer': () => closeDrawer(),
   'new-referral': () => { otherDraft = { store: '', email: '', phone: '' }; formErrors = {}; drawer = { kind: 'referral-new', item: null }; renderDrawer(); },
-  // Opens from the page header, or from the form (data-value="form"), whose draft is kept for "Back to referral".
-  'refer-terms': (el) => { drawer = { kind: 'refer-terms', item: { fromForm: el.dataset.value === 'form' } }; renderDrawer(); $('#drawer-panel [data-drawer-close]').focus(); },
+  // Opens from the referral form; its draft is kept for "Back to referral".
+  'refer-terms': () => { drawer = { kind: 'refer-terms', item: null }; renderDrawer(); $('#drawer-panel [data-drawer-close]').focus(); },
   'refer-terms-back': () => { drawer = { kind: 'referral-new', item: null }; renderDrawer(); $('#drawer-panel [data-drawer-close]').focus(); },
   'save-referral': () => {
     const d = otherDraft;
@@ -754,6 +760,19 @@ const actions = {
       pDiscount(Number(r.pct), r.burned, Number(r.minOrder), Number(r.maxPerTxn), Number(r.perUser), r.remarks.trim())]));
     partnerDraft = null;
     drawer = { kind: 'partner', item: c };
+    renderDrawer(); render();
+    toast(joinedStores(c).length ? `Discounts updated for ${joinedStores(c).length} store${joinedStores(c).length > 1 ? 's' : ''}` : 'All stores removed from this campaign', 'success');
+  },
+  'open-bc': (el) => { bankDraft = null; formErrors = {}; drawer = { kind: 'bc', item: BANK_CAMPAIGNS.find(c => c.id === el.dataset.value) }; renderDrawer(); },
+  'edit-bc': (el) => { bankDraft = newPartnerDraft(BANK_CAMPAIGNS.find(c => c.id === el.dataset.value)); formErrors = {}; drawer = { kind: 'bc-edit', item: null }; renderDrawer(); },
+  'save-bc': () => {
+    formErrors = validateBank();
+    if (Object.keys(formErrors).length) { renderDrawer(); return; }
+    const c = BANK_CAMPAIGNS.find(x => x.id === bankDraft.id);
+    c.discounts = Object.fromEntries(Object.entries(bankDraft.rows).filter(([, r]) => r.on).map(([id, r]) => [id,
+      pDiscount(Number(r.pct), r.burned, Number(r.minOrder), Number(r.maxPerTxn), Number(r.perUser), r.remarks.trim())]));
+    bankDraft = null;
+    drawer = { kind: 'bc', item: c };
     renderDrawer(); render();
     toast(joinedStores(c).length ? `Discounts updated for ${joinedStores(c).length} store${joinedStores(c).length > 1 ? 's' : ''}` : 'All stores removed from this campaign', 'success');
   },
@@ -1075,7 +1094,7 @@ document.addEventListener('input', (e) => {
   if (t.dataset.refund && refundDraft && t.tagName !== 'SELECT') refundDraft[t.dataset.refund] = t.value;
   if (t.id === 'cb-remarks' && cbDecision) cbDecision.remarks = t.value;
   if (t.dataset.mc && mcDraft && t.tagName !== 'SELECT') mcDraft[t.dataset.mc] = t.value;
-  for (const [scope, draft] of [['pc', partnerDraft], ['mc', mcDraft]]) {
+  for (const [scope, draft] of [['pc', partnerDraft], ['bc', bankDraft], ['mc', mcDraft]]) {
     const cell = draft && t.tagName !== 'SELECT' && t.getAttribute(`data-${scope}-row`);
     if (cell) { const [id, key] = cell.split('|'); draft.rows[id][key] = t.value; }
   }
@@ -1133,7 +1152,7 @@ document.addEventListener('change', (e) => {
     const list = mcDraft[t.dataset.mcCheck];
     t.checked ? list.push(t.value) : list.splice(list.indexOf(t.value), 1);
   }
-  for (const [scope, draft] of [['pc', partnerDraft], ['mc', mcDraft]]) {
+  for (const [scope, draft] of [['pc', partnerDraft], ['bc', bankDraft], ['mc', mcDraft]]) {
     if (!draft) continue;
     const on = t.getAttribute(`data-${scope}-on`), cell = t.getAttribute(`data-${scope}-row`);
     if (on) { draft.rows[on].on = t.checked; syncDiscountRow(scope, on, t.checked); }

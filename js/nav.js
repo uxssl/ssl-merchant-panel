@@ -36,6 +36,7 @@ const NAV = [
     key: 'campaigns', label: 'Campaigns', icon: 'megaphone', children: [
       { label: 'Partnership Campaigns', to: '/campaigns/partnership-campaigns' },
       { label: 'Merchant Campaigns', to: '/campaigns/merchant-campaigns' },
+      { label: 'Bank Campaigns', to: '/campaigns/bank-campaigns' },
       { label: 'Campaign Calendar', to: '/campaigns/campaign-calendar' },
     ]
   },

@@ -22,7 +22,7 @@ function renderReferEarn() {
   const opts = [{ label: 'All Disbursement Status', value: 'all' }, ...DISBURSEMENT_STATUSES.map(v => ({ label: v, value: v }))];
   return `
     <div class="space-y-6">
-      ${pageHeader('Refer & Earn', `Refer other businesses to SSLCOMMERZ with your code <span class="font-mono font-semibold text-slate-700">${REFERRAL_CODE}</span> and earn when they are onboarded.`, `<div class="flex flex-wrap items-center gap-2 shrink-0"><button data-action="refer-terms" aria-haspopup="dialog" class="${BTN_SECONDARY}">${ic('file-text', 'w-4 h-4')}Terms &amp; Conditions</button><button data-action="new-referral" class="${BTN_PRIMARY}">${ic('circle-plus', 'w-4 h-4')}Create Merchant Referral</button></div>`)}
+      ${pageHeader('Refer & Earn', `Refer other businesses to SSLCOMMERZ with your code <span class="font-mono font-semibold text-slate-700">${REFERRAL_CODE}</span> and earn when they are onboarded.`, `<button data-action="new-referral" class="${BTN_PRIMARY} shrink-0">${ic('circle-plus', 'w-4 h-4')}Create Merchant Referral</button>`)}
       <div class="flex flex-col">
         <div data-tour="filters" class="filter-bar-container flex items-center gap-3 flex-wrap">
           ${dtPill(s.range, s.defaultPreset)}
@@ -63,14 +63,14 @@ function referralFormDrawer() {
       ${field('Referral Code', `<input value="${REFERRAL_CODE}" disabled class="${INPUT} bg-slate-50 font-mono text-slate-500">`)}
       ${field('Email of the person you want to refer', `<input data-other="email" type="email" value="${esc(d.email)}" class="${INPUT}">`, { required: true, error: formErrors.email })}
       ${field('Phone number of the person you want to refer', `<input data-other="phone" value="${esc(d.phone)}" inputmode="numeric" placeholder="01XXXXXXXXX" class="${INPUT}">`, { required: true, error: formErrors.phone })}
-      <p class="text-xs text-slate-500">By clicking submit, you agree to our <button data-action="refer-terms" data-value="form" aria-haspopup="dialog" class="font-semibold text-primary-600 hover:underline">terms &amp; conditions</button>. Only refer people who agreed to be contacted.</p>`,
+      <p class="text-xs text-slate-500">By clicking submit, you agree to our <button data-action="refer-terms" aria-haspopup="dialog" class="font-semibold text-primary-600 hover:underline">terms &amp; conditions</button>. Only refer people who agreed to be contacted.</p>`,
     footer: `<button data-action="close-drawer" class="${BTN_SECONDARY}">Cancel</button><button data-action="save-referral" class="${BTN_PRIMARY}">Submit</button>`,
   });
 }
 
-// Refer & Earn terms, opened from the page header or from the link in the referral form.
-// From the form, "Back to referral" returns to it with what was typed still filled in.
-function referTermsDrawer(item) {
+// Refer & Earn terms, opened from the link in the referral form.
+// "Back to referral" returns to the form with what was typed still filled in.
+function referTermsDrawer() {
   const list = (items, tag = 'ul') => `<${tag} class="${tag === 'ol' ? 'list-decimal' : 'list-disc'} pl-5 space-y-1.5 text-sm text-slate-600">${items.map(x => `<li>${x}</li>`).join('')}</${tag}>`;
   const para = (t) => `<p class="text-sm text-slate-600">${t}</p>`;
   const reward = `BDT ${REFERRAL_BONUS.toLocaleString()}`;
@@ -108,9 +108,7 @@ function referTermsDrawer(item) {
           ${kv('Email', '<a href="mailto:operation@sslcommerz.com" class="text-primary-600 hover:underline">operation@sslcommerz.com</a>')}
           ${kv('Phone', '<a href="tel:+8809612225222" class="text-primary-600 hover:underline whitespace-nowrap">+880 961222 5222</a>')}
         </dl></div>`)}`,
-    footer: item && item.fromForm
-      ? `<button data-action="refer-terms-back" class="${BTN_PRIMARY}">${ic('arrow-left', 'w-4 h-4')}Back to referral</button>`
-      : `<button data-action="close-drawer" class="${BTN_SECONDARY}">Close</button>`,
+    footer: `<button data-action="refer-terms-back" class="${BTN_PRIMARY}">${ic('arrow-left', 'w-4 h-4')}Back to referral</button>`,
   });
 }
 

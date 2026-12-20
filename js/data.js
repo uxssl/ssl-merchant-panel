@@ -536,6 +536,21 @@ const PARTNER_CAMPAIGNS = [
   return { ...c, id: `PC${alnum(6)}`, tracking: trackingId(created), created, start: dayAt(c.start), end: endOfDay(dayAt(c.end)), last: endOfDay(dayAt(c.last)) };
 });
 
+// Bank initiated: the bank sets the campaign up, sometimes with its own bank-funded offer;
+// after KAM approval stores add their discount until the last participation date.
+const BANK_STATUSES = ['Pending', 'KAM Approved', 'Sent to Bank (Closed)'];
+const BANK_CAMPAIGNS = [
+  { name: 'Bank with merchant — New Year', bank: 'CITY BANK LIMITED', offer: null, start: 12, end: 20, last: 6, created: -3, status: 'KAM Approved', discounts: { abc_online: pDiscount(10, 'No', 1000, 300, 2) } },
+  { name: 'Card Fest — Bank Only', bank: 'EASTERN BANK', offer: { pct: 15, maxPerTxn: 750 }, start: -2, end: 9, last: -8, created: -14, status: 'Sent to Bank (Closed)', discounts: {} },
+  { name: 'Weekend Shopping Offer', bank: 'BRAC BANK LIMITED', offer: { pct: 10, maxPerTxn: 500 }, start: 25, end: 40, last: 15, created: -1, status: 'Pending', discounts: {} },
+  { name: 'Winter Card Offer', bank: 'DUTCH BANGLA BANK', offer: null, start: 30, end: 44, last: 18, created: -2, status: 'Pending', discounts: {} },
+  { name: 'Bank with offer and merchant', bank: 'PRIME BANK', offer: { pct: 5, maxPerTxn: 200 }, start: -40, end: -28, last: -45, created: -55, status: 'KAM Approved', discounts: { abc_dhanmondi: pDiscount(5, 'Yes', 800, 200, 1) } },
+  { name: 'Bank with merchant — Puja', bank: 'MUTUAL TRUST BANK', offer: null, start: 5, end: 15, last: 2, created: -9, status: 'KAM Approved', discounts: {} },
+].map(c => {
+  const created = new Date(dayAt(c.created).getTime() + (9 + Math.floor(rng() * 9)) * 3600e3 + Math.floor(rng() * 3600) * 1e3);
+  return { ...c, id: `BC${alnum(6)}`, tracking: trackingId(created), created, start: dayAt(c.start), end: endOfDay(dayAt(c.end)), last: endOfDay(dayAt(c.last)) };
+});
+
 const mDiscount = (pct, observed, minOrder, maxPerTxn, maxPerCard, perUser, remarks = '') => ({ pct, observed, minOrder, maxPerTxn, maxPerCard, perUser, remarks });
 const MERCHANT_CAMPAIGNS = [
   { name: 'Year End Sale', start: 20, end: 35, created: -1, communicator: 'SSL', bins: [], banks: ['BRAC BANK LIMITED', 'CITY BANK LIMITED', 'EASTERN BANK'], mfs: ['Bkash'], ib: [], status: 'Created', discounts: { abc_dhanmondi: mDiscount(10, 'Yes', 1500, 300, 600, 2), abc_online: mDiscount(10, 'Yes', 1500, 300, 600, 2) } },

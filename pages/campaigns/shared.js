@@ -1,8 +1,8 @@
 // =====================================================================
 // Campaigns — shared
 // =====================================================================
-const CMP = { partner: '/campaigns/partnership-campaigns', merchant: '/campaigns/merchant-campaigns', calendar: '/campaigns/campaign-calendar' };
-const CAMPAIGN_CLS = { Pending: 'bg-amber-50 text-amber-600', 'Sent to Bank (Closed)': 'bg-indigo-50 text-indigo-600', Created: 'bg-blue-50 text-blue-600', Approved: 'bg-emerald-50 text-emerald-600', Canceled: 'bg-slate-100 text-slate-500' };
+const CMP = { partner: '/campaigns/partnership-campaigns', merchant: '/campaigns/merchant-campaigns', bank: '/campaigns/bank-campaigns', calendar: '/campaigns/campaign-calendar' };
+const CAMPAIGN_CLS = { Pending: 'bg-amber-50 text-amber-600', 'Sent to Bank (Closed)': 'bg-indigo-50 text-indigo-600', 'KAM Approved': 'bg-violet-50 text-violet-600', Created: 'bg-blue-50 text-blue-600', Approved: 'bg-emerald-50 text-emerald-600', Canceled: 'bg-slate-100 text-slate-500' };
 const campaignBadge = (s) => `<span class="${STATUS_BADGE} normal-case ${CAMPAIGN_CLS[s]}">${s}</span>`;
 const periodText = (c) => `${fmtShort(c.start)} – ${fmtDate(c.end)}`;
 const storeName = (id) => STORES.find(s => s.id === id).name;
