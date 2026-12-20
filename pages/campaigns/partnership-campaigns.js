@@ -78,7 +78,6 @@ function partnerDrawer(c) {
   const note = c.status === 'Pending' ? `The last participation date (${fmtDate(c.last)}) has passed.` : 'This campaign has been sent to the bank and is closed.';
   return drawerShell({
     wide: 'xl',
-    fit: true,
     title: 'Campaign Details',
     sub: `<span class="font-mono text-xs">${c.tracking}</span>${campaignBadge(c.status)}`,
     body: `

@@ -66,7 +66,6 @@ function mcDrawer(c) {
   const stores = joinedStores(c);
   return drawerShell({
     wide: 'xl',
-    fit: true,
     title: 'Campaign Details',
     sub: `<span class="font-mono text-xs">${c.tracking}</span>${campaignBadge(c.status)}`,
     body: `
