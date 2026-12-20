@@ -4,11 +4,13 @@
 // "Instant" answers come from the panel's own data; "Reviewed" ones are structured requests a
 // person at SSLCOMMERZ approves.
 // =====================================================================
-const SS_PATH = '/self-service';
+const SS_PATH = '/support/self-service';
 const ssActions = {}; // merged into the app's action map
 const ssDrawers = {}; // merged into renderDrawer's map
 let ssDraft = null;   // form in the open panel
 const SS_OTP_MOBILE = '01•••••••47'; // masked registered mobile
+// Same address as the Operations Team in Key Contact Details.
+const SS_SUPPORT_EMAIL = SUPPORT_CONTACTS.teams.find(t => t.title === 'Operations Team').rows.find(r => r[0] === 'Email Address')[1];
 const ssToolOpen = (key) => drawer?.kind === 'ss-tool' && drawer.item === key;
 const ssRefresh = () => { render(); if (drawer) renderDrawer(); };
 const ssPill = (text, cls) => `<span class="${STATUS_BADGE} ${cls}">${text}</span>`;
@@ -121,10 +123,15 @@ function renderSelfService() {
           </button>`).join('')}
       </div>
 
-      ${SS_REQUESTS.length ? `
-        <section class="space-y-3">
-          <h2 class="text-sm font-semibold text-slate-900">Recent changes</h2>
-          ${ssBox(`<ul class="divide-y divide-slate-100">${reqs.map(r => `
+      <section class="space-y-3">
+        <h2 class="text-sm font-semibold text-slate-900">Recent changes</h2>
+        ${!SS_REQUESTS.length ? ssBox(`
+          <div class="px-6 py-8 text-center space-y-3">
+            <span class="w-10 h-10 mx-auto rounded-full bg-slate-100 flex items-center justify-center">${ic('history', 'w-5 h-5 portal-icon-muted')}</span>
+            <p class="text-sm font-medium text-slate-800">You haven’t changed anything yet</p>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">Change your bank account, website, contact person, logo or store password yourself — it applies right away. Your changes will be listed here.</p>
+            <button data-action="ss-req-open" class="${BTN_PRIMARY} mx-auto">${ic('pencil', 'w-4 h-4')}Update my details</button>
+          </div>`) : ssBox(`<ul class="divide-y divide-slate-100">${reqs.map(r => `
             <li><button data-action="ss-req-view" data-value="${r.no}" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-50">
               ${ic(SS_REQ_TYPES[r.type].icon, 'w-4 h-4 portal-icon-muted shrink-0')}
               <span class="flex-1 min-w-0">
@@ -134,9 +141,12 @@ function renderSelfService() {
               ${ssPill(r.status, SS_REQ_CLS[r.status])}
             </button></li>`).join('')}</ul>
             ${SS_REQUESTS.length > 3 ? `<button data-action="ss-req-all" class="w-full px-4 py-2.5 border-t border-slate-100 text-xs font-semibold text-primary-600 hover:bg-slate-50">${ssShowAllReq ? 'Show less' : `Show all ${SS_REQUESTS.length}`}</button>` : ''}`, 'overflow-hidden')}
-        </section>` : ''}
+      </section>
 
-      <p class="text-center text-sm text-slate-500">Still stuck? Call your KAM <span class="font-semibold text-slate-700">Farzana</span> · Sat–Thu, 9 AM – 6 PM</p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
+        <p class="text-sm text-slate-500">Still stuck?</p>
+        <a href="mailto:${SS_SUPPORT_EMAIL}?subject=${encodeURIComponent('Help from Self-Service')}" class="${BTN_SECONDARY}">${ic('mail', 'w-4 h-4')}Email our support team</a>
+      </div>
     </div>`;
 }
 

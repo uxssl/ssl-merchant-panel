@@ -59,10 +59,10 @@ const NAV = [
       { label: 'Financial Year Report', to: '/analytics/financial-year-report' },
     ]
   },
-  // One page: every FAQ process that used to need an email to operations starts here.
-  { key: 'selfservice', label: 'Self-Service', icon: 'zap', to: '/self-service' },
   {
     key: 'support', label: 'Support & Tickets', icon: 'message-square', children: [
+      // Self-Service first: merchants fix it themselves before raising a ticket.
+      { label: 'Self-Service', to: '/support/self-service' },
       { label: 'Transaction Tickets', to: '/support/transaction-tickets' },
       { label: 'Tickets & Queries', to: '/support/tickets-queries' },
     ]
