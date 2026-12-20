@@ -68,15 +68,14 @@ const reportActions = (exportAction, extra = '') => `
   </div>`;
 const PCI_NOTE = `<p class="flex items-center gap-1.5 text-[11px] text-slate-400">${ic('shield-check', 'w-3.5 h-3.5')}Card and account numbers are masked (PCI-DSS). Full card numbers are never shown in the merchant portal.</p>`;
 
-// fit: on tablet and up the panel is only as tall as its content (short read-only details),
-// floating at the top right instead of leaving an empty full-height sheet. Phones stay full height.
-function drawerShell({ title, sub, body, footer, wide = false, fit = false }) {
+// Every side panel is a full-height sheet on the right.
+function drawerShell({ title, sub, body, footer, wide = false }) {
   // Slide in only when opening; redraws (validation, Generate…) update in place.
   const opening = !$('#drawer-root').firstElementChild;
   return `
-    <div class="fixed inset-0 z-[150] flex justify-end ${fit ? 'sm:items-start sm:p-3' : ''}">
+    <div class="fixed inset-0 z-[150] flex justify-end">
       <div data-action="close-drawer" data-backdrop aria-hidden="true" class="fixed inset-0 bg-slate-900/20 backdrop-blur-sm ${opening ? 'anim-fade' : ''}"></div>
-      <div id="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="relative h-full w-full ${fit ? 'sm:h-auto sm:max-h-full sm:rounded-xl overflow-hidden' : ''} ${wide === 'xl' ? 'max-w-4xl' : wide ? 'max-w-2xl' : 'max-w-xl'} bg-white shadow-2xl flex flex-col ${opening ? 'anim-drawer' : ''}">
+      <div id="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="relative h-full w-full ${wide === 'xl' ? 'max-w-4xl' : wide ? 'max-w-2xl' : 'max-w-xl'} bg-white shadow-2xl flex flex-col ${opening ? 'anim-drawer' : ''}">
         <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
           <div class="min-w-0">
             <h2 id="drawer-title" class="text-lg font-semibold text-slate-900">${title}</h2>
